@@ -10,3 +10,4 @@ dist/
 /.npm/
 /.config/
 /.local/
+audit/references/

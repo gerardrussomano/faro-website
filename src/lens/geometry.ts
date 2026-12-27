@@ -85,6 +85,10 @@ function addRing(m: Mesher, ring: Ring, id: number, detail: number) {
     const low = lerp(exit.b, exit.a, 0.03);
     strips.push({ knots: [{ p: b, n: exit.n }, { p: low, n: exit.n }], face: 2 });
   }
+  if (kind === 1) for (const base of [0, Math.PI]) for (const side of [-1, 1]) { // ground ends of the outer prisms
+    const c = v.slice(0, 3).map(([r, z]) => { const f = base + side * reach(r, z); return m.vert([r * Math.sin(f), r * Math.cos(f), z], [Math.cos(f) * side, -Math.sin(f) * side, 0], id, 3); });
+    m.quad(c[0], c[1], c[2], c[2]);
+  }
   const full = v.every(([r, z]) => r <= z * TAN_HALF - GAP + 1e-6);
   const arcs = full ? [0] : [0, Math.PI];
   const segs = Math.round((full ? 144 : 64) * detail);
