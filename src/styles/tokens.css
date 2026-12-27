@@ -20,9 +20,9 @@
   --body: 'Ysabeau Office', 'Ysabeau Fallback', 'Gill Sans', Candara, sans-serif;
 
   --edge: clamp(20px, 3.9vw, 88px);
-  --size-open: min(8.2vw, 15.2svh, 168px);
+  --size-open: min(7.2vw, 13.4svh, 164px);
   --size-scene: clamp(44px, 5vw, 104px);
-  --size-lead: clamp(22px, 1.8vw, 34px);
+  --size-lead: clamp(19px, min(1.8vw, 4.6svh), 34px);
   --size-text: clamp(20px, 1.39vw, 25px);
   --size-small: clamp(17px, 1.18vw, 21px);
 
@@ -30,4 +30,4 @@
   --turn: 1.8s;
   --heavy: cubic-bezier(.33, 0, .12, 1);
 }
-@media (max-aspect-ratio: 105/100) { :root { --size-open: min(14.4vw, 9.6svh); --size-scene: clamp(41px, 10.6vw, 84px); --edge: clamp(20px, 5.6vw, 56px); --size-text: 20px; --size-lead: clamp(22px, 3vw, 28px); --size-small: 17.5px; } }
+@media (max-aspect-ratio: 105/100) { :root { --size-open: min(14.4vw, 9.4svh); --size-scene: clamp(41px, 10.6vw, 84px); --edge: clamp(20px, 5.6vw, 56px); --size-text: 20px; --size-lead: clamp(20px, min(5.7vw, 3svh), 28px); --size-small: 17.5px; } }

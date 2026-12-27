@@ -7,6 +7,8 @@
 | three.js | MIT | Draws the lens |
 | GSAP with ScrollTrigger | GSAP Standard "no charge" licence | Scroll timeline |
 | TypeScript, @astrojs/check, @types/three | Apache 2.0 / MIT | Checking, development only |
+| Playwright | Apache 2.0 | Renders the stills and photographs the page, development only |
+| sharp | Apache 2.0 (bundled libvips: LGPL 3.0) | Converts stills to AVIF and WebP at build time, development only |
 
 ## Typefaces (all self-hosted from the Fontsource packages, files in `public/fonts`)
 | Family | Licence | Used for |

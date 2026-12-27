@@ -1,5 +1,5 @@
 import type { LensRenderer } from './renderer';
-import { frameFor, HERO, heroShot, type FrameName } from './shots';
+import { frameFor, HERO, heroShot, nextFacing, reach, TAKEN, type FrameName } from './shots';
 import { calm } from '../motion/time';
 
 /**
@@ -13,26 +13,34 @@ import { calm } from '../motion/time';
  */
 const params = new URLSearchParams(location.search);
 const force = params.get('lens');
+const COAST = 3; // how fast a turning lens gives up its speed once the scroll has it, per second
 const SPIN = -0.055; // radians a second, one flash every fourteen seconds
 const SOFTWARE = /swiftshader|llvmpipe|softpipe|software|basic render/i;
 
-const mix = (a: number, b: number, t: number) => a + (b - a) * t;
 const $ = <T extends Element>(s: string) => document.querySelector<T>(s)!;
 
 export class Stage {
   private canvas = $<HTMLCanvasElement>('[data-canvas]');
-  private stillLit = $<HTMLElement>('[data-still="lit"]');
+  private pad = $<HTMLElement>('[data-turn]');
+  private ember = $<HTMLElement>('[data-still="ember"]');
+  private lit = $<HTMLElement>('[data-still="lit"]');
+  private seam = $<HTMLElement>('[data-seam]');
   private dark = $<HTMLElement>('[data-dark]');
-  private night = $<HTMLElement>('[data-night]');
-  private words = $<HTMLElement>('[data-words]');
   private lens: LensRenderer | null = null;
   private frame: FrameName = 'wide';
   private angle = 0; private speed = 0; private settle = 0;
-  private dragging = false; private lastX = 0; private lastT = 0;
+  private facing: number | null = null; // set once the scroll has taken the lens over
+  private dragging = false; private lastX = 0; private lastMove = 0; private lastT = 0;
   private visible = true; private dirty = true; private raf = 0;
-  private times: number[] = []; private level = 0; private software = false;
+  private times: number[] = []; private level = 0; private skip = 1; private software = false;
   hero = 0;
-  readonly info: { mode: string; renderer: string; frames: number[] } = { mode: 'still', renderer: '', frames: [] };
+  private held = false;
+  /** For tests: what is running, the last frame times, the angle, and a way to stop the lens at a given angle. */
+  readonly info = {
+    mode: 'still', renderer: '', frames: [] as number[],
+    angle: () => this.angle,
+    hold: (angle: number) => { this.held = true; this.angle = angle; this.speed = 0; this.dirty = true; this.wake(); },
+  };
 
   constructor() {
     this.frame = frameFor(innerWidth, innerHeight);
@@ -72,25 +80,38 @@ export class Stage {
     this.canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); this.giveUp('lost'); }, { once: true });
     await lens.warm();
     this.resize();
+    this.draw();
+    await this.moment();
+    this.resize();
     this.bind();
     this.draw();
     this.canvas.classList.add('on');
     this.info.mode = 'live';
     document.documentElement.dataset.lens = 'live';
+    this.paint();
     this.lastT = performance.now();
     this.wake();
   }
 
-  private giveUp(why: string) {
+  /** The two only match at the top of the page, or when neither is in sight. Wait for one of those. */
+  private moment() {
+    const fits = () => this.hero < 0.004 || this.hero >= 1;
+    return new Promise<void>((ok) => { if (fits()) ok(); else { const t = setInterval(() => { if (fits()) { clearInterval(t); ok(); } }, 100); } });
+  }
+
+  /** Back to the photographs, with a cross-fade. Also used when the visitor asks for less motion. */
+  giveUp(why: string) {
     cancelAnimationFrame(this.raf); this.raf = 0;
-    this.lens = null; this.canvas.classList.remove('on');
+    if (!this.lens) return;
+    this.lens = null; this.dragging = false; this.canvas.classList.remove('on');
+    for (const a of ['tabindex', 'role', 'aria-label', 'aria-valuenow', 'aria-valuemin', 'aria-valuemax', 'aria-valuetext']) this.pad.removeAttribute(a);
     this.info.mode = `still (${why})`; document.documentElement.dataset.lens = 'still';
     this.paint();
   }
 
   private ratio() {
-    const cap = this.software ? Number(params.get('ratio') ?? 0.75) : [2, 1.5, 1.25, 1, 0.8][this.level];
-    return Math.min(devicePixelRatio, cap, Math.sqrt(3.4e6 / (innerWidth * this.canvas.clientHeight)));
+    const best = Math.min(devicePixelRatio, 2, Math.sqrt(3.4e6 / (innerWidth * this.canvas.clientHeight)));
+    return this.software ? Number(params.get('ratio') ?? 0.75) : best * [1, 0.78, 0.6][this.level];
   }
   private resize() {
     const frame = frameFor(innerWidth, this.canvas.clientHeight);
@@ -105,23 +126,36 @@ export class Stage {
       if (innerWidth === w && this.canvas.clientHeight === h) return; // an address bar sliding away
       w = innerWidth; h = this.canvas.clientHeight; this.resize(); this.draw(); this.wake();
     });
-    document.addEventListener('visibilitychange', () => { this.lastT = performance.now(); this.wake(); });
-    const pad = $<HTMLElement>('[data-turn]');
+    document.addEventListener('visibilitychange', () => { this.lastT = performance.now(); this.times = []; this.skip = 2; this.wake(); });
+    const pad = this.pad;
+    const set = { tabindex: '0', role: 'slider', 'aria-label': pad.dataset.label!, 'aria-valuemin': '0', 'aria-valuemax': '359' };
+    for (const [k, v] of Object.entries(set)) pad.setAttribute(k, v);
+    const say = () => {
+      const d = ((Math.round((-this.angle * 180) / Math.PI) % 360) + 360) % 360;
+      pad.setAttribute('aria-valuenow', String(d)); pad.setAttribute('aria-valuetext', `${d}°`);
+    };
+    say();
+    const free = () => this.lens && this.facing === null;
     pad.addEventListener('pointerdown', (e) => {
-      if (e.button) return;
-      this.dragging = true; this.lastX = e.clientX; this.speed = 0; pad.setPointerCapture(e.pointerId);
+      if (e.button || !free()) return;
+      this.dragging = true; this.lastX = e.clientX; this.lastMove = e.timeStamp; this.speed = 0; pad.setPointerCapture(e.pointerId);
     });
     pad.addEventListener('pointermove', (e) => {
       if (!this.dragging) return;
-      const dx = e.clientX - this.lastX; this.lastX = e.clientX;
-      const turn = (dx / Math.min(innerWidth, 1100)) * 2.1;
-      this.angle += turn; this.speed = this.speed * 0.6 + turn * 60 * 0.4; this.dirty = true;
+      const dx = e.clientX - this.lastX, dt = Math.max(8, e.timeStamp - this.lastMove) / 1000;
+      this.lastX = e.clientX; this.lastMove = e.timeStamp;
+      const turn = dx * reach(this.frame, innerWidth, this.canvas.clientHeight); // the glass stays under the hand
+      this.angle += turn; this.speed = this.speed * 0.5 + (turn / dt) * 0.5; this.dirty = true;
     });
-    const end = () => { this.dragging = false; };
+    const end = (e: PointerEvent) => {
+      if (!this.dragging) return;
+      this.dragging = false; say();
+      if (e.timeStamp - this.lastMove > 80) { this.speed = 0; this.settle = 0; } // held still, then let go
+    };
     pad.addEventListener('pointerup', end); pad.addEventListener('pointercancel', end);
     pad.addEventListener('keydown', (e) => {
-      if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
-      e.preventDefault(); this.speed += e.key === 'ArrowLeft' ? -0.5 : 0.5; this.wake();
+      if ((e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') || !free()) return;
+      e.preventDefault(); this.speed += e.key === 'ArrowLeft' ? -0.5 : 0.5; this.wake(); setTimeout(say, 700);
     });
   }
 
@@ -129,28 +163,27 @@ export class Stage {
   setHero(p: number) {
     if (p === this.hero) return;
     this.hero = p; this.dirty = true;
+    if (p < TAKEN) this.facing = null;
+    else if (this.facing === null) { // the panel is chosen once, allowing for the turn still left in the lens
+      this.dragging = false; this.settle = 0;
+      this.facing = nextFacing(this.angle + Math.min(0, this.speed / COAST));
+    }
     const was = this.visible; this.visible = p < 1;
-    if (this.visible && !was) this.lastT = performance.now();
+    if (this.visible && !was) { this.lastT = performance.now(); this.times = []; this.skip = 2; }
     this.paint(); this.wake();
   }
 
   /**
-   * The stills tell the same story with two pictures. Dusk falls on the first and the second comes up
-   * out of the last of it; then the lamp lights and dims through amber. Both are done by multiplying
-   * the picture with a shade: blue for dusk, warm for the lamp.
+   * Without the live lens the first photograph scrolls away with the words. Under it is the same lens
+   * at night: the lamp just struck, then burning. Both were taken from one spot, so one becomes the other.
    */
   private paint() {
-    const s = (a: number, b: number) => { const t = Math.min(1, Math.max(0, (this.hero - a) / (b - a))); return t * t * (3 - 2 * t); };
-    const shade = (k: number, warmth: number) => {
-      const curve = [1.25 - 0.25 * warmth, 1 + 0.6 * warmth, 0.8 + 1.6 * warmth];
-      this.dark.style.backgroundColor = `rgb(${curve.map((e) => Math.round(255 * k ** e)).join(' ')})`;
-    };
-    this.words.style.opacity = String(1 - s(0.05, 0.24));
-    this.night.style.opacity = String(s(0.84, 1));
-    if (this.lens) { this.stillLit.style.opacity = '0'; shade(1, 1); return; }
-    const swap = s(0.24, 0.4);
-    this.stillLit.style.opacity = String(swap);
-    shade(this.hero < 0.4 ? mix(1, 0.14, s(0.08, 0.3)) : mix(0.14, 1, s(0.4, 0.62)) * (1 - 0.9 * s(0.76, 1)), swap);
+    const s = (a: number, b: number) => { const t = Math.min(1, Math.max(0, (this.hero - a) / (b - a))); return String(t * t * (3 - 2 * t)); };
+    this.dark.style.opacity = s(0.86, 1);
+    if (this.lens && this.info.mode === 'live') return;
+    this.seam.style.opacity = s(0, 0.07);
+    this.ember.style.opacity = s(0.06, 0.24);
+    this.lit.style.opacity = this.hero < 0.7 ? s(0.3, 0.62) : String(1 - Number(s(0.72, 0.9))); // it dims back through the ember
   }
 
   private wake() { if (!this.raf && this.lens && this.visible && !document.hidden) this.raf = requestAnimationFrame(this.tick); }
@@ -161,7 +194,9 @@ export class Stage {
     const raw = now - this.lastT; this.lastT = now;
     const dt = Math.min(raw / 1000, 0.05);
     this.settle = Math.min(1, this.settle + dt / 3); // the lens takes up its turn gently
-    if (!this.dragging && this.hero < 0.08) {
+    if (this.facing !== null) {
+      if (Math.abs(this.speed) > 0.002) { this.angle += this.speed * dt; this.speed *= Math.exp(-dt * COAST); this.dirty = true; } else this.speed = 0;
+    } else if (!this.dragging && !this.held) {
       const target = SPIN * this.settle;
       this.speed += (target - this.speed) * (1 - Math.exp(-dt * 1.4));
       this.angle += this.speed * dt; this.dirty = true;
@@ -170,21 +205,25 @@ export class Stage {
     this.wake();
   };
 
-  /** If this machine cannot keep up, draw fewer pixels; if even that is too much, go back to the still. */
+  /**
+   * Is this machine keeping up? Looks at the middle frame time of every 20 frames or 0.6 seconds,
+   * whichever comes first. A little slow: draw fewer pixels, twice. Still slow, or very slow: photographs.
+   */
   private judge(ms: number) {
-    if (this.software || ms > 400) return;
+    if (this.software) return;
     this.info.frames.push(ms); if (this.info.frames.length > 1200) this.info.frames.shift();
+    if (this.skip > 0) { this.skip--; return; } // the first frames after a change are never typical
     this.times.push(ms);
-    if (this.times.length < 45) return;
-    const p = this.times.sort((a, b) => a - b)[33]; this.times = [];
-    if (p < 21) return;
-    if (this.level < 4) { this.level++; if (this.level === 3) this.lens!.setSamples(4); this.resize(); }
-    else if (p > 40) this.giveUp('too slow');
+    if (this.times.length < 20 && (this.times.length < 2 || this.times.reduce((a, b) => a + b) < 600)) return;
+    const mid = this.times.sort((a, b) => a - b)[this.times.length >> 1]; this.times = [];
+    if (mid < 21) return;
+    if (mid > 90 || (this.level === 2 && mid > 30)) this.giveUp('too slow');
+    else if (this.level < 2) { this.level++; if (this.level === 2) this.lens!.setSamples(4); this.resize(); this.skip = 2; }
   }
 
   private draw() {
     if (!this.lens) return;
     this.dirty = false;
-    this.lens.render(heroShot(this.frame, this.hero, this.angle));
+    this.lens.render(heroShot(this.frame, this.hero, this.angle, this.facing ?? undefined));
   }
 }

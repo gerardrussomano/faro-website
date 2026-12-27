@@ -12,27 +12,30 @@ const still = async (shot: string) => Promise.all(names.map(async (n) => {
   const webp = await getImage({ src, format: 'webp', widths: [widths[1]], quality: 74 });
   return { media: FRAMES[n].media, avif: avif.srcSet.attribute, webp: webp.src, size: FRAMES[n].size };
 }));
-const rest = await still('hero-rest');
-const lit = await still('hero-lit');
+const [rest, ember, lit] = await Promise.all(['hero-rest', 'hero-ember', 'hero-lit'].map(still));
 ---
 <div class="stage" data-stage>
-  <picture class="still" data-still="rest">
-    {rest.map((s) => <source media={s.media} type="image/avif" srcset={s.avif} sizes="100vw" />)}
-    {rest.slice(0, 2).map((s) => <source media={s.media} type="image/webp" srcset={s.webp} />)}
-    <img src={rest[2].webp} alt="" width="1920" height="1200" fetchpriority="high" decoding="async" />
-  </picture>
-  <picture class="still" data-still="lit">
-    {lit.map((s) => <source media={s.media} type="image/avif" srcset={s.avif} sizes="100vw" />)}
-    {lit.slice(0, 2).map((s) => <source media={s.media} type="image/webp" srcset={s.webp} />)}
-    <img src={lit[2].webp} alt="" width="1920" height="1200" loading="lazy" decoding="async" />
-  </picture>
+  {[['ember', ember] as const, ['lit', lit] as const].map(([name, set]) => (
+    <picture class="still night" data-still={name}>
+      {set.map((s) => <source media={s.media} type="image/avif" srcset={s.avif} sizes="100vw" />)}
+      {set.slice(0, 2).map((s) => <source media={s.media} type="image/webp" srcset={s.webp} />)}
+      <img src={set[2].webp} alt="" width="1920" height="1200" loading="lazy" decoding="async" />
+    </picture>
+  ))}
   <canvas data-canvas aria-hidden="true"></canvas>
   <div class="dark" data-dark></div>
-  <div class="night" data-night></div>
 </div>
 
 <section class="lens" id="content" data-scene="lens">
-  <div class="turn" data-turn tabindex="0" role="img" aria-label={t.lens.describe}></div>
+  <div class="first">
+  <picture class="still" data-still="rest">
+    {rest.map((s) => <source media={s.media} type="image/avif" srcset={s.avif} sizes="100vw" />)}
+    {rest.slice(0, 2).map((s) => <source media={s.media} type="image/webp" srcset={s.webp} />)}
+    <img src={rest[2].webp} alt={t.lens.describe} width="1920" height="1200" fetchpriority="high" decoding="async" />
+  </picture>
+  <div class="seam" data-seam></div>
+  </div>
+  <div class="turn" data-turn data-label={t.lens.turn}></div>
   <div class="words" data-words>
     <h1>{t.lens.headline.map((l, i) => <><span>{l}</span>{i < 2 && ' '}</>)}</h1>
     <p>{t.lens.sentence}</p>
@@ -41,30 +44,45 @@ const lit = await still('hero-lit');
 </section>
 
 <style>
-  .stage { position: fixed; inset: 0; height: 100lvh; z-index: 0; overflow: hidden; background: linear-gradient(var(--blue-sky), var(--blue-haze) 36%, var(--blue-sea) 40%); }
-  .still, .still img, canvas, .dark, .night { position: absolute; inset: 0; width: 100%; height: 100%; }
-  .still img { object-fit: cover; object-position: 70% 40%; }
-  .still[data-still='lit'] { opacity: 0; }
-  .still[data-still='lit'] img { object-position: 50% 50%; }
-  canvas { opacity: 0; }
-  canvas.on { opacity: 1; transition: opacity .6s linear; }
-  .dark { background: #fff; mix-blend-mode: multiply; }
-  .night { background: var(--night); opacity: 0; }
-  .lens { position: relative; z-index: 1; height: 260svh; }
-  .turn { position: absolute; inset: 0 0 auto; height: 100svh; cursor: grab; touch-action: pan-y; }
-  .turn:active { cursor: grabbing; }
+  .stage { position: fixed; inset: 0; height: 100lvh; z-index: 0; overflow: hidden; background: var(--night); }
+  .still, .still img, canvas, .dark { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .still img { object-fit: cover; }
+  .first .still img { object-position: 37.5% 30%; }
+  .night { opacity: 0; }
+  .night img { object-position: 50% 50%; }
+  canvas { opacity: 0; transition: opacity .5s linear; }
+  canvas.on { opacity: 1; transition: none; }
+  .dark { background: var(--night); opacity: 0; }
+
+  /* The first photograph belongs to the page and leaves with the words, so they never lose their dark ground. */
+  .lens { position: relative; z-index: 1; height: 100svh; }
+  @media (prefers-reduced-motion: no-preference) { :global(.js) .lens { height: 300svh; } :global(.js) .seam { display: block; } }
+  .first { position: absolute; inset: 0 0 auto; height: 100lvh; transition: opacity .5s linear; background: linear-gradient(var(--blue-sky), var(--blue-haze) 36%, var(--blue-sea) 40%); }
+  /* Night, on the edge between the first photograph and the second. */
+  .seam { display: none; position: absolute; left: 0; right: 0; top: calc(100lvh - 46svh); height: 92svh; opacity: 0; pointer-events: none;
+    background: linear-gradient(transparent, rgb(4 8 13 / .5) 20%, rgb(4 8 13 / .92) 38%, var(--night) 50%, rgb(4 8 13 / .92) 62%, rgb(4 8 13 / .5) 80%, transparent); }
+  :global([data-lens='live']) .first { opacity: 0; }
+
+  .turn { position: absolute; inset: 0 0 auto; height: 100svh; touch-action: pan-y; }
+  :global([data-lens='live']) .turn { cursor: grab; }
+  :global([data-lens='live']) .turn:active { cursor: grabbing; }
   .turn:focus-visible { outline-offset: -8px; }
-  .words { position: absolute; left: var(--edge); bottom: calc(100% - 100svh + clamp(28px, 6.2svh, 76px)); pointer-events: none; }
+
+  .words { position: absolute; left: var(--edge); bottom: calc(100% - 100svh + clamp(20px, 6.2svh, 76px)); pointer-events: none; }
   h1 { margin-left: -.035em; }
   h1 span { display: block; }
-  .words p { margin: 1.15em 0 1.3em; max-width: 21em; font-size: var(--size-lead); font-weight: 420; line-height: 1.36; }
+  .words p { margin: clamp(12px, 2.6svh, 34px) 0 clamp(14px, 3svh, 38px); max-width: min(21em, 32vw); font-size: var(--size-lead); font-weight: 420; line-height: 1.34; text-wrap: balance; }
   .press { pointer-events: auto; }
   @media (max-aspect-ratio: 105/100) {
-    .still img { object-position: 60% 30%; }
-    .lens { height: 230svh; }
+    .first .still img { object-position: 60% 90%; }
     .words { right: var(--edge); }
-    .words p { margin: .9em 0 1.1em; }
+    .words p { max-width: 21em; }
   }
-  @media (max-aspect-ratio: 62/100) { .still img { object-position: 50% 20%; } }
-  @media (prefers-reduced-motion: reduce) { .lens { height: 100svh; } canvas.on { transition: none; } .turn { cursor: default; } }
+  @media (max-aspect-ratio: 62/100), (max-width: 480px) and (max-aspect-ratio: 105/100) { .first .still img { object-position: 50% 75%; } }
+  @media (max-height: 430px) and (min-aspect-ratio: 105/100) { /* a phone on its side */
+    .words { bottom: calc(100% - 100svh + 16px); }
+    .words p { max-width: 40vw; line-height: 1.3; }
+    .press { padding: .5em 1.2em .56em; }
+  }
+  @media (max-aspect-ratio: 105/100) and (prefers-reduced-motion: no-preference) { :global(.js) .lens { height: 280svh; } }
 </style>

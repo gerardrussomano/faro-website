@@ -11,7 +11,8 @@ export const en = {
     headline: ['Make your', 'small business', 'hard to miss.'],
     sentence: 'Faro makes websites for small businesses, and the tools they run on.',
     button: 'Start your intake',
-    describe: 'The lens of a lighthouse at dusk: rings of cut glass in a steel frame. Drag it sideways, or use the left and right arrow keys, to turn it.',
+    describe: 'The lens of a lighthouse at dusk: rings of cut glass in a steel frame, with a small lamp glowing behind them.',
+    turn: 'Turn the lens',
   },
 } as const;
 export type Copy = typeof en;

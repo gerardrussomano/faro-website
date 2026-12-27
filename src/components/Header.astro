@@ -9,13 +9,13 @@ import { en as t } from '../content/en';
 <style>
   .skip { position: fixed; z-index: 60; left: var(--edge); top: -5rem; background: var(--lamp); color: var(--lamp-ink); padding: .6em 1em; }
   .skip:focus { top: 1rem; }
-  .top { position: fixed; z-index: 50; inset: 0 0 auto; display: flex; justify-content: space-between; align-items: baseline; padding: clamp(14px, 2.2vw, 34px) var(--edge); pointer-events: none; color: #eef3f2; }
+  .top { position: fixed; z-index: 50; inset: 0 0 auto; display: flex; justify-content: space-between; align-items: baseline; padding: clamp(8px, min(2.2vw, 2.4svh), 34px) var(--edge); pointer-events: none; color: #eef3f2; }
   .top.on-day { color: var(--ink); }
   .top a { pointer-events: auto; text-decoration: none; }
   .top { transition: opacity var(--tap); }
   .top.away { opacity: 0; }
   .top.away:focus-within { opacity: 1; }
-  .name { font: 400 clamp(28px, 2.1vw, 40px)/1 var(--display); letter-spacing: -.01em; padding: 8px 0; }
+  .name { font: 400 clamp(26px, 2.1vw, 40px)/1 var(--display); letter-spacing: -.01em; padding: 8px 0; }
   .go { font-size: var(--size-small); font-weight: 520; padding: 10px 0; opacity: 0; visibility: hidden; transition: opacity var(--tap), visibility var(--tap); }
   .top.past-open .go { opacity: 1; visibility: visible; }
   .go:hover { text-decoration: underline; }

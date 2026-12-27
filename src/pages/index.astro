@@ -27,6 +27,7 @@ const site = Astro.site;
     {site && <meta property="og:image" content={new URL(card.src, site).href} />}
     {site && <meta property="og:image:alt" content={t.meta.imageAlt} />}
     <meta name="twitter:card" content="summary_large_image" />
+    <script is:inline>document.documentElement.classList.add('js');</script>
   </head>
   <body>
     <Header />

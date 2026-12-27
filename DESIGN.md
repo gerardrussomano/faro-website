@@ -31,9 +31,9 @@ Three pairings were set with the real headline on the real frame: `audit/type/th
 
 | Role | Desktop | Phone | Setting |
 |---|---|---|---|
-| Opening headline | 8.2vw, max 150 px | 14.5vw | 300, line height .92, tracking −.028em, hung 4 px left so the M aligns optically with the text |
+| Opening headline | 7.2vw or 13.4% of the height, max 164 px | 14.4vw or 9.4% of the height | 300, line height .92, tracking −.028em, hung 4 px left so the M aligns optically with the text |
 | Scene headline | 5vw, max 88 px | 10.6vw | 300, 1.0, −.024em |
-| Lead | 26 px | 22 px | Office 420, 1.38 |
+| Lead | 26 px | 22 px, 20 on small phones | Office 420, 1.38 |
 | Text | 20 px | 20 px | Office 440, 1.45, at most 34em |
 | Small | 17 px | 17 px | Office 480 |
 
@@ -47,9 +47,9 @@ One clock, in `src/motion/time.ts`: `tap` 0.18 s for feedback, `turn` 1.8 s for 
 
 | Scroll (desktop screens) | Sky | Lens | Page |
 |---|---|---|---|
-| 0 to 0.35 | Blue hour, still | Turns slowly; drag to turn it | Headline, sentence, button |
-| 0.35 to 1.5 | Blue drains to night | Turn is taken over by the scroll. The panel swings to face you and the whole glass lights | Headline leaves with the scroll |
-| 1.5 to 1.9 | Night | The beam moves off you, to the right | Dark |
+| 0 to 0.12 | Blue hour, still | Turns slowly; drag to turn it | Headline, sentence, button |
+| 0.12 to 1.3 | Blue drains to night | The scroll takes the lens over. The next panel swings to face you and the whole glass lights | Headline leaves with the scroll at full strength |
+| 1.4 to 2 | Night | The light slides off the glass to the right, at the pace it came | Dark |
 | 1.9 to 5.2 | Night | Off screen: you see its beam | **The pass.** Old site in the dark, beam crosses, new site stays lit |
 | 5.2 to 7.4 | Night | Whole lens, far off, plays your rhythm | **Your light.** |
 | 7.4 to 8.4 | Night to first light | Fades with the stars | Empty sky, on purpose |

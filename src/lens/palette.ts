@@ -8,14 +8,14 @@ export interface Hour {
 const warm: V3 = [1.0, 0.62, 0.33];
 export const HOURS: Record<'blue' | 'night' | 'first' | 'day', Hour> = {
   blue: {
-    zenith: [0.008, 0.026, 0.07], mid: [0.028, 0.085, 0.18], horizon: [0.1, 0.2, 0.3], glow: [1.0, 0.42, 0.13],
+    zenith: [0.008, 0.026, 0.07], mid: [0.026, 0.078, 0.165], horizon: [0.082, 0.165, 0.25], glow: [1.0, 0.42, 0.13],
     sea: [0.006, 0.014, 0.022], room: [0.006, 0.008, 0.011], bar: [0.004, 0.006, 0.008],
     glowPower: 3.0, glowWidth: 0.33, lamp: 0.5, lampColor: warm, disc: 0, sunHeight: -0.1, exposure: 0.72, bloom: 0.5,
   },
   night: {
-    zenith: [0.001, 0.003, 0.007], mid: [0.002, 0.006, 0.013], horizon: [0.006, 0.013, 0.02], glow: [0.2, 0.3, 0.36],
-    sea: [0.001, 0.002, 0.003], room: [0.002, 0.002, 0.003], bar: [0.001, 0.001, 0.002],
-    glowPower: 0.02, glowWidth: 0.5, lamp: 1.0, lampColor: warm, disc: 0, sunHeight: -0.3, exposure: 1.1, bloom: 0.8,
+    zenith: [0.0014, 0.0045, 0.011], mid: [0.0035, 0.011, 0.024], horizon: [0.011, 0.025, 0.04], glow: [0.2, 0.3, 0.36],
+    sea: [0.001, 0.002, 0.0035], room: [0.003, 0.003, 0.004], bar: [0.001, 0.001, 0.002],
+    glowPower: 0.02, glowWidth: 0.5, lamp: 0.55, lampColor: warm, disc: 0, sunHeight: -0.3, exposure: 1.1, bloom: 0.75,
   },
   first: {
     zenith: [0.05, 0.12, 0.19], mid: [0.16, 0.27, 0.34], horizon: [0.5, 0.52, 0.48], glow: [1.0, 0.66, 0.36],

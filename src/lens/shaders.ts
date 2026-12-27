@@ -69,6 +69,11 @@ float noise(vec3 p){ vec3 i=floor(p), g=fract(p); g=g*g*(3.-2.*g);
   return mix(mix(mix(hash(i),hash(i+vec3(1,0,0)),g.x),mix(hash(i+vec3(0,1,0)),hash(i+vec3(1,1,0)),g.x),g.y),
              mix(mix(hash(i+vec3(0,0,1)),hash(i+vec3(1,0,1)),g.x),mix(hash(i+vec3(0,1,1)),hash(i+vec3(1,1,1)),g.x),g.y),g.z); }
 float slopeN(float r){ float s=r/sqrt(r*r+1.); float c=sqrt(1.-s*s/${f(N_GLASS ** 2)}); return s/(${f(N_GLASS)}*c-1.); }
+/* Each ring was ground on its own, so its face is a touch rounder than the ideal curve. The light it
+   gathers is strongest in its middle and falls off to its edges. */
+float face(float r, int id){ float q=id==0?r*r/R2_EYE*.75:((r*r-R2_EYE)/R2_STEP-float(id-1))*2.-1.; return slopeN(r)+clamp(q,-1.,1.)*.078; }
+/* The outer prisms have cushioned faces for the same reason. m is the flat face's direction, o a point on it. */
+vec2 cushion(int id, vec2 o, vec2 m, float k){ vec2 c=(uRingA[id].xy+uRingA[id].zw+uRingB[id].xy)/3.; vec2 t=vec2(-m.y,m.x); return normalize(m+t*dot(o-c,t)*k); }
 float envZ(float r){ return ENV_A*pow(max(0.,1.-pow(r/ENV_B,3.)),1./3.); }
 `;
 
@@ -118,7 +123,7 @@ bool prism(int id, inout vec3 p, inout vec3 d, float n, inout float thr, inout f
   vec2 V[5]; V[0]=A.xy; V[1]=A.zw; V[2]=B.xy; V[3]=B.zw; V[4]=A.xy;
   matte=false;
   bool dio=id<ND;
-  if(id==0&&d.z>.05){ vec3 h=p+d*(.03/d.z); float r=length(h.xy); vec3 N=normalize(vec3(slopeN(r)*normalize(h.xy+1e-6),1.));
+  if(id==0&&d.z>.05){ vec3 h=p+d*(.03/d.z); float r=length(h.xy); vec3 N=normalize(vec3(face(r,0)*normalize(h.xy+1e-6),1.));
     vec3 q=refract(d,-N,n); path+=.03; p=h; if(dot(q,q)<.5) return false; thr*=1.-fres(dot(q,N),n); d=q; return true; }
   if(id==0){ // the bullseye is one solid disc: straight to its flat inner face
     if(d.z>-.05) return false;
@@ -141,7 +146,7 @@ bool prism(int id, inout vec3 p, inout vec3 d, float n, inout float thr, inout f
     p+=d*best; path+=best;
     r=max(length(p.xy),1e-4); er=p.xy/r;
     if(dio && (e==1||e==3) && id>0){ matte=true; return true; }
-    if(dio && e==2){ m=normalize(vec2(slopeN(r),1.)); }
+    if(dio){ if(e==2) m=normalize(vec2(face(r,id),1.)); } else m=cushion(id,vec2(r,p.z),m,1.1);
     vec3 N=vec3(m.x*er,m.y);
     vec3 q=refract(d,-N,n);
     if(dot(q,q)<.5){ d=reflect(d,N); continue; }
@@ -153,15 +158,27 @@ bool prism(int id, inout vec3 p, inout vec3 d, float n, inout float thr, inout f
 
 vec3 metalFar(vec3 d){ return uBar*2.2+envi(-d,.7)*.10+uLampColor*uLamp*.012; }
 
+/* The lamp is a paraffin burner's mantle: a small gauze sock that glows. You look through its thin wall,
+   so it is bright at the rim, hottest a third of the way up, and it darkens to amber at the collar and crown. */
+vec3 lampLight(vec3 c, float dist){
+  float r=length(c.xz)*sign(c.x+1e-6), y=c.y/.075;
+  float w=.05*sqrt(max(1.-y*y*.8,0.))*(1.-.18*y);
+  float q=clamp(abs(r)/max(w,1e-3),0.,1.);
+  float wall=.55/sqrt(1.03-q*q)+.30;
+  float in_=smoothstep(1.,.86,q)*smoothstep(1.02,.86,abs(y));
+  float heat=exp(-pow((y+.18)/.62,2.));
+  float weave=1.-.16*(.5+.5*sin(q*9.+y*2.))*(1.-q)-.10*(.5+.5*sin(y*34.));
+  vec3 glow=mix(vec3(1.,.34,.08),uLampColor*vec3(1.,1.1,1.2),heat);
+  return uLamp*(glow*in_*wall*weave*(.35+4.2*heat*heat)+uLampColor*(.42*exp(-dist*22.)+.10*exp(-dist*7.)));
+}
+
 /* Everything a ray meets once it is inside the lens: the lamp, its stand, and the far glass. */
 vec3 interior(vec3 o, vec3 d, float n, float turn){
   vec3 col=vec3(0.);
-  // Lamp: a short upright mantle at the focus.
   float tc=-dot(o.xz,d.xz)/max(dot(d.xz,d.xz),1e-5);
-  vec3 c=o+d*tc; float dy=max(abs(c.y)-.045,0.); float dist=sqrt(dot(c.xz,c.xz)+dy*dy);
-  float hot=smoothstep(.052,.036,dist);
-  col+=uLampColor*uLamp*(hot*9.+.22*exp(-dist*14.));
-  if(hot>.9) return col;
+  vec3 c=o+d*tc; float dy=max(abs(c.y)-.03,0.); float dist=sqrt(dot(c.xz,c.xz)+dy*dy);
+  col+=lampLight(c,dist);
+  if(dist<.038) return col;
   // Stand under the lamp.
   float R=.06, B=dot(o.xz,d.xz), A=dot(d.xz,d.xz), D=B*B-A*(dot(o.xz,o.xz)-R*R);
   if(D>0.){ float t=(-B-sqrt(D))/A; vec3 h=o+d*t;
@@ -210,30 +227,34 @@ vec3 specWeight(float x){ // x from 0 (red) to 1 (blue)
 }
 
 void main(){
-  int id=int(vRing+.5); int face=int(vFace+.5);
+  int id=int(vRing+.5); int face_=int(vFace+.5);
   vec3 dPx=dFdx(vQ), dPy=dFdy(vQ), dNx=dFdx(vN), dNy=dFdy(vN);
-  bool lensFace=id<ND&&face==2; vec3 view=vP-vCam;
+  bool lensFace=id<ND&&face_==2; vec3 view=vP-vCam;
   vec3 sum=vec3(0.), wsum=vec3(0.);
-  vec3 N0=lensFace?normalize(vec3(slopeN(length(vP.xy))*normalize(vP.xy+1e-6),1.)):normalize(vN), V0=normalize(view);
+  vec3 N0=lensFace?normalize(vec3(face(length(vP.xy),id)*normalize(vP.xy+1e-6),1.)):normalize(vN), V0=normalize(view);
+  if(!lensFace&&(face_==1||face_==2)){ float r=length(vP.xy); vec2 er=vP.xy/r; vec2 m=cushion(id,vec2(r,vP.z),vec2(dot(vN.xy,er),vN.z),1.5); N0=normalize(vec3(m.x*er,m.y)); }
   vec3 refl=vec3(0.);
   // Ground and set by hand: every ring sits a hair off true, and the polish has a slow wave in it.
   float key=vPanel*31.+vRing;
-  vec3 hand=(vec3(hash(vec3(key,1.,3.)),hash(vec3(key,7.,2.)),.5)-.5)*(face==2||face==1?.02:0.);
+  vec3 hand=(vec3(hash(vec3(key,1.,3.)),hash(vec3(key,7.,2.)),.5)-.5)*(face_==2||face_==1?.02:0.);
   vec3 wp=vP*vec3(7.,7.,3.)+key*3.7; hand.xy+=(vec2(noise(wp),noise(wp+19.))-.5)*.009;
   N0=normalize(N0+hand);
   // First reflection off the outside.
   { vec3 r=reflect(V0,N0); float F=fres(-dot(V0,N0),1.52);
     float bl=lensFace?.02:clamp(length(dNx)+length(dNy),0.,.5);
     refl=envi(toWorld(r,vTurn),bl*.6)*F; }
-  if(face==4){ vec3 g=refract(V0,N0,1./1.52); outColor=vec4(envi(toWorld(reflect(V0,N0),vTurn),.16)*.42+envi(toWorld(g,vTurn),.45)*.12,1.); return; }
-  if(face==3){ outColor=vec4(ground(vP,V0,vTurn)+refl*.4,1.); return; }
+  if(face_==4){ // the arris: a fine ground edge that catches light from every side
+    vec3 g=refract(V0,N0,1./1.52); vec3 w=toWorld(vec3(vP.xy/max(length(vP.xy),1e-3),.35),vTurn);
+    vec3 glint=sky(normalize(w*vec3(1.,.25,1.)+vec3(0.,.12,0.)),.45);
+    outColor=vec4(envi(toWorld(reflect(V0,N0),vTurn),.16)*.42+envi(toWorld(g,vTurn),.45)*.12+glint*(id<ND?.10:.24)+uLampColor*uLamp*.03/dot(vP,vP),1.); return; }
+  if(face_==3){ outColor=vec4(ground(vP,V0,vTurn)+refl*.4,1.); return; }
   float ign=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715)))); // spreads wavelengths between neighbours
   for(int s=0;s<SAMPLES;s++){
     float x=(float(s)+ign)/float(SAMPLES);
     vec2 j=vec2(fract(float(s)*.7548776662+.25),fract(float(s)*.5698402910+.65))-.5;
     vec3 p=vP+dPx*j.x+dPy*j.y;
     vec3 v=normalize(p-vCam);
-    vec3 nn=lensFace?normalize(vec3(slopeN(length(p.xy))*normalize(p.xy+1e-6),1.)+hand*1.4):N0;
+    vec3 nn=lensFace?normalize(vec3(face(length(p.xy),id)*normalize(p.xy+1e-6),1.)+hand*1.4):N0;
     float n=${f(N_GLASS)}+(x-.5)*uDisperse;
     vec3 w=specWeight(x); wsum+=w;
     float ci=-dot(v,nn); float F=fres(max(ci,0.),n);
@@ -245,7 +266,7 @@ void main(){
     if(!ok) c=envi(toWorld(d,vTurn),.5)*.25;
     else if(matte) c=ground(q,d,vTurn);
     else if(dot(d,q)<0.) c=interior(q,d,n,vTurn);
-    else c=envi(toWorld(d,vTurn),.03);
+    else c=envi(toWorld(d,vTurn),.3);
     sum+=w*c*thr*exp(-uAbsorb*path*3.);
   }
   float dust=noise(vP*38.+key)*noise(vP*vec3(11.,11.,5.)+key);
@@ -292,7 +313,7 @@ void main(){ vec3 c=vec3(0.);
   c+=2.*(texture(tSrc,vUv+uTexel*vec2(-1.,0.)).rgb+texture(tSrc,vUv+uTexel*vec2(1.,0.)).rgb+texture(tSrc,vUv+uTexel*vec2(0.,1.)).rgb+texture(tSrc,vUv+uTexel*vec2(0.,-1.)).rgb);
   c+=4.*texture(tSrc,vUv).rgb; o=vec4(c/16.*uGain,1.); }`;
 export const gradeFragment = /* glsl */ `precision highp float; in vec2 vUv; layout(location=0) out vec4 o;
-uniform sampler2D tScene, tBloom; uniform float uExposure, uBloom; uniform vec3 uDusk, uDuskColor;
+uniform sampler2D tScene, tBloom; uniform float uExposure, uBloom, uLift; uniform vec3 uDusk, uDuskColor;
 /* Film-like response: channels lean on each other as they get bright, so hot light goes white. */
 vec3 film(vec3 c){
   const mat3 I=mat3(.86,.07,.05, .10,.85,.10, .04,.08,.85), O=mat3(1.186,-.095,-.058, -.135,1.202,-.133, -.051,-.107,1.191);
@@ -303,7 +324,7 @@ vec3 film(vec3 c){
 float h(vec2 p){ return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453); }
 void main(){
   vec3 c=texture(tScene,vUv).rgb+texture(tBloom,vUv).rgb*uBloom;
-  c=mix(c,uDuskColor,uDusk.z*smoothstep(uDusk.x,uDusk.y,vUv.y)); // dark coming up from the sea
+  c=mix(c,uDuskColor,uDusk.z*smoothstep(uDusk.x,uDusk.y,vUv.y)*smoothstep(uLift-.2,uLift,vUv.y)); // dark coming up from the sea
   c=film(c*uExposure);
   c=mix(c*12.92,1.055*pow(max(c,vec3(.0031308)),vec3(1./2.4))-.055,step(.0031308,c));
   o=vec4(c+(h(gl_FragCoord.xy)-.5)/255.,1.); // half a level of dither, against banding only

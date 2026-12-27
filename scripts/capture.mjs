@@ -59,7 +59,7 @@ async function open(w, h, { query = '', reduced = false, dpr = 1 } = {}) {
   page.on('response', (r) => { if (r.status() >= 400) log.errors.push(`${w}${query}: ${r.status()} ${r.url()}`); });
   await page.goto(BASE + query, { waitUntil: 'load' });
   await page.evaluate(() => document.fonts.ready);
-  if (query.includes('live')) await page.waitForFunction(() => document.documentElement.dataset.lens === 'live', null, { timeout: 45000 });
+  if (query.includes('live')) await page.waitForFunction(() => document.documentElement.dataset.lens === 'live', null, { timeout: 45000 }).then(() => page.evaluate(() => window.faroLens.hold(0)));
   else await page.waitForTimeout(500);
   return page;
 }
