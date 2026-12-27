@@ -219,7 +219,7 @@ export class Stage {
     if (this.lens && this.info.mode === 'live') return;
     this.seam.style.transform = `scaleY(${Math.min(1, this.hero * 12)})`; // night is on the edge before the edge is in sight
     this.ember.style.opacity = this.hero < 0.66 ? s(0, 0.13) : String(1 - Number(s(0.72, 0.84)));
-    this.lit.style.opacity = s(0.08, 0.4);
+    this.lit.style.opacity = s(0.02, 0.27);
     this.lit.style.setProperty('--go', `${(12 + 76 * Number(s(0.72, 0.93))).toFixed(2)}%`); // the light leaves to the right, as it does live
   }
 

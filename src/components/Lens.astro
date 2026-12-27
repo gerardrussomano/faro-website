@@ -65,7 +65,7 @@ const [rest, ember, lit] = await Promise.all(['hero-rest', 'hero-ember', 'hero-l
   .first { position: absolute; inset: 0 0 auto; height: 100lvh; transition: opacity .5s linear; background: linear-gradient(var(--blue-sky), var(--blue-haze) 36%, var(--blue-sea) 40%); }
   /* Night, on the edge between the first photograph and the second. */
   .seam { display: none; position: absolute; left: 0; right: 0; top: calc(100lvh - 46svh); height: 92svh; transform: scaleY(0); pointer-events: none;
-    background: linear-gradient(transparent, rgb(4 8 13 / .5) 20%, rgb(4 8 13 / .92) 38%, var(--night) 50%, rgb(4 8 13 / .92) 62%, rgb(4 8 13 / .5) 80%, transparent); }
+    background: linear-gradient(transparent, rgb(4 8 13 / .5) 20%, rgb(4 8 13 / .92) 38%, var(--night) 50%, rgb(4 8 13 / .8) 56%, rgb(4 8 13 / .3) 64%, transparent 74%); }
   :global([data-lens='live']) .first { opacity: 0; }
   :global([data-lens='lost']) .first { transition: none; }
 
@@ -102,7 +102,7 @@ const [rest, ember, lit] = await Promise.all(['hero-rest', 'hero-ember', 'hero-l
   }
   @media (max-height: 270px) and (min-aspect-ratio: 105/100) {
     h1 { font-size: 27px; }
-    .name { font-size: 22px; padding: 4px 0 2px; }
+    .name { font-size: 24px; padding: 3px 0 1px; }
     .words p { max-width: 33vw; font-size: 16px; line-height: 1.2; margin: 9px 0 10px; }
     .press { padding: .34em 1.1em .4em; font-size: 16px; }
   }

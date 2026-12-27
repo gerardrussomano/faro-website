@@ -97,7 +97,7 @@ export class LensRenderer {
     this.w = w; this.h = h;
     const W = Math.max(2, Math.round(w * ratio)), H = Math.max(2, Math.round(h * ratio));
     this.gl.setPixelRatio(1); this.gl.setSize(Math.max(2, Math.round(w * shown)), Math.max(2, Math.round(h * shown)), false);
-    const soft = ratio <= shown && ratio < 1.3, over = ratio > shown ? (0.32 * ratio) / shown : soft ? 1 : 0;
+    const soft = ratio <= shown, over = ratio > shown ? (0.32 * ratio) / shown : soft ? (shown > 1.3 ? 1.7 : 1) : 0;
     this.grade.uniforms.uSoft.value = soft ? 1 : 0; this.grade.uniforms.uTap.value.set(over / W, over / H);
     this.target?.depthTexture?.dispose(); this.target?.dispose(); this.chain.forEach((t) => t.dispose());
     this.target = new WebGLRenderTarget(W, H, { type: HalfFloatType, samples: this.opts.msaa ?? 4, minFilter: LinearFilter, magFilter: LinearFilter });

@@ -15,6 +15,7 @@ import { angleAt, HANDS, nextFacing, pull, TAKEN } from './shots';
  */
 const DEG = Math.PI / 180;
 const MOST = { upright: 40 * DEG, wide: 26 * DEG, large: 19 * DEG }; // in any second; the larger the picture, the more areas in it that flash by themselves
+const RESTED = 0.7; // the share of the budget the scroll can still hold a moment after it has stopped, so that the next grab feels light enough
 const HEAVY = 0.12; // seconds; smaller stays light for longer, then turns heavy more suddenly
 const SPIN = -0.055; // radians a second when left alone, one flash every fourteen seconds
 const FREE = 1.4, TAUT = 3; // how fast it gives up its speed, left alone and once the scroll has it, per second
@@ -33,6 +34,7 @@ export class Turn {
   private asked = 0; private hand = 0; private lag = 0; // what the hand did since the last frame, its speed, and how far the glass is behind it
   private pressed = 0; private settle = 0;
   private pace = MOST.wide / 2; private used = 0; // the budget is as large as the pace at which it empties, for one second
+  private byHand = 0; private since = 1; // the hand's own part of it, and the time since the last scroll
 
   constructor(private base: number) {}
 
@@ -44,7 +46,7 @@ export class Turn {
   /** The hand has it now, so it must not be taken away. */
   get held() { return this.holding; }
 
-  resize(w: number, h: number) { this.pace = (w / h <= 1.05 ? MOST.upright : w * h < 2.3e6 ? MOST.wide : MOST.large) / 2; }
+  resize(w: number, h: number) { this.pace = (w * h > 2.3e6 ? MOST.large : w / h > 1.05 || w * h > 1.5e6 ? MOST.wide : MOST.upright) / 2; }
 
   scroll(t: number) {
     const was = this.angle;
@@ -52,7 +54,7 @@ export class Turn {
     this.t = t;
     if (!this.ours) { this.holding = false; this.pressed = 0; this.lag = 0; }
     if (t >= TAKEN && this.facing === null) { this.settle = 0; this.aim(); }
-    this.used = Math.min(this.used + Math.abs(this.angle - was), this.pace * 2); // the scroll is never held back, but the hand has to wait for it
+    this.used = Math.max(this.used, Math.min(this.used + Math.abs(this.angle - was), this.pace)); this.since = 0; // the scroll itself is never held back, and never leaves the hand without room
   }
 
   /**
@@ -108,7 +110,9 @@ export class Turn {
 
   /** How far it may turn in this frame: less and less as the budget fills, down to the pace at which it empties. */
   private room(real: number) {
-    this.used = Math.max(0, this.used - this.pace * real);
+    this.used = Math.max(0, this.used - this.pace * real); this.byHand = Math.max(0, this.byHand - this.pace * real);
+    const was = this.since; this.since += real;
+    if (was <= 0.08 && this.since > 0.08) this.used = Math.max(this.byHand, Math.min(this.used, this.pace * RESTED)); // once, as the scroll comes to rest
     const left = this.pace - this.used;
     return clamp(this.pace * real + (left * real) / HEAVY, 0, Math.max(0, left));
   }
@@ -134,7 +138,7 @@ export class Turn {
     if (this.holding) { this.speed += (turn / real - this.speed) * (1 - Math.exp(-real * 40)); this.lag = clamp(this.lag - turn, -BEHIND, BEHIND); }
     else if (this.lag) this.lag -= turn; else if (turn !== want) this.speed = turn / dt;
     if (!turn) return false;
-    this.used += Math.abs(turn);
+    this.used += Math.abs(turn); this.byHand += Math.abs(turn);
     this.nudge(turn, byHand);
     return true;
   }

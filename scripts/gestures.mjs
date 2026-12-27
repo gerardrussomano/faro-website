@@ -6,7 +6,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { build } from 'vite';
 import { flashes, PANEL, TURN } from './flashes.mjs';
-const out = await build({ configFile: false, logLevel: 'silent', build: { write: false, minify: false, lib: { entry: 'src/lens/turn.ts', formats: ['es'] } } });
+const out = await build({ configFile: false, logLevel: 'silent', build: { write: false, minify: false, lib: { entry: process.env.MODEL ?? 'src/lens/turn.ts', formats: ['es'] } } });
 const { Turn } = await import(`data:text/javascript,${encodeURIComponent([out].flat()[0].output[0].code)}`);
 const FPS = 60, DEG = 180 / Math.PI;
 
@@ -21,13 +21,13 @@ for (const name of process.argv.slice(2)) {
     return r;
   };
   /** push: degrees a second, for `long` seconds. The scroll starts `wait` seconds after the hand and crosses the scene in `cross`. */
-  const play = ({ from, push = 0, long = 0, wait = 0, cross = 0, to = 1, back = false }) => {
-    const l = new Turn(from / DEG); l.resize(w, h); const film = [], turned = [], total = Math.min(4, Math.max(long, cross ? wait + cross * (back ? 2 : 1) : 0) + 0.8); let t = 0;
-    if (push) l.grab();
+  const play = ({ from, push = 0, long = 0, wait = 0, cross = 0, to = 1, back = false, up = false, grab = 0 }) => {
+    const l = new Turn(from / DEG); l.resize(w, h); const film = [], turned = [], total = Math.min(4, Math.max(grab + long, cross ? wait + cross * (back ? 2 : 1) : 0) + 0.8); let t = 0, held = false;
+    if (up) { for (let i = 1; i <= 60; i++) l.scroll((t = (to * i) / 60)); for (let i = 0; i < 2 * FPS; i++) l.step(1 / FPS); } // it was down there for a while
     for (let i = 0; i < total * FPS; i++) {
       const s = i / FPS, a = l.angle;
-      if (push && s < long) l.move(push / DEG / FPS); else if (push) l.release();
-      if (cross) { const q = Math.max(0, (s - wait) / cross), n = to * (back && q > 1 ? Math.max(0, 2 - q) : Math.min(1, q)); if (n !== t) { t = n; l.scroll(t); } }
+      if (push && s >= grab && s < grab + long) { if (!held) { l.grab(); held = true; } l.move(push / DEG / FPS); } else if (push && s >= grab) l.release();
+      if (cross) { const q = Math.max(0, (s - wait) / cross), n = up ? to * Math.max(0, 1 - q) : to * (back && q > 1 ? Math.max(0, 2 - q) : Math.min(1, q)); if (n !== t) { t = n; l.scroll(t); } }
       l.step(1 / FPS); film.push(at(t, l.angle)); turned.push(Math.abs(l.angle - a) * DEG);
     }
     let most = 0, over = 0, far = 0;
@@ -50,6 +50,7 @@ for (const name of process.argv.slice(2)) {
   report('scroll alone, down and up', cross(FROM.map((from) => ({ from, back: true })), [0.25, 0.4, 0.6, 0.9, 1.4].map((c) => ({ cross: c }))));
   report('scroll alone', cross(FROM.map((from) => ({ from })), CROSS.map((c) => ({ cross: c }))));
   report('hand and scroll', cross(FROM.map((from) => ({ from })), [-120, 120].map((push) => ({ push })), [{ long: 0.25 }, { long: 1.2 }], CROSS.map((c) => ({ cross: c })), [0, 0.2, 0.45, 0.8].map((wait) => ({ wait }))));
+  report('back at the top, then the hand', cross(FROM.map((from) => ({ from, up: true })), [-120, 120].map((push) => ({ push, long: 0.6 })), [0.3, 0.6, 1.2].flatMap((c) => [0.7, 1, 1.2].map((k) => ({ cross: c, grab: +(c * k).toFixed(2) }))), [{ to: 1 }, { to: 0.5 }]));
   report('random, hand alone', random(N / 5, false));
   report('random, hand and scroll', random(N, true));
 }

@@ -14,7 +14,7 @@ const swipe = (l, total, s = 0.12, still = 0) => { l.grab(); const n = Math.roun
 /** Runs the lens and returns the furthest it turned, back and forth together, within any one second. In degrees. */
 const busiest = (l, s, each = () => {}) => { const d = []; let top = 0; for (let i = 0; i < Math.round(s / DT); i++) { const a = l.angle; each(i); l.step(DT); d.push(Math.abs(l.angle - a) * DEG); top = Math.max(top, d.slice(-60).reduce((x, y) => x + y, 0)); } return top; };
 /** The most it may turn in any second, in degrees. More could flash more than three times, see scripts/flashes.mjs. */
-const SHAPES = [['wide', 1440, 900, 26], ['upright', 390, 844, 40], ['large', 2560, 1440, 19]];
+const SHAPES = [['wide', 1440, 900, 26], ['upright', 390, 844, 40], ['large', 2560, 1440, 19], ['large upright', 1080, 1800, 26]];
 const lens = (shape, angle = 0) => { const l = new Turn(angle); l.resize(shape[1], shape[2]); return l; };
 /** The speed in every frame, in degrees a second. */
 const speeds = (l, s, each = () => {}) => { const v = []; for (let i = 0; i < Math.round(s / DT); i++) { const a = l.angle; each(i); l.step(DT); v.push(((l.angle - a) / DT) * DEG); } return v; };
@@ -68,6 +68,16 @@ test('scrolling one way never turns it back, whatever the hand did before', () =
     for (let i = 0; i < (s + 1) / DT; i++) { l.scroll(Math.min(1, (i * DT) / s)); l.step(DT); const e = l.angle - prev; prev = l.angle; if (l.t < 0.06) continue; if (e > 0) up += e; else down -= e; }
     assert.ok(Math.min(up, down) * DEG < 1.5, `flick ${d}, pause ${pause}, scroll in ${s} s: up ${(up * DEG).toFixed(1)}, down ${(down * DEG).toFixed(1)}`);
     if (d > 0.5 && pause === 0) assert.ok(up > down, 'a flick carries on the way it went');
+  }
+});
+test('whatever was scrolled before, it answers a hand or a key at once', () => {
+  for (const shape of SHAPES) for (const s of [0.05, 0.3, 0.6, 1.2]) for (const wait of [0, 0.15, 0.4]) for (const by of ['hand', 'key']) {
+    const l = lens(shape, 0.02), note = `${shape[0]}, back at the top in ${s} s, ${by} after ${wait} s`;
+    for (let i = 0; i <= 60; i++) l.scroll(i / 60); run(l, 2);
+    const n = Math.round(s / DT); for (let i = 1; i <= n; i++) { l.scroll(1 - i / n); l.step(DT); } run(l, wait);
+    const a = l.angle; if (by === 'hand') l.grab(); const go = (i) => (by === 'hand' ? l.move((60 / DEG) * DT) : l.key(1, i > 0));
+    run(l, 0.05, go); if (by === 'hand') assert.ok((l.angle - a) * DEG > 0.3, `${note}: ${((l.angle - a) * DEG).toFixed(2)} in 50 ms`);
+    run(l, 0.45, go); assert.ok((l.angle - a) * DEG > shape[3] * (by === 'hand' ? 0.24 : 0.12), `${note}: ${((l.angle - a) * DEG).toFixed(1)} in half a second`);
   }
 });
 test('dragging while the page scrolls never makes it jump', () => { const l = new Turn(0.02); l.grab(); const top = run(l, 1.2, (i) => { l.move(0.008); l.scroll(Math.min(0.6, i / 120)); }); assert.ok(top / 60 < 3, `${top / 60} degrees in one frame`); });
