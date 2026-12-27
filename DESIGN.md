@@ -17,7 +17,9 @@ Taken from the sky at each hour, from the glass (iron-green), and from the lamp.
 | First light | `#c9d6d6`, horizon `#e3cdb4` | `#0d1c22` | `#3b5058` | horizon |
 | Daylight | `#eaf1f1` | `#0d1c22` | `#41575f` | none: the lamp is off |
 
-**Contrast through the changes.** Every hour change happens in a stretch of plain sky with no text in it. Text always sits on a settled hour, so its contrast is a fixed, tested number and there is no mid-transition state to get wrong. The header is the one thing that crosses, so it switches in a single step when the ground behind it passes the midpoint.
+**Contrast through the changes.** Every hour change happens in a stretch of plain sky with no text in it. Text always sits on a settled hour, so its contrast is a fixed, tested number and there is no mid-transition state to get wrong. Two things cross on purpose. The header switches in a single step when the ground behind it passes the midpoint. In the opening the words leave while night falls, so their contrast is measured on the pixels behind them at every step of the scroll (`scripts/contrast.mjs`): 4.5 for the sentence, 3 for the headline.
+
+**Flashing light.** Nothing on the page may flash more than three times in one second, over any area of 148 by 148 px (WCAG 2.3.1). For the lens that sets how far a visitor can turn it within a second (`scripts/flashes.mjs`). The beam in scene 2 crosses once per scroll, and a rhythm in scene 3 flashes at most once a second.
 
 The lamp colour is used only for things that are lit: the main button at night, the beam, the flash strip. In daylight the lamp is off, so the button turns to dark ink.
 
@@ -48,7 +50,7 @@ One clock, in `src/motion/time.ts`: `tap` 0.18 s for feedback, `turn` 1.8 s for 
 | Scroll (desktop screens) | Sky | Lens | Page |
 |---|---|---|---|
 | 0 to 0.12 | Blue hour, still | Turns slowly; drag to turn it | Headline, sentence, button |
-| 0.12 to 1.3 | Blue drains to night | The scroll takes the lens over. The next panel swings to face you and the whole glass lights | Headline leaves with the scroll at full strength |
+| 0.12 to 1.3 | Blue drains to night, sooner on short windows | The scroll starts to turn it; the visitor still can too until the headline has left (0.72). Then the next panel swings to face you and the whole glass lights | Headline leaves with the scroll at full strength, and the fixed name and intake link take over |
 | 1.4 to 2 | Night | The light slides off the glass to the right, at the pace it came | Dark |
 | 1.9 to 5.2 | Night | Off screen: you see its beam | **The pass.** Old site in the dark, beam crosses, new site stays lit |
 | 5.2 to 7.4 | Night | Whole lens, far off, plays your rhythm | **Your light.** |
@@ -57,7 +59,7 @@ One clock, in `src/motion/time.ts`: `tap` 0.18 s for feedback, `turn` 1.8 s for 
 | 10 to 12 | First light to morning | Gone | **How it works** |
 | 12 to end | Daylight | Small, clear, lamp goes out | Form, footer |
 
-Phone: the same order, with the pass at 2.4 screens instead of 3.3.
+Phone: the same order, with the opening at 1.8 screens instead of 2 and the pass at 2.4 instead of 3.3.
 
 ## Scenes
 
@@ -66,7 +68,7 @@ Phone: the same order, with the pass at 2.4 screens instead of 3.3.
 ```
 Desktop                                       Phone
 +--------------------------------------+      +----------------+
-| Faro                 Start your intake|     | Faro           |
+| Faro                                  |     | Faro           |
 |          |((((  |  (((((((((((((      |     |   ((((((((((   |
 |  sky     |(((((o|((((((( O )))))))    |     |  (((((( O )))) |
 |~~horizon~|((((  |  (((((((((((((((    |     |   ((((((((((   |
@@ -78,7 +80,7 @@ Desktop                                       Phone
 +--------------------------------------+      | [Start intake] |
                                               +----------------+
 ```
-Text sits left, on the dark sea, below the horizon line. The horizon is the layout's one ruler. On a phone the lens is above the horizon, off centre and cropped by the right edge; the text has the sea to itself. A finger dragged sideways turns the lens; up and down still scrolls.
+Text sits left, on the dark sea, below the horizon line. The horizon is the layout's one ruler. On a phone the lens is above the horizon, off centre and cropped by the right edge; the text has the sea to itself. A finger dragged sideways turns the lens; up and down still scrolls, two fingers still zoom. Without the live lens the same scene is told with three photographs of it: at blue hour, just struck, and burning.
 
 ### 2. The pass
 
