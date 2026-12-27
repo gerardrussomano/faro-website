@@ -83,7 +83,7 @@ export class LensRenderer {
     this.up = q(S.upFragment, { tSrc: u(null), uTexel: u(new Vector2()), uGain: u(1) });
     this.up.blending = 2 as never; // additive
     this.up.transparent = true;
-    this.grade = q(S.gradeFragment, { tScene: u(null), tBloom: u(null), uExposure: u(1), uBloom: u(0.5), uDusk: u(new Vector3()), uWords: u(new Vector3()), uDuskColor: u(new Vector3()) });
+    this.grade = q(S.gradeFragment, { tScene: u(null), tBloom: u(null), uExposure: u(1), uBloom: u(0.5), uDusk: u(new Vector3()), uWords: u(new Vector3()), uDuskColor: u(new Vector3()), uTap: u(new Vector2()) });
     this.quad = new Mesh(tri, this.down); this.quad.frustumCulled = false; this.quadScene.add(this.quad);
   }
 
@@ -92,10 +92,12 @@ export class LensRenderer {
   /** Compile without blocking where the browser can, so the first frame does not stall the page. */
   async warm() { await this.gl.compileAsync(this.scene, this.cam); }
 
-  resize(w: number, h: number, ratio: number) {
+  /** `ratio`: points drawn per CSS pixel. `shown`: points handed to the browser. The last pass shrinks one to the other, more carefully than a browser does. */
+  resize(w: number, h: number, ratio: number, shown = ratio) {
     this.w = w; this.h = h;
     const W = Math.max(2, Math.round(w * ratio)), H = Math.max(2, Math.round(h * ratio));
-    this.gl.setPixelRatio(1); this.gl.setSize(W, H, false);
+    this.gl.setPixelRatio(1); this.gl.setSize(Math.max(2, Math.round(w * shown)), Math.max(2, Math.round(h * shown)), false);
+    const over = ratio > shown ? (0.32 * ratio) / shown : 0; this.grade.uniforms.uTap.value.set(over / W, over / H);
     this.target?.depthTexture?.dispose(); this.target?.dispose(); this.chain.forEach((t) => t.dispose());
     this.target = new WebGLRenderTarget(W, H, { type: HalfFloatType, samples: this.opts.msaa ?? 4, minFilter: LinearFilter, magFilter: LinearFilter });
     this.chain = [];

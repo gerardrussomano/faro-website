@@ -317,7 +317,7 @@ void main(){ vec3 c=vec3(0.);
   c+=2.*(texture(tSrc,vUv+uTexel*vec2(-1.,0.)).rgb+texture(tSrc,vUv+uTexel*vec2(1.,0.)).rgb+texture(tSrc,vUv+uTexel*vec2(0.,1.)).rgb+texture(tSrc,vUv+uTexel*vec2(0.,-1.)).rgb);
   c+=4.*texture(tSrc,vUv).rgb; o=vec4(c/16.*uGain,1.); }`;
 export const gradeFragment = /* glsl */ `precision highp float; in vec2 vUv; layout(location=0) out vec4 o;
-uniform sampler2D tScene, tBloom; uniform float uExposure, uBloom; uniform vec3 uWords; uniform vec3 uDusk, uDuskColor;
+uniform sampler2D tScene, tBloom; uniform vec2 uTap; uniform float uExposure, uBloom; uniform vec3 uWords; uniform vec3 uDusk, uDuskColor;
 /* Film-like response: channels lean on each other as they get bright, so hot light goes white. */
 vec3 film(vec3 c){
   const mat3 I=mat3(.86,.07,.05, .10,.85,.10, .04,.08,.85), O=mat3(1.186,-.095,-.058, -.135,1.202,-.133, -.051,-.107,1.191);
@@ -327,7 +327,8 @@ vec3 film(vec3 c){
 }
 float h(vec2 p){ return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453); }
 void main(){
-  vec3 c=texture(tScene,vUv).rgb; c/=max(1.-max(max(c.r,c.g),c.b),1e-3); c+=texture(tBloom,vUv).rgb*uBloom;
+  vec2 t=vec2(uTap.x,-uTap.y);
+  vec3 c=(texture(tScene,vUv+t).rgb+texture(tScene,vUv-t).rgb+texture(tScene,vUv+uTap).rgb+texture(tScene,vUv-uTap).rgb)*.25; c/=max(1.-max(max(c.r,c.g),c.b),1e-3); c+=texture(tBloom,vUv).rgb*uBloom;
   c=mix(c,uDuskColor,uDusk.z*smoothstep(uDusk.x,uDusk.y,vUv.y)); // dark coming up from the sea
   c=film(c*uExposure);
   // Where words cross the glass, only its glare is held back: dark stays dark, bright is capped.

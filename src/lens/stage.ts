@@ -1,5 +1,5 @@
 import type { LensRenderer } from './renderer';
-import { frameFor, HERO, heroShot, reach, type FrameName } from './shots';
+import { frameFor, HERO, heroShot, nightfall, reach, type FrameName } from './shots';
 import { Turn } from './turn';
 import { calm } from '../motion/time';
 
@@ -135,7 +135,8 @@ export class Stage {
   private resize() {
     const frame = frameFor(innerWidth, this.canvas.clientHeight);
     if (frame !== this.frame) { this.frame = frame; }
-    this.lens?.resize(this.canvas.clientWidth, this.canvas.clientHeight, this.ratio());
+    const ratio = this.ratio();
+    this.lens?.resize(this.canvas.clientWidth, this.canvas.clientHeight, ratio, Math.min(ratio, devicePixelRatio));
     this.dirty = true;
   }
 
@@ -188,8 +189,8 @@ export class Stage {
     this.dark.style.opacity = s(0.86, 1);
     if (this.lens && this.info.mode === 'live') return;
     this.seam.style.transform = `scaleY(${Math.min(1, this.hero * 12)})`; // night is on the edge before the edge is in sight
-    this.ember.style.opacity = this.hero < 0.66 ? s(0.06, 0.24) : String(1 - Number(s(0.72, 0.84)));
-    this.lit.style.opacity = s(0.3, 0.62);
+    this.ember.style.opacity = this.hero < 0.66 ? s(0, 0.13) : String(1 - Number(s(0.72, 0.84)));
+    this.lit.style.opacity = s(0.16, 0.48);
     this.lit.style.setProperty('--go', `${(12 + 76 * Number(s(0.72, 0.93))).toFixed(2)}%`); // the light leaves to the right, as it does live
   }
 
@@ -224,6 +225,6 @@ export class Stage {
   private draw() {
     if (!this.lens) return;
     this.dirty = false;
-    this.lens.render(heroShot(this.frame, this.hero, this.turn.angle));
+    this.lens.render(heroShot(this.frame, this.hero, this.turn.angle, nightfall(this.frame, innerHeight)));
   }
 }

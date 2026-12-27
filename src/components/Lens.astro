@@ -99,5 +99,11 @@ const [rest, ember, lit] = await Promise.all(['hero-rest', 'hero-ember', 'hero-l
     .words p { margin: 8px 0 10px; line-height: 1.24; }
     .name { padding: 6px 0 4px; }
   }
+  @media (max-height: 270px) and (min-aspect-ratio: 105/100) {
+    h1 { font-size: 27px; }
+    .name { font-size: 22px; padding: 4px 0 2px; }
+    .words p { max-width: 46vw; font-size: 16px; margin: 5px 0 7px; }
+    .press { padding: .3em 1.1em .36em; }
+  }
   @media (max-aspect-ratio: 105/100) and (prefers-reduced-motion: no-preference) { :global(.js) .lens { height: 280svh; } }
 </style>

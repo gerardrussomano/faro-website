@@ -69,13 +69,15 @@ export const reach = (frame: FrameName, w: number, h: number, t = 0) => {
 };
 
 const SCREENS = 1.8; // how many screens scene 1 scrolls on upright windows; see Lens.astro
+/** Night falls over this much of the scroll. Sooner on a short, wide window, where the words cross the horizon sooner. */
+export const nightfall = (frame: FrameName, h: number) => (frame === 'wide' ? mix(0.28, 0.52, Math.min(1, Math.max(-0.3, (h - 480) / 340))) : 0.52);
 /**
  * Scene 1 as a function of scroll, 0 to 1.
  * The light leaves at the pace it arrived.
  */
-export function heroShot(frame: FrameName, t: number, angle: number): Shot {
+export function heroShot(frame: FrameName, t: number, angle: number, dark = 0.52): Shot {
   const { rest, faced } = HERO[frame];
-  const hour: Hour = mixHour(HOURS.blue, HOURS.night, part(t, 0, 0.52));
+  const hour: Hour = mixHour(HOURS.blue, HOURS.night, part(t, 0, dark));
   hour.glowWidth = mix(HOURS.blue.glowWidth, 0.1, part(t, 0, 0.24)); // the last orange draws in, so the sky falls blue, not mauve
   const pose = poseShot(frame, rest, faced, part(t, 0.16, LIT));
   pose.dusk = mixV(rest.dusk, faced.dusk, part(t, 0.02, 0.3)); // the sea gives the lens back while the words leave
