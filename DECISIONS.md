@@ -18,8 +18,12 @@
 
 **9. The name steps aside while the headline scrolls past it,** then comes back together with the intake link. Two pieces of text never cross.
 
-**10. The first photograph leaves with the words.** Without the live lens, the opening picture scrolls away together with the headline, so the text never changes ground, and the lit lens is found underneath it. With the live lens on an upright screen the dark rises with the words instead.
+**10. The first photograph leaves with the words.** Without the live lens, the opening picture scrolls away together with the headline, so the text never changes ground, and the lit lens is found underneath it. With the live lens on an upright screen the words cross the glass, so only the glass's glare is held back behind them; the glass itself stays in view.
 
 **11. The light leaves as slowly as it arrives,** because the panel that swings in and the panel that swings out follow the same curve.
 
 **12. The lamp is a paraffin mantle, not a bulb.** A gauze sock glows brightest low down and turns amber at the top, which gives every ring its own gradient. The ring faces are ground slightly rounder than ideal for the same reason.
+
+**13. The opening carries its own name.** The name, headline and button share one flow, so on a very short window the first screen grows a little taller and nothing overlaps. The fixed name and intake link appear once those have left the screen.
+
+**14. The live lens is always drawn at 1.6 times the screen's points or more,** also on ordinary monitors, because the ring edges look stair-stepped at 1. The slow-machine guard lowers it where needed.

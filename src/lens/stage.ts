@@ -110,7 +110,7 @@ export class Stage {
   }
 
   private ratio() {
-    const best = Math.min(devicePixelRatio, 2, Math.sqrt(3.4e6 / (innerWidth * this.canvas.clientHeight)));
+    const best = Math.min(Math.max(devicePixelRatio, 1.6), 2, Math.sqrt(3.4e6 / (innerWidth * this.canvas.clientHeight)));
     return this.software ? Number(params.get('ratio') ?? 0.75) : best * [1, 0.78, 0.6][this.level];
   }
   private resize() {
@@ -181,9 +181,10 @@ export class Stage {
     const s = (a: number, b: number) => { const t = Math.min(1, Math.max(0, (this.hero - a) / (b - a))); return String(t * t * (3 - 2 * t)); };
     this.dark.style.opacity = s(0.86, 1);
     if (this.lens && this.info.mode === 'live') return;
-    this.seam.style.opacity = s(0, 0.07);
-    this.ember.style.opacity = s(0.06, 0.24);
-    this.lit.style.opacity = this.hero < 0.7 ? s(0.3, 0.62) : String(1 - Number(s(0.72, 0.9))); // it dims back through the ember
+    this.seam.style.transform = `scaleY(${Math.min(1, this.hero * 12)})`; // night is on the edge before the edge is in sight
+    this.ember.style.opacity = this.hero < 0.66 ? s(0.06, 0.24) : String(1 - Number(s(0.72, 0.84)));
+    this.lit.style.opacity = s(0.3, 0.62);
+    this.lit.style.setProperty('--go', `${(12 + 76 * Number(s(0.72, 0.93))).toFixed(2)}%`); // the light leaves to the right, as it does live
   }
 
   private wake() { if (!this.raf && this.lens && this.visible && !document.hidden) this.raf = requestAnimationFrame(this.tick); }

@@ -27,6 +27,9 @@ uniform float uGlowWidth;
 uniform float uDisc;        // the sun itself, once it is up
 uniform float uSunHeight;
 
+/* Bright edges are averaged by the hardware before the picture is developed. Squeezing the light first,
+   and undoing it afterwards, keeps those edges smooth. */
+vec4 squeeze(vec3 c){ c=max(c,0.); return vec4(c/(1.+max(max(c.r,c.g),c.b)),1.); }
 mat2 rot(float a){ float c=cos(a), s=sin(a); return mat2(c,-s,s,c); }
 
 /* What the glass can see from inside the lantern room: the sky at this hour, the sea,
@@ -246,8 +249,8 @@ void main(){
   if(face_==4){ // the arris: a fine ground edge that catches light from every side
     vec3 g=refract(V0,N0,1./1.52); vec3 w=toWorld(vec3(vP.xy/max(length(vP.xy),1e-3),.35),vTurn);
     vec3 glint=sky(normalize(w*vec3(1.,.25,1.)+vec3(0.,.12,0.)),.45);
-    outColor=vec4(envi(toWorld(reflect(V0,N0),vTurn),.16)*.42+envi(toWorld(g,vTurn),.45)*.12+glint*(id<ND?.10:.24)+uLampColor*uLamp*.03/dot(vP,vP),1.); return; }
-  if(face_==3){ outColor=vec4(ground(vP,V0,vTurn)+refl*.4,1.); return; }
+    outColor=squeeze(envi(toWorld(reflect(V0,N0),vTurn),.16)*.42+envi(toWorld(g,vTurn),.45)*.12+glint*(id<ND?.10:.24)+uLampColor*uLamp*.03/dot(vP,vP)); return; }
+  if(face_==3){ outColor=squeeze(ground(vP,V0,vTurn)+refl*.4); return; }
   float ign=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715)))); // spreads wavelengths between neighbours
   for(int s=0;s<SAMPLES;s++){
     float x=(float(s)+ign)/float(SAMPLES);
@@ -271,7 +274,7 @@ void main(){
   }
   float dust=noise(vP*38.+key)*noise(vP*vec3(11.,11.,5.)+key);
   refl+=dust*dust*.035*sky(normalize(toWorld(N0,vTurn)+vec3(0.,.1,0.)),.8);
-  outColor=vec4(sum/wsum+refl,1.);
+  outColor=squeeze(sum/wsum+refl);
 }`;
 
 export const metalFragment = COMMON + /* glsl */ `
@@ -289,7 +292,8 @@ void main(){
   vec3 c=envi(toWorld(r,vTurn),rough)*F*mix(1.,.72,wear);
   c+=envi(toWorld(normalize(N+vec3(0.,.4,0.)),vTurn),.9)*uMetal*.10;
   c+=uLampColor*uLamp*uMetal*.05*max(0.,-dot(N,normalize(vP)))/(dot(vP,vP));
-  outColor=vec4(c,1.);
+  if(vP.y<-1.3) c*=mix(1.,.28,smoothstep(.5,.95,N.y)); // the turntable lies in the shadow of the lens
+  outColor=squeeze(c);
 }`;
 
 /** The room behind the lens, out of focus: sky through the lantern windows. */
@@ -299,12 +303,12 @@ void main(){ vec4 a=uInvViewProj*vec4(position.xy,1.,1.); vec4 b=uInvViewProj*ve
   vDir=a.xyz/a.w-b.xyz/b.w; gl_Position=vec4(position.xy,.9999,1.); }`;
 export const backFragment = COMMON + /* glsl */ `
 in vec3 vDir; layout(location=0) out vec4 outColor; uniform float uBackBlur;
-void main(){ outColor=vec4(envi(normalize(vDir),uBackBlur),1.); }`;
+void main(){ outColor=squeeze(envi(normalize(vDir),uBackBlur)); }`;
 
 export const quadVertex = `out vec2 vUv; void main(){ vUv=position.xy*.5+.5; gl_Position=vec4(position.xy,0.,1.); }`;
 export const downFragment = /* glsl */ `precision highp float; in vec2 vUv; layout(location=0) out vec4 o; uniform sampler2D tSrc; uniform vec2 uTexel; uniform float uKnee;
 void main(){ vec3 c=vec3(0.); float w=0.;
-  for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){ vec3 s=texture(tSrc,vUv+vec2(x,y)*uTexel*1.5).rgb; if(uKnee>0.){ float l=max(max(s.r,s.g),s.b); s*=smoothstep(uKnee,uKnee*3.,l); s=min(s,vec3(14.)); }
+  for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){ vec3 s=texture(tSrc,vUv+vec2(x,y)*uTexel*1.5).rgb; if(uKnee>0.){ s/=max(1.-max(max(s.r,s.g),s.b),1e-3); float l=max(max(s.r,s.g),s.b); s*=smoothstep(uKnee,uKnee*3.,l); s=min(s,vec3(14.)); }
     float k=(x==0?2.:1.)*(y==0?2.:1.); c+=s*k; w+=k; }
   o=vec4(c/w,1.); }`;
 export const upFragment = /* glsl */ `precision highp float; in vec2 vUv; layout(location=0) out vec4 o; uniform sampler2D tSrc; uniform vec2 uTexel; uniform float uGain;
@@ -313,7 +317,7 @@ void main(){ vec3 c=vec3(0.);
   c+=2.*(texture(tSrc,vUv+uTexel*vec2(-1.,0.)).rgb+texture(tSrc,vUv+uTexel*vec2(1.,0.)).rgb+texture(tSrc,vUv+uTexel*vec2(0.,1.)).rgb+texture(tSrc,vUv+uTexel*vec2(0.,-1.)).rgb);
   c+=4.*texture(tSrc,vUv).rgb; o=vec4(c/16.*uGain,1.); }`;
 export const gradeFragment = /* glsl */ `precision highp float; in vec2 vUv; layout(location=0) out vec4 o;
-uniform sampler2D tScene, tBloom; uniform float uExposure, uBloom, uLift; uniform vec3 uDusk, uDuskColor;
+uniform sampler2D tScene, tBloom; uniform float uExposure, uBloom; uniform vec3 uWords; uniform vec3 uDusk, uDuskColor;
 /* Film-like response: channels lean on each other as they get bright, so hot light goes white. */
 vec3 film(vec3 c){
   const mat3 I=mat3(.86,.07,.05, .10,.85,.10, .04,.08,.85), O=mat3(1.186,-.095,-.058, -.135,1.202,-.133, -.051,-.107,1.191);
@@ -323,9 +327,12 @@ vec3 film(vec3 c){
 }
 float h(vec2 p){ return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453); }
 void main(){
-  vec3 c=texture(tScene,vUv).rgb+texture(tBloom,vUv).rgb*uBloom;
-  c=mix(c,uDuskColor,uDusk.z*smoothstep(uDusk.x,uDusk.y,vUv.y)*smoothstep(uLift-.2,uLift,vUv.y)); // dark coming up from the sea
+  vec3 c=texture(tScene,vUv).rgb; c/=max(1.-max(max(c.r,c.g),c.b),1e-3); c+=texture(tBloom,vUv).rgb*uBloom;
+  c=mix(c,uDuskColor,uDusk.z*smoothstep(uDusk.x,uDusk.y,vUv.y)); // dark coming up from the sea
   c=film(c*uExposure);
+  // Where words cross the glass, only its glare is held back: dark stays dark, bright is capped.
+  float words=uWords.z*smoothstep(uWords.x-.14,uWords.x,vUv.y)*smoothstep(uWords.y+.14,uWords.y,vUv.y);
+  float l=dot(c,vec3(.2126,.7152,.0722)); c=mix(c,c*.14/(.14+l),words);
   c=mix(c*12.92,1.055*pow(max(c,vec3(.0031308)),vec3(1./2.4))-.055,step(.0031308,c));
   o=vec4(c+(h(gl_FragCoord.xy)-.5)/255.,1.); // half a level of dither, against banding only
 }`;

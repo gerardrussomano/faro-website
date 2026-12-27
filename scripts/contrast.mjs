@@ -20,9 +20,9 @@ async function run(size) {
     const only = async (css) => { const t = await page.addStyleTag({ content: css }); await page.waitForTimeout(60); const b = await raw(); await t.evaluate((e) => e.remove()); return b; };
     const hide = '.stage,.first,.press{visibility:hidden!important} html,body{background:#000!important}';
     const parts = {};
-    for (const [name, sel] of [['headline', '.words h1'], ['sentence', '.words p'], ['header', '.top']])
-      parts[name] = await only(`${hide} .words h1,.words p,.top{visibility:hidden} ${sel}{visibility:visible!important;color:#fff!important}`);
-    const bg = await only('.words h1,.words p,.top{visibility:hidden!important}');
+    for (const [name, sel] of [['headline', '.words h1'], ['sentence', '.words p'], ['name', '.open .name']])
+      parts[name] = await only(`${hide} .words h1,.words p,.top,.open .name{visibility:hidden} ${sel}{visibility:visible!important;color:#fff!important}`);
+    const bg = await only('.words h1,.words p,.top,.open .name{visibility:hidden!important}');
     const out = [];
     for (const [name, mask] of Object.entries(parts)) {
       const need = name === 'sentence' ? 4.5 : 3; let n = 0, bad = 0, min = 99, at = 0;

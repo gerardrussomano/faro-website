@@ -70,11 +70,12 @@ export function heroShot(frame: FrameName, t: number, free: number, facing = nex
   const hour: Hour = mixHour(HOURS.blue, HOURS.night, part(t, 0, 0.52));
   hour.glowWidth = mix(HOURS.blue.glowWidth, 0.1, part(t, 0, 0.24)); // the last orange draws in, so the sky falls blue, not mauve
   const pose = poseShot(frame, rest, faced, part(t, 0.16, LIT));
-  // On upright screens the words cross the glass as they leave. The dark they stand on goes up with them.
+  pose.dusk = mixV(rest.dusk, faced.dusk, part(t, 0.02, 0.3)); // the sea gives the lens back while the words leave
+  // On upright screens the words cross the glass as they leave, so its glare is held back where they are.
   const up = t * SCREENS;
-  const dusk = frame === 'wide' ? {} : { dusk: [rest.dusk[0] + up, rest.dusk[1] + up, rest.dusk[2]] as Pose['dusk'], lift: up - 0.04 };
+  const words = frame === 'wide' ? undefined : [up, rest.dusk[1] + up + 0.06, part(t, 0, 0.06)] as Shot['words'];
   return {
-    ...pose, ...dusk,
+    ...pose, words,
     angle: mix(free, facing, part(t, TAKEN, LIT)) - STEP * part(t, LEAVE, LEAVE + LIT - TAKEN),
     sun: HERO[frame].sun, hour, lamp: 1,
   };

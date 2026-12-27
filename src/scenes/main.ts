@@ -15,7 +15,6 @@ mm.add('(prefers-reduced-motion: no-preference)', () => {
   return () => { stage.setHero(0); stage.giveUp('less motion'); };
 });
 
-// The name steps aside while the opening text scrolls past it, then returns with the intake link.
-ScrollTrigger.create({ start: () => innerHeight * 0.16, end: () => innerHeight * 0.95, toggleClass: { targets: top, className: 'away' } });
-ScrollTrigger.create({ start: () => innerHeight * 0.95, end: 99999999, toggleClass: { targets: top, className: 'past-open' } });
+// The fixed name and intake link appear once the opening's own have left the screen.
+ScrollTrigger.create({ trigger: '.open', start: 'bottom 5%', end: 99999999, toggleClass: { targets: top, className: 'past-open' } });
 stage.start();

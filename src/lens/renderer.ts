@@ -20,7 +20,7 @@ export interface Shot {
   sun: number; // azimuth of the glow
   lamp?: number; // multiplies the lamp
   dusk?: [number, number, number]; // darkness rising from below: starts at, full at (height from the bottom), strength
-  lift?: number; // below this height the darkness clears again
+  words?: [number, number, number]; // a band where text crosses the glass: bottom, top (height from the bottom), strength
 }
 
 const u = <T,>(value: T) => ({ value });
@@ -83,7 +83,7 @@ export class LensRenderer {
     this.up = q(S.upFragment, { tSrc: u(null), uTexel: u(new Vector2()), uGain: u(1) });
     this.up.blending = 2 as never; // additive
     this.up.transparent = true;
-    this.grade = q(S.gradeFragment, { tScene: u(null), tBloom: u(null), uExposure: u(1), uBloom: u(0.5), uDusk: u(new Vector3()), uLift: u(-1), uDuskColor: u(new Vector3()) });
+    this.grade = q(S.gradeFragment, { tScene: u(null), tBloom: u(null), uExposure: u(1), uBloom: u(0.5), uDusk: u(new Vector3()), uWords: u(new Vector3()), uDuskColor: u(new Vector3()) });
     this.quad = new Mesh(tri, this.down); this.quad.frustumCulled = false; this.quadScene.add(this.quad);
   }
 
@@ -143,7 +143,7 @@ export class LensRenderer {
     const g = this.grade.uniforms;
     g.tScene.value = this.target.texture; g.tBloom.value = this.chain[0].texture; g.uExposure.value = H.exposure; g.uBloom.value = H.bloom * 0.25;
     (g.uDusk.value as Vector3).set(...(shot.dusk ?? [1, 0, 0]));
-    g.uLift.value = shot.lift ?? -1;
+    (g.uWords.value as Vector3).set(...(shot.words ?? [0, 0, 0]));
     (g.uDuskColor.value as Vector3).set(...H.sea).multiplyScalar(1.1);
     this.pass(this.grade, null);
   }
