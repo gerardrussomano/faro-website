@@ -1,0 +1,14 @@
+<!doctype html><meta charset="utf8"><title>lens lab</title><style>body{margin:0;background:#000}canvas{display:block}</style><canvas id="c"></canvas>
+<script type="module">
+import { LensRenderer, HOURS } from '/src/lens/renderer.ts';
+import { mixHour } from '/src/lens/palette.ts';
+window.shoot = (w,h,ratio,shot,opts={}) => {
+  if (!window.r || window.key!==JSON.stringify(opts)) { window.r = new LensRenderer(document.getElementById('c'), opts); window.key=JSON.stringify(opts); }
+  const c=document.getElementById('c'); c.style.width=w+'px'; c.style.height=h+'px';
+  r.resize(w,h,ratio);
+  const hour = {...(typeof shot.hour==='string'? HOURS[shot.hour] : mixHour(HOURS[shot.hour[0]],HOURS[shot.hour[1]],shot.hour[2])), ...(shot.over||{})};
+  r.render({...shot, hour}); r.gl.getContext().finish();
+  return c.toDataURL('image/png');
+};
+window.ready = true;
+</script>
