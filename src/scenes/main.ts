@@ -1,0 +1,20 @@
+import { gsap, ScrollTrigger } from '../motion/time';
+import { Stage } from '../lens/stage';
+
+const stage = new Stage();
+const top = document.querySelector('[data-top]')!;
+const mm = gsap.matchMedia();
+
+// Everything inside is undone by itself if the visitor asks for less motion while here.
+mm.add('(prefers-reduced-motion: no-preference)', () => {
+  ScrollTrigger.create({
+    trigger: '[data-scene="lens"]', start: 'top top', end: 'bottom bottom', scrub: true,
+    onUpdate: (s) => stage.setHero(s.progress),
+    onRefresh: (s) => stage.setHero(s.progress),
+  });
+  return () => { stage.setHero(0); stage.giveUp('less motion'); };
+});
+
+// The fixed name and intake link appear once the opening's own have left the screen.
+ScrollTrigger.create({ trigger: '.open', start: 'bottom 5%', end: 99999999, toggleClass: { targets: top, className: 'past-open' } });
+stage.start();

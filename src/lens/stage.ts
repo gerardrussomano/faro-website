@@ -1,0 +1,229 @@
+import type { LensRenderer } from './renderer';
+import { frameFor, HERO, heroShot, reach, type FrameName } from './shots';
+import { Turn } from './turn';
+import { calm } from '../motion/time';
+
+/**
+ * Decides what the visitor sees behind the page: the live lens, or stills of it. How it turns is in turn.ts.
+ *
+ * Stills are used for reduced motion, for no WebGL, for data saving, and for machines that would
+ * draw the glass on the processor. Everyone gets the still first; the live lens replaces it from
+ * the same pose, so the change cannot be seen.
+ *
+ * For testing: ?lens=live forces the live lens, ?lens=still forces the stills.
+ */
+const params = new URLSearchParams(location.search);
+const force = params.get('lens');
+const SOFTWARE = /swiftshader|llvmpipe|softpipe|software|basic render/i;
+
+const $ = <T extends Element>(s: string) => document.querySelector<T>(s)!;
+
+export class Stage {
+  private canvas = $<HTMLCanvasElement>('[data-canvas]');
+  private pad = $<HTMLElement>('[data-turn]');
+  private ember = $<HTMLElement>('[data-still="ember"]');
+  private lit = $<HTMLElement>('[data-still="lit"]');
+  private seam = $<HTMLElement>('[data-seam]');
+  private dark = $<HTMLElement>('[data-dark]');
+  private lens: LensRenderer | null = null;
+  private frame: FrameName = 'wide';
+  private turn: Turn; private offered = false; private over = false;
+  private lastX = 0; private first: number | null = null; private lastT = 0;
+  private visible = true; private dirty = true; private raf = 0;
+  private times: number[] = []; private level = 0; private skip = 1; private software = false;
+  hero = 0;
+  /** For tests: what is running, the last frame times, the angle, and a way to stop the lens at a given angle. */
+  readonly info = {
+    mode: 'still', renderer: '', frames: [] as number[],
+    angle: () => this.turn.angle,
+    hold: (angle: number) => { this.turn.hold(angle); this.dirty = true; this.wake(); },
+  };
+
+  constructor() {
+    this.frame = frameFor(innerWidth, innerHeight);
+    this.turn = new Turn(HERO[this.frame].angle);
+    (window as unknown as { faroLens: unknown }).faroLens = this.info;
+    document.documentElement.dataset.lens = 'still';
+  }
+
+  /** Wait until the page is up and quiet, then fetch three.js. */
+  start() {
+    if (!this.wanted()) return;
+    const go = () => void (this.over || this.load().catch(() => this.giveUp('failed')));
+    const soon = () => ('requestIdleCallback' in window ? requestIdleCallback(go, { timeout: 1500 }) : setTimeout(go, 300));
+    if (document.readyState === 'complete') soon(); else addEventListener('load', soon, { once: true });
+  }
+
+  private wanted() {
+    if (force === 'still' || calm.matches) return false;
+    if (force === 'live') return true;
+    const nav = navigator as Navigator & { deviceMemory?: number; connection?: { saveData?: boolean } };
+    if (nav.connection?.saveData || (nav.deviceMemory ?? 8) <= 2) return false;
+    // A throwaway context answers whether there is a real graphics chip, before any 3D code is fetched.
+    const gl = document.createElement('canvas').getContext('webgl2', { failIfMajorPerformanceCaveat: true });
+    if (!gl) return false;
+    const dbg = gl.getExtension('WEBGL_debug_renderer_info');
+    this.info.renderer = String(gl.getParameter(dbg ? dbg.UNMASKED_RENDERER_WEBGL : gl.RENDERER));
+    gl.getExtension('WEBGL_lose_context')?.loseContext();
+    return !SOFTWARE.test(this.info.renderer);
+  }
+
+  private async load() {
+    const { LensRenderer } = await import('./renderer');
+    if (this.over) return; // given up while waiting, here and below: the photographs stay
+    const lens = new LensRenderer(this.canvas, { samples: 6 });
+    this.info.renderer = lens.rendererName;
+    this.software = SOFTWARE.test(lens.rendererName);
+    this.lens = lens;
+    this.canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); this.giveUp('lost'); }, { once: true });
+    await lens.warm();
+    if (this.over) return;
+    this.resize();
+    this.draw();
+    await this.moment();
+    if (this.over) return;
+    this.resize();
+    this.bind();
+    this.draw();
+    this.canvas.classList.add('on');
+    this.info.mode = 'live';
+    document.documentElement.dataset.lens = 'live';
+    this.paint(); this.offer();
+    this.lastT = performance.now();
+    this.wake();
+  }
+
+  /** The two only match at the top of the page, or when neither is in sight. Wait for one of those. */
+  private moment() {
+    const fits = () => this.over || this.hero < 0.004 || this.hero >= 1;
+    return new Promise<void>((ok) => { if (fits()) ok(); else { const t = setInterval(() => { if (fits()) { clearInterval(t); ok(); } }, 100); } });
+  }
+
+  /**
+   * Back to the photographs, for good. They fade in over a lens that stays put until they are there;
+   * a lost graphics context leaves nothing worth fading from, so that one is a cut.
+   */
+  giveUp(why: string) {
+    if (this.over) return;
+    this.over = true; cancelAnimationFrame(this.raf); this.raf = 0;
+    this.lens = null; this.turn.cancel(); this.offer();
+    this.info.mode = `still (${why})`; document.documentElement.dataset.lens = why === 'lost' ? 'lost' : 'still';
+    this.canvas.classList.remove('on');
+    this.paint();
+  }
+
+  /** The lens says it can be turned only while it can. */
+  private offer() {
+    const on = !!this.lens && this.info.mode === 'live' && this.turn.ours;
+    if (on === this.offered) return;
+    this.offered = on; const pad = this.pad;
+    pad.classList.toggle('free', on);
+    const set = { tabindex: '0', role: 'slider', 'aria-label': pad.dataset.label!, 'aria-valuemin': '0', 'aria-valuemax': '359' };
+    for (const [k, v] of Object.entries(set)) if (on) pad.setAttribute(k, v); else pad.removeAttribute(k);
+    if (on) this.say(); else for (const k of ['aria-valuenow', 'aria-valuetext']) pad.removeAttribute(k);
+  }
+  private say = () => {
+    if (!this.offered) return;
+    const d = ((Math.round((-this.turn.angle * 180) / Math.PI) % 360) + 360) % 360;
+    this.pad.setAttribute('aria-valuenow', String(d)); this.pad.setAttribute('aria-valuetext', `${d}°`);
+  };
+
+  private ratio() {
+    const best = Math.min(Math.max(devicePixelRatio, 1.6), 2, Math.sqrt(3.4e6 / (innerWidth * this.canvas.clientHeight)));
+    return this.software ? Number(params.get('ratio') ?? 0.75) : best * [1, 0.78, 0.6][this.level];
+  }
+  private resize() {
+    const frame = frameFor(innerWidth, this.canvas.clientHeight);
+    if (frame !== this.frame) { this.frame = frame; }
+    this.lens?.resize(this.canvas.clientWidth, this.canvas.clientHeight, this.ratio());
+    this.dirty = true;
+  }
+
+  private bind() {
+    let w = innerWidth, h = this.canvas.clientHeight;
+    addEventListener('resize', () => {
+      if (innerWidth === w && this.canvas.clientHeight === h) return; // an address bar sliding away
+      w = innerWidth; h = this.canvas.clientHeight; this.resize(); this.draw(); this.wake();
+    });
+    document.addEventListener('visibilitychange', () => { this.lastT = performance.now(); this.times = []; this.skip = 2; this.wake(); });
+    const pad = this.pad, turn = this.turn;
+    const push = (dx: number) => turn.move(dx * reach(this.frame, innerWidth, this.canvas.clientHeight, this.hero)); // the glass stays under the hand
+    pad.addEventListener('pointerdown', (e) => {
+      if (e.button || !this.offered) return;
+      turn.grab(); this.lastX = e.clientX; this.first = e.pointerType === 'mouse' ? null : 0; pad.setPointerCapture(e.pointerId); this.wake();
+    });
+    pad.addEventListener('pointermove', (e) => {
+      const dx = e.clientX - this.lastX; this.lastX = e.clientX;
+      // A thumb's first move may turn out to be the start of a scroll. It counts once a second one follows.
+      if (this.first === 0) { this.first = dx; return; }
+      if (this.first) { push(this.first); this.first = null; }
+      push(dx);
+    });
+    pad.addEventListener('pointerup', () => { turn.release(); this.say(); });
+    pad.addEventListener('pointercancel', () => turn.cancel());
+    pad.addEventListener('keydown', (e) => {
+      if ((e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') || !this.offered) return;
+      e.preventDefault(); turn.key(e.key === 'ArrowLeft' ? -1 : 1, e.repeat); this.wake();
+    });
+    const up = () => { turn.key(0); setTimeout(this.say, 700); };
+    pad.addEventListener('keyup', up); pad.addEventListener('blur', up);
+  }
+
+  /** Called by the scroll timeline. */
+  setHero(p: number) {
+    if (p === this.hero) return;
+    this.hero = p; this.dirty = true;
+    this.turn.scroll(p); this.offer();
+    const was = this.visible; this.visible = p < 1;
+    if (this.visible && !was) { this.lastT = performance.now(); this.times = []; this.skip = 2; }
+    this.paint(); this.wake();
+  }
+
+  /**
+   * Without the live lens the first photograph scrolls away with the words. Under it is the same lens
+   * at night: the lamp just struck, then burning. Both were taken from one spot, so one becomes the other.
+   */
+  private paint() {
+    const s = (a: number, b: number) => { const t = Math.min(1, Math.max(0, (this.hero - a) / (b - a))); return String(t * t * (3 - 2 * t)); };
+    this.dark.style.opacity = s(0.86, 1);
+    if (this.lens && this.info.mode === 'live') return;
+    this.seam.style.transform = `scaleY(${Math.min(1, this.hero * 12)})`; // night is on the edge before the edge is in sight
+    this.ember.style.opacity = this.hero < 0.66 ? s(0.06, 0.24) : String(1 - Number(s(0.72, 0.84)));
+    this.lit.style.opacity = s(0.3, 0.62);
+    this.lit.style.setProperty('--go', `${(12 + 76 * Number(s(0.72, 0.93))).toFixed(2)}%`); // the light leaves to the right, as it does live
+  }
+
+  private wake() { if (!this.raf && this.lens && this.visible && !document.hidden) this.raf = requestAnimationFrame(this.tick); }
+
+  private tick = (now: number) => {
+    this.raf = 0;
+    if (!this.lens) return;
+    const raw = now - this.lastT; this.lastT = now;
+    const dt = Math.min(raw / 1000, 0.05);
+    if (this.turn.step(dt, Math.min(Math.max(raw, 1) / 1000, 0.25))) this.dirty = true;
+    if (this.dirty) { this.draw(); this.judge(raw); }
+    this.wake();
+  };
+
+  /**
+   * Is this machine keeping up? Looks at the middle frame time of every 20 frames or 0.6 seconds,
+   * whichever comes first. A little slow: draw fewer pixels, twice. Still slow, or very slow: photographs.
+   */
+  private judge(ms: number) {
+    if (this.software) return;
+    this.info.frames.push(ms); if (this.info.frames.length > 1200) this.info.frames.shift();
+    if (this.skip > 0) { this.skip--; return; } // the first frames after a change are never typical
+    this.times.push(ms);
+    if (this.times.length < 20 && (this.times.length < 2 || this.times.reduce((a, b) => a + b) < 600)) return;
+    const mid = this.times.sort((a, b) => a - b)[this.times.length >> 1]; this.times = [];
+    if (mid < 21) return;
+    if (mid > 90 || (this.level === 2 && mid > 30)) this.giveUp('too slow');
+    else if (this.level < 2) { this.level++; if (this.level === 2) this.lens!.setSamples(4); this.resize(); this.skip = 2; }
+  }
+
+  private draw() {
+    if (!this.lens) return;
+    this.dirty = false;
+    this.lens.render(heroShot(this.frame, this.hero, this.turn.angle));
+  }
+}

@@ -1,0 +1,13 @@
+node_modules/
+dist/
+.astro/
+.env
+.env.*
+!.env.example
+*.log
+.DS_Store
+/.cache/
+/.npm/
+/.config/
+/.local/
+audit/references/

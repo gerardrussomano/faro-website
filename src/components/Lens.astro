@@ -1,0 +1,103 @@
+---
+import { getImage } from 'astro:assets';
+import { en as t } from '../content/en';
+import { FRAMES } from '../lens/shots';
+const files = import.meta.glob<{ default: ImageMetadata }>('../assets/stills/*.png', { eager: true });
+const names = ['phone', 'tablet', 'wide'] as const;
+const still = async (shot: string) => Promise.all(names.map(async (n) => {
+  const src = files[`../assets/stills/${shot}-${n}.png`]?.default;
+  if (!src) throw new Error(`Missing still ${shot}-${n}. Run: node scripts/stills.mjs`);
+  const widths = n === 'wide' ? [1440, 1920] : n === 'tablet' ? [900, 1200] : [640, 860];
+  const avif = await getImage({ src, format: 'avif', widths, quality: 58 });
+  const webp = await getImage({ src, format: 'webp', widths: [widths[1]], quality: 74 });
+  return { media: FRAMES[n].media, avif: avif.srcSet.attribute, webp: webp.src, size: FRAMES[n].size };
+}));
+const [rest, ember, lit] = await Promise.all(['hero-rest', 'hero-ember', 'hero-lit'].map(still));
+---
+<div class="stage" data-stage>
+  {[['ember', ember] as const, ['lit', lit] as const].map(([name, set]) => (
+    <picture class="still night" data-still={name}>
+      {set.map((s) => <source media={s.media} type="image/avif" srcset={s.avif} sizes="100vw" />)}
+      {set.slice(0, 2).map((s) => <source media={s.media} type="image/webp" srcset={s.webp} />)}
+      <img src={set[2].webp} alt="" width="1920" height="1200" loading="lazy" decoding="async" />
+    </picture>
+  ))}
+  <canvas data-canvas aria-hidden="true"></canvas>
+  <div class="dark" data-dark></div>
+</div>
+
+<section class="lens" id="content" data-scene="lens">
+  <div class="first">
+  <picture class="still" data-still="rest">
+    {rest.map((s) => <source media={s.media} type="image/avif" srcset={s.avif} sizes="100vw" />)}
+    {rest.slice(0, 2).map((s) => <source media={s.media} type="image/webp" srcset={s.webp} />)}
+    <img src={rest[2].webp} alt={t.lens.describe} width="1920" height="1200" fetchpriority="high" decoding="async" />
+  </picture>
+  <div class="seam" data-seam></div>
+  </div>
+  <div class="open">
+  <div class="turn" data-turn data-label={t.lens.turn}></div>
+  <p class="name">{t.header.name}</p>
+  <div class="words">
+    <h1>{t.lens.headline.map((l, i) => <><span>{l}</span>{i < 2 && ' '}</>)}</h1>
+    <p>{t.lens.sentence}</p>
+    <a class="press" href="#intake">{t.lens.button}</a>
+  </div>
+  </div>
+</section>
+
+<style>
+  .stage { position: fixed; inset: 0; height: 100lvh; z-index: 0; overflow: hidden; background: var(--night); }
+  .still, .still img, canvas, .dark { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .still img { object-fit: cover; }
+  .first .still img { object-position: 37.5% 30%; }
+  .night { opacity: 0; }
+  .night[data-still='lit'] { mask-image: linear-gradient(97deg, transparent var(--go, -20%), #000 calc(var(--go, -20%) + 16%)); }
+  .night img { object-position: 50% 50%; }
+  canvas { opacity: 0; transition: opacity .5s linear .5s; }
+  :global([data-lens='lost']) canvas { transition: none; }
+  canvas.on { opacity: 1; transition: none; }
+  .dark { background: var(--night); opacity: 0; }
+
+  /* The first photograph belongs to the page and leaves with the words, so they never lose their dark ground. */
+  .lens { position: relative; z-index: 1; height: 100svh; }
+  @media (prefers-reduced-motion: no-preference) { :global(.js) .lens { height: 300svh; } :global(.js) .seam { display: block; } }
+  .first { position: absolute; inset: 0 0 auto; height: 100lvh; transition: opacity .5s linear; background: linear-gradient(var(--blue-sky), var(--blue-haze) 36%, var(--blue-sea) 40%); }
+  /* Night, on the edge between the first photograph and the second. */
+  .seam { display: none; position: absolute; left: 0; right: 0; top: calc(100lvh - 46svh); height: 92svh; transform: scaleY(0); pointer-events: none;
+    background: linear-gradient(transparent, rgb(4 8 13 / .5) 20%, rgb(4 8 13 / .92) 38%, var(--night) 50%, rgb(4 8 13 / .92) 62%, rgb(4 8 13 / .5) 80%, transparent); }
+  :global([data-lens='live']) .first { opacity: 0; }
+  :global([data-lens='lost']) .first { transition: none; }
+
+  /* Name at the top, words at the bottom, in one flow: a short window makes the screen taller, never the two collide. */
+  .open { position: relative; min-height: 100svh; display: flex; flex-direction: column; justify-content: space-between; align-items: flex-start; gap: 6px; padding: var(--top) var(--edge) clamp(20px, 6.2svh, 76px); pointer-events: none; }
+  .name { position: relative; font: 400 var(--size-name)/1 var(--display); letter-spacing: -.01em; padding: 8px 0; }
+  .turn { position: absolute; inset: 0; touch-action: pan-y; pointer-events: auto; }
+  .turn.free { cursor: grab; }
+  .turn.free:active { cursor: grabbing; }
+  .turn.free::after { content: ''; position: absolute; inset: 100% 0 auto; height: 80svh; } /* the whole window, while the words are leaving */
+  .turn:focus-visible { outline-offset: -8px; }
+
+  .words { position: relative; }
+  h1 { margin-left: -.035em; }
+  h1 span { display: block; }
+  .words p { margin: clamp(12px, 2.6svh, 34px) 0 clamp(14px, 3svh, 38px); max-width: min(21em, 32vw); font-size: var(--size-lead); font-weight: 420; line-height: 1.34; text-wrap: balance; }
+  .press { pointer-events: auto; }
+  @media (max-aspect-ratio: 105/100) {
+    .first .still img { object-position: 60% 90%; }
+    .words p { max-width: 21em; }
+  }
+  @media (max-aspect-ratio: 62/100), (max-width: 480px) and (max-aspect-ratio: 105/100) { .first .still img { object-position: 50% 75%; } }
+  @media (max-height: 430px) and (min-aspect-ratio: 105/100) { /* a phone on its side */
+    .open { padding-bottom: 16px; }
+    .words p { max-width: 40vw; line-height: 1.3; }
+    .press { padding: .5em 1.2em .56em; }
+  }
+  @media (max-height: 330px) and (min-aspect-ratio: 105/100) {
+    .open { padding-top: 4px; padding-bottom: 10px; gap: 2px; }
+    h1 { font-size: 31px; }
+    .words p { margin: 8px 0 10px; line-height: 1.24; }
+    .name { padding: 6px 0 4px; }
+  }
+  @media (max-aspect-ratio: 105/100) and (prefers-reduced-motion: no-preference) { :global(.js) .lens { height: 280svh; } }
+</style>
