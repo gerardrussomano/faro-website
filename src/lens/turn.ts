@@ -4,18 +4,21 @@ import { angleAt, HANDS, nextFacing, pull, TAKEN } from './shots';
  * How the lens turns. Tons of glass on a bath of mercury: a hand, a key and the scroll all push the
  * same thing.
  *
- * Every panel that swings past is up to three flashes, and more than three in a second can harm people
- * who cannot stand flashing light. So there is a limit on how far a visitor can turn it within any one
- * second. A swipe up to that far follows the hand exactly; past it the glass is simply too heavy.
- * scripts/flashes.mjs measures the flashes, scripts/turn.test.mjs guards the limit.
+ * Under a hand it follows exactly at first, then grows heavier, and past that the hand slips over the
+ * glass. What slipped is gone: nothing is kept to be made up later, so it never moves by surprise.
+ *
+ * How heavy depends on how far it has just been turned, and that is about flashing light. More than
+ * three flashes in a second can harm people who cannot stand it (WCAG 2.3.1). So every degree it turns,
+ * by whatever cause, fills a budget that empties at a steady pace, and a visitor can only turn it as far
+ * as there is room. In any second that comes to at most budget + pace, the number given in MOST.
+ * scripts/flashes.mjs measures what is safe and scripts/turn.test.mjs guards it.
  */
 const DEG = Math.PI / 180;
-const MOST = 39 * DEG, MOST_LARGE = 29 * DEG; // the large one for windows beyond full HD, where the flashing areas are bigger
+const MOST = { upright: 40 * DEG, wide: 26 * DEG, large: 19 * DEG }; // in any second; the larger the picture, the more areas in it that flash by themselves
+const HEAVY = 0.12; // seconds; smaller stays light for longer, then turns heavy more suddenly
 const SPIN = -0.055; // radians a second when left alone, one flash every fourteen seconds
-const KEY = 0.45; // the steady turn of a held arrow key
-const FLICK = 1.4; // the fastest a hand can send it off
 const FREE = 1.4, TAUT = 3; // how fast it gives up its speed, left alone and once the scroll has it, per second
-const BEHIND = 0.35; // the furthest it trails a hand
+const BEHIND = 2 * DEG; // the furthest it trails a hand before the hand slips
 
 const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
 
@@ -27,9 +30,9 @@ export class Turn {
   private way: 1 | -1 = -1;
   private still = false;
   private holding = false; private moved = false; private before = 0;
-  private asked = 0; private hand = 0; private debt = 0; // what the hand did since the last frame, its speed, and how far the glass is behind it
+  private asked = 0; private hand = 0; private lag = 0; // what the hand did since the last frame, its speed, and how far the glass is behind it
   private pressed = 0; private settle = 0;
-  private most = MOST; private clock = 0; private spent: [number, number][] = [];
+  private pace = MOST.wide / 2; private used = 0; // the budget is as large as the pace at which it empties, for one second
 
   constructor(private base: number) {}
 
@@ -38,25 +41,32 @@ export class Turn {
   /** Can the visitor turn it here? */
   get ours() { return this.t < HANDS; }
 
-  resize(w: number, h: number) { this.most = w * h > 2.1e6 ? MOST_LARGE : MOST; }
+  /** The hand has it now, so it must not be taken away. */
+  get held() { return this.holding; }
+
+  resize(w: number, h: number) { this.pace = (w / h <= 1.05 ? MOST.upright : w * h < 2.3e6 ? MOST.wide : MOST.large) / 2; }
 
   scroll(t: number) {
+    const was = this.angle;
     if (t < TAKEN && this.facing !== null) { this.t = 0; this.base = this.angle; this.facing = null; this.from = 0; }
     this.t = t;
-    if (!this.ours) { this.holding = false; this.pressed = 0; this.debt = 0; }
+    if (!this.ours) { this.holding = false; this.pressed = 0; this.lag = 0; }
     if (t >= TAKEN && this.facing === null) { this.settle = 0; this.aim(); }
+    this.used = Math.min(this.used + Math.abs(this.angle - was), this.pace * 2); // the scroll is never held back, but the hand has to wait for it
   }
 
   /**
-   * Choose the panel to bring round: the next one in the direction the lens is already going, past
-   * whatever turn it still has in it, so that scrolling on never turns it back.
+   * Choose the panel to bring round: the next one in the direction the lens is already going, so that
+   * scrolling on never turns it back. If it was going too fast to stop there, it is slowed down to do so.
    */
   private aim() {
     if (this.facing !== null) { this.base = this.angle; this.from = pull(this.t); }
-    const lead = this.speed / TAUT + this.debt;
-    this.way = lead > 0.04 ? 1 : -1;
-    if (lead * this.way < 0) { this.speed = 0; if (!this.holding) this.debt = 0; }
-    this.facing = nextFacing(this.base + Math.max(0, lead * this.way) * this.way, this.way);
+    const lead = this.holding ? this.lag : this.speed / TAUT + this.lag;
+    this.way = lead > (this.holding ? 0 : 0.04) ? 1 : -1;
+    if (lead * this.way < 0 && !this.holding) this.speed = this.lag = 0;
+    const pushed = this.holding || Math.abs(lead) > 0.04;
+    this.facing = nextFacing(this.base, this.way, pushed ? 0.03 : 0.12);
+    if (!this.holding) { const room = Math.abs(this.facing - this.base); this.lag = clamp(this.lag, -room, room); this.speed = clamp(this.speed, -room * TAUT, room * TAUT); }
   }
 
   private nudge(turn: number, byHand: boolean) {
@@ -70,38 +80,37 @@ export class Turn {
   grab() {
     if (!this.ours) return;
     this.holding = true; this.moved = false; this.before = this.speed;
-    this.speed = this.debt = this.asked = this.hand = 0;
+    this.speed = this.lag = this.asked = this.hand = 0;
   }
   /** The hand moved the front of the glass this far. */
   move(turn: number) {
     if (!this.holding || !turn) return;
-    if (this.debt * turn < 0) this.debt = 0; // it turned back, and so does the glass
-    this.debt = clamp(this.debt + turn, -BEHIND, BEHIND); this.asked += turn; this.moved = true;
+    if (this.lag * turn < 0) this.lag = 0; // it turned back, and so does the glass
+    this.lag += turn; this.asked += turn; this.moved = true;
   }
-  /** A hand still moving sends the lens off. A hand that had stopped leaves it where the hand is. */
+  /** A hand still moving sends the lens off, as fast as its weight allows. A hand that had stopped leaves it there. */
   release() {
     if (!this.holding) return;
     this.holding = false; this.settle = 0;
-    if (Math.abs(this.hand) > 0.25) { this.speed = clamp(this.hand, -FLICK, FLICK); this.debt = 0; } else this.speed = 0;
+    if (Math.abs(this.hand) > 0.25) { this.speed = this.hand; this.lag = 0; } else this.speed = 0;
     if (this.facing !== null) this.aim();
   }
   /** The browser took the gesture: it was a scroll or a pinch all along. */
-  cancel() { if (this.holding) { this.holding = false; this.debt = 0; this.speed = this.moved ? 0 : this.before; } }
+  cancel() { if (this.holding) { this.holding = false; this.lag = 0; this.speed = this.moved ? 0 : this.before; } }
   /** An arrow key went down (-1 or 1) or up (0). */
   key(way: -1 | 0 | 1, repeat = false) {
     this.pressed = this.ours ? way : 0;
-    if (this.pressed) this.debt = 0;
-    if (this.pressed && !repeat) { this.speed = clamp(this.speed + way * 0.3, -KEY, KEY); if (this.facing !== null) this.aim(); }
+    if (this.pressed) this.lag = 0;
+    if (this.pressed && !repeat) { this.speed = clamp(this.speed + way * 0.3, -this.pace, this.pace); if (this.facing !== null) this.aim(); }
   }
   /** For tests: stop at an angle. */
-  hold(angle: number) { this.still = true; this.base = angle; this.from = 0; this.speed = this.debt = 0; this.way = -1; this.facing = this.t < TAKEN ? null : nextFacing(angle); }
+  hold(angle: number) { this.still = true; this.base = angle; this.from = 0; this.speed = this.lag = 0; this.way = -1; this.facing = this.t < TAKEN ? null : nextFacing(angle); }
 
-  /** How far it may turn in this frame. It gets heavier as the second fills up, so it never stops dead. */
+  /** How far it may turn in this frame: less and less as the budget fills, down to the pace at which it empties. */
   private room(real: number) {
-    this.clock += real;
-    while (this.spent.length && this.spent[0][0] <= this.clock - 1.02) this.spent.shift();
-    const left = this.most - this.spent.reduce((sum, [, turn]) => sum + turn, 0);
-    return Math.max(0, left) * Math.min(1, real / 0.2);
+    this.used = Math.max(0, this.used - this.pace * real);
+    const left = this.pace - this.used;
+    return clamp(this.pace * real + (left * real) / HEAVY, 0, Math.max(0, left));
   }
 
   /** One frame. `dt` is capped by the caller, `real` is the time that truly passed. Says whether it moved. */
@@ -110,9 +119,9 @@ export class Turn {
     let want = 0, byHand = true;
     if (this.holding) {
       this.hand += (this.asked / real - this.hand) * (1 - Math.exp(-real * 40)); // forgotten within a tenth of a second of holding still
-      this.asked = 0; want = this.debt;
-    } else if (this.debt) want = Math.abs(this.debt) < 0.002 ? this.debt : this.debt * (1 - Math.exp(-dt * 14));
-    else if (this.pressed) { this.speed += (this.pressed * KEY - this.speed) * (1 - Math.exp(-dt * 4)); want = this.speed * dt; }
+      this.asked = 0; want = this.lag;
+    } else if (this.lag) want = Math.abs(this.lag) < 0.002 ? this.lag : this.lag * (1 - Math.exp(-dt * 14));
+    else if (this.pressed) { this.speed += (this.pressed * this.pace - this.speed) * (1 - Math.exp(-dt * 4)); want = this.speed * dt; }
     else {
       byHand = false;
       if (this.facing === null) {
@@ -122,9 +131,10 @@ export class Turn {
       } else if (Math.abs(this.speed) > 0.002) { want = this.speed * dt; this.speed *= Math.exp(-dt * TAUT); } else this.speed = 0;
     }
     const turn = clamp(want, -room, room);
-    if (this.holding || this.debt) this.debt -= turn; else if (turn !== want) this.speed = turn / dt;
+    if (this.holding) { this.speed += (turn / real - this.speed) * (1 - Math.exp(-real * 40)); this.lag = clamp(this.lag - turn, -BEHIND, BEHIND); }
+    else if (this.lag) this.lag -= turn; else if (turn !== want) this.speed = turn / dt;
     if (!turn) return false;
-    this.spent.push([this.clock, Math.abs(turn)]);
+    this.used += Math.abs(turn);
     this.nudge(turn, byHand);
     return true;
   }

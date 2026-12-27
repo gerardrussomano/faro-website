@@ -59,7 +59,7 @@ export const HANDS = 0.36;
 /** How much of the turn is the scroll's, 0 to 1. */
 export const pull = (t: number) => part(t, TAKEN, LIT);
 /** The angle at which the next panel faces the camera, going one way (-1, as the lens turns by itself) or the other. */
-export const nextFacing = (angle: number, way = -1) => (way < 0 ? Math.floor((angle - 0.12) / STEP) : Math.ceil((angle + 0.12) / STEP)) * STEP;
+export const nextFacing = (angle: number, way = -1, skip = 0.12) => (way < 0 ? Math.floor((angle - skip) / STEP) : Math.ceil((angle + skip) / STEP)) * STEP;
 /**
  * The angle of the lens. The visitor left it at `base` when the scroll had `from` of the turn, and it is
  * on its way to `facing`. Above that point it unwinds at the usual pace, so scrolling back never whirls it.

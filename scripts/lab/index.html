@@ -13,7 +13,7 @@ window.shootRaw = (w,h,ratio,shot,opts={}) => {
   r.render(shot); r.gl.getContext().finish();
   return c.toDataURL('image/png');
 };
-import { FRAMES, HERO, heroShot, emberShot, angleAt, nextFacing } from '/src/lens/shots.ts';
+import { FRAMES, HERO, heroShot, emberShot, angleAt, nextFacing, nightfall } from '/src/lens/shots.ts';
 const turned = (t, free) => angleAt(t, free, 0, nextFacing(free), -1);
 window.stillList = () => Object.entries(FRAMES).flatMap(([frame,{size}]) => [
   { name:'hero-rest', frame, size, shot: heroShot(frame, 0, HERO[frame].angle) },
@@ -22,5 +22,16 @@ window.stillList = () => Object.entries(FRAMES).flatMap(([frame,{size}]) => [
 ]);
 window.hero = (frame,t,free,w,h,ratio,opts={}) => shootRaw(w,h,ratio,heroShot(frame,t,turned(t,free)),opts);
 window.heroOver = (frame,t,free,w,h,ratio,hour={},shot={}) => { const s=heroShot(frame,t,turned(t,free)); Object.assign(s,shot); s.hour={...s.hour,...hour}; return shootRaw(w,h,ratio,s,{samples:6}); };
+/** The mean brightness (relative luminance) of every area of box x box px, for one state of scene 1. */
+const lin = Float32Array.from({ length: 256 }, (_, v) => (v /= 255) <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4), pad = document.createElement('canvas');
+window.areas = (frame, t, angle, w, h, ratio, box, hop) => {
+  shootRaw(w, h, ratio, heroShot(frame, t, angle, nightfall(frame, h)), { samples: 6 });
+  const c = document.getElementById('c'), W = (pad.width = c.width), H = (pad.height = c.height), g = pad.getContext('2d', { willReadFrequently: true });
+  g.drawImage(c, 0, 0); const d = g.getImageData(0, 0, W, H).data, sum = new Float64Array((W + 1) * (H + 1));
+  for (let y = 0; y < H; y++) { let row = 0; for (let x = 0; x < W; x++) { const i = (y * W + x) * 4; row += 0.2126 * lin[d[i]] + 0.7152 * lin[d[i + 1]] + 0.0722 * lin[d[i + 2]]; sum[(y + 1) * (W + 1) + x + 1] = sum[y * (W + 1) + x + 1] + row; } }
+  const out = [], b = Math.round((box * W) / w), at = (x, y) => sum[y * (W + 1) + x];
+  for (let y = 0; y + box <= h; y += hop) for (let x = 0; x + box <= w; x += hop) { const u = Math.min(W - b, Math.round((x * W) / w)), v = Math.min(H - b, Math.round((y * H) / h)); out.push(+((at(u + b, v + b) - at(u, v + b) - at(u + b, v) + at(u, v)) / (b * b)).toFixed(4)); }
+  return out;
+};
 window.ready = true;
 </script>

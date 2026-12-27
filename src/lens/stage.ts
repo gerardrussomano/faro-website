@@ -31,6 +31,7 @@ export class Stage {
   private lastX = 0; private first: number | null = null; private lastT = 0;
   private visible = true; private dirty = true; private raf = 0;
   private times: number[] = []; private level = 0; private skip = 1; private software = false;
+  private before = 0; private capped = 0; // the frame time before anything was lowered, and the pace of a device that holds itself back
   hero = 0;
   /** For tests: what is running, the last frame times, the angle, and a way to stop the lens at a given angle. */
   readonly info = {
@@ -80,6 +81,7 @@ export class Stage {
     this.lens = lens; // not before it can draw
     this.resize();
     this.draw(); // unseen, so that the first frame that is seen comes easily
+    const beat = await this.beat(); if (beat > 21 && beat < 36) this.capped = beat;
     await this.moment();
     if (this.over) return;
     this.resize();
@@ -91,6 +93,15 @@ export class Stage {
     this.paint(); this.offer();
     this.lastT = performance.now();
     this.wake();
+  }
+
+  /** The time between two frames while nothing is being drawn: how often this device refreshes at all. */
+  private beat() {
+    return new Promise<number>((ok) => {
+      const gaps: number[] = []; let last = 0;
+      const next = (now: number) => { if (last) gaps.push(now - last); last = now; if (gaps.length < 9) requestAnimationFrame(next); else ok(gaps.sort((a, b) => a - b)[4]); };
+      requestAnimationFrame(next);
+    });
   }
 
   /** The two only match at the top of the page, or when neither is in sight. Wait for one of those. */
@@ -105,12 +116,26 @@ export class Stage {
    */
   giveUp(why: string) {
     if (this.over) return;
+    if (why !== 'lost' && this.info.mode === 'live' && this.hero < 0.004) this.keep();
     this.over = true; cancelAnimationFrame(this.raf); this.raf = 0;
     const lens = this.lens; if (lens) setTimeout(() => lens.dispose(), 1500);
     this.lens = null; this.turn.cancel(); this.offer();
     this.info.mode = `still (${why})`; document.documentElement.dataset.lens = why === 'lost' ? 'lost' : 'still';
     this.canvas.classList.remove('on');
     this.paint();
+  }
+
+  /** Someone has turned the lens, so the photograph no longer matches it. Its last picture takes the photograph's place. */
+  private keep() {
+    const off = Math.abs(((((this.turn.angle - HERO[this.frame].angle) / (Math.PI / 4) + 0.5) % 1) + 1) % 1 - 0.5) * 45;
+    if (off < 0.5) return;
+    this.draw();
+    const c = document.createElement('canvas'); c.width = this.canvas.width; c.height = this.canvas.height;
+    c.getContext('2d')?.drawImage(this.canvas, 0, 0);
+    c.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;opacity:1'; c.dataset.kept = '';
+    $('[data-still="rest"]').after(c);
+    const w = innerWidth; const gone = () => { if (innerWidth !== w) { c.remove(); removeEventListener('resize', gone); } };
+    addEventListener('resize', gone);
   }
 
   /** The lens says it can be turned only while it can. */
@@ -194,7 +219,7 @@ export class Stage {
     if (this.lens && this.info.mode === 'live') return;
     this.seam.style.transform = `scaleY(${Math.min(1, this.hero * 12)})`; // night is on the edge before the edge is in sight
     this.ember.style.opacity = this.hero < 0.66 ? s(0, 0.13) : String(1 - Number(s(0.72, 0.84)));
-    this.lit.style.opacity = s(0.16, 0.48);
+    this.lit.style.opacity = s(0.08, 0.4);
     this.lit.style.setProperty('--go', `${(12 + 76 * Number(s(0.72, 0.93))).toFixed(2)}%`); // the light leaves to the right, as it does live
   }
 
@@ -213,19 +238,23 @@ export class Stage {
 
   /**
    * Is this machine keeping up? Looks at the middle frame time of every 20 frames or 0.6 seconds,
-   * whichever comes first, but of three at least, so that one hiccup never decides. A little slow: draw fewer pixels, twice. Still slow, or very slow: photographs.
+   * whichever comes first, but of four at least, so that a hiccup or two never decide. A little slow: draw
+   * fewer pixels, twice. Still slow, or very slow: photographs. If a quarter of the work makes no difference,
+   * it is not the lens: a phone saving power, or a browser, holds the pace at 30. Then it all goes back.
    */
   private judge(ms: number) {
     if (this.software) return;
     this.info.frames.push(ms); if (this.info.frames.length > 1200) this.info.frames.shift();
     if (this.skip > 0) { this.skip--; return; } // the first frames after a change are never typical
     this.times.push(ms);
-    if (this.times.length < 20 && (this.times.length < 3 || this.times.reduce((a, b) => a + b) < 600)) return;
+    if (this.times.length < 20 && (this.times.length < 4 || this.times.reduce((a, b) => a + b) < 600)) return;
     const mid = this.times.sort((a, b) => a - b)[(this.times.length - 1) >> 1]; this.times = [];
-    if (mid < 21) return;
-    if (mid > 90 || (this.level === 2 && mid > 30)) this.giveUp('too slow');
-    else if (this.level < 2) { this.level++; if (this.level === 2) this.lens!.setSamples(4); this.resize(); this.skip = 2; }
+    if (mid < 21 || mid < this.capped * 1.2) return;
+    if (mid <= 90 && this.level < 2) { if (!this.level) this.before = mid; this.lower(this.level + 1); }
+    else if (mid < 36 && mid > this.before * 0.85) { this.capped = mid; this.lower(0); }
+    else if (mid > 30 && !this.turn.held) this.giveUp('too slow'); // never out of someone's hand
   }
+  private lower(level: number) { this.level = level; this.lens!.setSamples(level === 2 ? 4 : 6); this.resize(); this.skip = 2; }
 
   private draw() {
     if (!this.lens) return;

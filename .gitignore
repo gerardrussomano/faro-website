@@ -11,3 +11,4 @@ dist/
 /.config/
 /.local/
 audit/references/
+audit/flashes/

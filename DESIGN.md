@@ -19,7 +19,7 @@ Taken from the sky at each hour, from the glass (iron-green), and from the lamp.
 
 **Contrast through the changes.** Every hour change happens in a stretch of plain sky with no text in it. Text always sits on a settled hour, so its contrast is a fixed, tested number and there is no mid-transition state to get wrong. Two things cross on purpose. The header switches in a single step when the ground behind it passes the midpoint. In the opening the words leave while night falls, so their contrast is measured on the pixels behind them at every step of the scroll (`scripts/contrast.mjs`): 4.5 for the sentence, 3 for the headline.
 
-**Flashing light.** Nothing on the page may flash more than three times in one second, over any area of 148 by 148 px (WCAG 2.3.1). For the lens that sets how far a visitor can turn it within a second (`scripts/flashes.mjs`). The beam in scene 2 crosses once per scroll, and a rhythm in scene 3 flashes at most once a second.
+**Flashing light.** Nothing on the page may flash more than three times in one second, over any area of 148 by 148 px (WCAG 2.3.1). For the lens that sets how heavy it is under a hand (decision 17). The beam in scene 2 crosses once per scroll, and a rhythm in scene 3 flashes at most once a second.
 
 The lamp colour is used only for things that are lit: the main button at night, the beam, the flash strip. In daylight the lamp is off, so the button turns to dark ink.
 
