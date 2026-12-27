@@ -54,7 +54,8 @@ const [rest, ember, lit] = await Promise.all(['hero-rest', 'hero-ember', 'hero-l
   .night { opacity: 0; }
   .night[data-still='lit'] { mask-image: linear-gradient(97deg, transparent var(--go, -20%), #000 calc(var(--go, -20%) + 16%)); }
   .night img { object-position: 50% 50%; }
-  canvas { opacity: 0; transition: opacity .5s linear; }
+  canvas { opacity: 0; transition: opacity .5s linear .5s; }
+  :global([data-lens='lost']) canvas { transition: none; }
   canvas.on { opacity: 1; transition: none; }
   .dark { background: var(--night); opacity: 0; }
 
@@ -66,13 +67,15 @@ const [rest, ember, lit] = await Promise.all(['hero-rest', 'hero-ember', 'hero-l
   .seam { display: none; position: absolute; left: 0; right: 0; top: calc(100lvh - 46svh); height: 92svh; transform: scaleY(0); pointer-events: none;
     background: linear-gradient(transparent, rgb(4 8 13 / .5) 20%, rgb(4 8 13 / .92) 38%, var(--night) 50%, rgb(4 8 13 / .92) 62%, rgb(4 8 13 / .5) 80%, transparent); }
   :global([data-lens='live']) .first { opacity: 0; }
+  :global([data-lens='lost']) .first { transition: none; }
 
   /* Name at the top, words at the bottom, in one flow: a short window makes the screen taller, never the two collide. */
   .open { position: relative; min-height: 100svh; display: flex; flex-direction: column; justify-content: space-between; align-items: flex-start; gap: 6px; padding: var(--top) var(--edge) clamp(20px, 6.2svh, 76px); pointer-events: none; }
   .name { position: relative; font: 400 var(--size-name)/1 var(--display); letter-spacing: -.01em; padding: 8px 0; }
   .turn { position: absolute; inset: 0; touch-action: pan-y; pointer-events: auto; }
-  :global([data-lens='live']) .turn { cursor: grab; }
-  :global([data-lens='live']) .turn:active { cursor: grabbing; }
+  .turn.free { cursor: grab; }
+  .turn.free:active { cursor: grabbing; }
+  .turn.free::after { content: ''; position: absolute; inset: 100% 0 auto; height: 80svh; } /* the whole window, while the words are leaving */
   .turn:focus-visible { outline-offset: -8px; }
 
   .words { position: relative; }

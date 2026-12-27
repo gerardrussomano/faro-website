@@ -1,9 +1,10 @@
 import type { LensRenderer } from './renderer';
-import { frameFor, HERO, heroShot, nextFacing, reach, TAKEN, type FrameName } from './shots';
+import { frameFor, HERO, heroShot, reach, type FrameName } from './shots';
+import { Turn } from './turn';
 import { calm } from '../motion/time';
 
 /**
- * Decides what the visitor sees behind the page: the live lens, or stills of it.
+ * Decides what the visitor sees behind the page: the live lens, or stills of it. How it turns is in turn.ts.
  *
  * Stills are used for reduced motion, for no WebGL, for data saving, and for machines that would
  * draw the glass on the processor. Everyone gets the still first; the live lens replaces it from
@@ -13,8 +14,6 @@ import { calm } from '../motion/time';
  */
 const params = new URLSearchParams(location.search);
 const force = params.get('lens');
-const COAST = 3; // how fast a turning lens gives up its speed once the scroll has it, per second
-const SPIN = -0.055; // radians a second, one flash every fourteen seconds
 const SOFTWARE = /swiftshader|llvmpipe|softpipe|software|basic render/i;
 
 const $ = <T extends Element>(s: string) => document.querySelector<T>(s)!;
@@ -28,23 +27,21 @@ export class Stage {
   private dark = $<HTMLElement>('[data-dark]');
   private lens: LensRenderer | null = null;
   private frame: FrameName = 'wide';
-  private angle = 0; private speed = 0; private settle = 0;
-  private facing: number | null = null; // set once the scroll has taken the lens over
-  private dragging = false; private lastX = 0; private lastMove = 0; private lastT = 0;
+  private turn: Turn; private offered = false; private over = false;
+  private lastX = 0; private first: number | null = null; private lastT = 0;
   private visible = true; private dirty = true; private raf = 0;
   private times: number[] = []; private level = 0; private skip = 1; private software = false;
   hero = 0;
-  private held = false;
   /** For tests: what is running, the last frame times, the angle, and a way to stop the lens at a given angle. */
   readonly info = {
     mode: 'still', renderer: '', frames: [] as number[],
-    angle: () => this.angle,
-    hold: (angle: number) => { this.held = true; this.angle = angle; this.speed = 0; this.dirty = true; this.wake(); },
+    angle: () => this.turn.angle,
+    hold: (angle: number) => { this.turn.hold(angle); this.dirty = true; this.wake(); },
   };
 
   constructor() {
     this.frame = frameFor(innerWidth, innerHeight);
-    this.angle = HERO[this.frame].angle;
+    this.turn = new Turn(HERO[this.frame].angle);
     (window as unknown as { faroLens: unknown }).faroLens = this.info;
     document.documentElement.dataset.lens = 'still';
   }
@@ -52,7 +49,7 @@ export class Stage {
   /** Wait until the page is up and quiet, then fetch three.js. */
   start() {
     if (!this.wanted()) return;
-    const go = () => void this.load().catch(() => this.giveUp('failed'));
+    const go = () => void (this.over || this.load().catch(() => this.giveUp('failed')));
     const soon = () => ('requestIdleCallback' in window ? requestIdleCallback(go, { timeout: 1500 }) : setTimeout(go, 300));
     if (document.readyState === 'complete') soon(); else addEventListener('load', soon, { once: true });
   }
@@ -73,41 +70,63 @@ export class Stage {
 
   private async load() {
     const { LensRenderer } = await import('./renderer');
+    if (this.over) return; // given up while waiting, here and below: the photographs stay
     const lens = new LensRenderer(this.canvas, { samples: 6 });
     this.info.renderer = lens.rendererName;
     this.software = SOFTWARE.test(lens.rendererName);
     this.lens = lens;
     this.canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); this.giveUp('lost'); }, { once: true });
     await lens.warm();
+    if (this.over) return;
     this.resize();
     this.draw();
     await this.moment();
+    if (this.over) return;
     this.resize();
     this.bind();
     this.draw();
     this.canvas.classList.add('on');
     this.info.mode = 'live';
     document.documentElement.dataset.lens = 'live';
-    this.paint();
+    this.paint(); this.offer();
     this.lastT = performance.now();
     this.wake();
   }
 
   /** The two only match at the top of the page, or when neither is in sight. Wait for one of those. */
   private moment() {
-    const fits = () => this.hero < 0.004 || this.hero >= 1;
+    const fits = () => this.over || this.hero < 0.004 || this.hero >= 1;
     return new Promise<void>((ok) => { if (fits()) ok(); else { const t = setInterval(() => { if (fits()) { clearInterval(t); ok(); } }, 100); } });
   }
 
-  /** Back to the photographs, with a cross-fade. Also used when the visitor asks for less motion. */
+  /**
+   * Back to the photographs, for good. They fade in over a lens that stays put until they are there;
+   * a lost graphics context leaves nothing worth fading from, so that one is a cut.
+   */
   giveUp(why: string) {
-    cancelAnimationFrame(this.raf); this.raf = 0;
-    if (!this.lens) return;
-    this.lens = null; this.dragging = false; this.canvas.classList.remove('on');
-    for (const a of ['tabindex', 'role', 'aria-label', 'aria-valuenow', 'aria-valuemin', 'aria-valuemax', 'aria-valuetext']) this.pad.removeAttribute(a);
-    this.info.mode = `still (${why})`; document.documentElement.dataset.lens = 'still';
+    if (this.over) return;
+    this.over = true; cancelAnimationFrame(this.raf); this.raf = 0;
+    this.lens = null; this.turn.cancel(); this.offer();
+    this.info.mode = `still (${why})`; document.documentElement.dataset.lens = why === 'lost' ? 'lost' : 'still';
+    this.canvas.classList.remove('on');
     this.paint();
   }
+
+  /** The lens says it can be turned only while it can. */
+  private offer() {
+    const on = !!this.lens && this.info.mode === 'live' && this.turn.ours;
+    if (on === this.offered) return;
+    this.offered = on; const pad = this.pad;
+    pad.classList.toggle('free', on);
+    const set = { tabindex: '0', role: 'slider', 'aria-label': pad.dataset.label!, 'aria-valuemin': '0', 'aria-valuemax': '359' };
+    for (const [k, v] of Object.entries(set)) if (on) pad.setAttribute(k, v); else pad.removeAttribute(k);
+    if (on) this.say(); else for (const k of ['aria-valuenow', 'aria-valuetext']) pad.removeAttribute(k);
+  }
+  private say = () => {
+    if (!this.offered) return;
+    const d = ((Math.round((-this.turn.angle * 180) / Math.PI) % 360) + 360) % 360;
+    this.pad.setAttribute('aria-valuenow', String(d)); this.pad.setAttribute('aria-valuetext', `${d}°`);
+  };
 
   private ratio() {
     const best = Math.min(Math.max(devicePixelRatio, 1.6), 2, Math.sqrt(3.4e6 / (innerWidth * this.canvas.clientHeight)));
@@ -127,47 +146,34 @@ export class Stage {
       w = innerWidth; h = this.canvas.clientHeight; this.resize(); this.draw(); this.wake();
     });
     document.addEventListener('visibilitychange', () => { this.lastT = performance.now(); this.times = []; this.skip = 2; this.wake(); });
-    const pad = this.pad;
-    const set = { tabindex: '0', role: 'slider', 'aria-label': pad.dataset.label!, 'aria-valuemin': '0', 'aria-valuemax': '359' };
-    for (const [k, v] of Object.entries(set)) pad.setAttribute(k, v);
-    const say = () => {
-      const d = ((Math.round((-this.angle * 180) / Math.PI) % 360) + 360) % 360;
-      pad.setAttribute('aria-valuenow', String(d)); pad.setAttribute('aria-valuetext', `${d}°`);
-    };
-    say();
-    const free = () => this.lens && this.facing === null;
+    const pad = this.pad, turn = this.turn;
+    const push = (dx: number) => turn.move(dx * reach(this.frame, innerWidth, this.canvas.clientHeight, this.hero)); // the glass stays under the hand
     pad.addEventListener('pointerdown', (e) => {
-      if (e.button || !free()) return;
-      this.dragging = true; this.lastX = e.clientX; this.lastMove = e.timeStamp; this.speed = 0; pad.setPointerCapture(e.pointerId);
+      if (e.button || !this.offered) return;
+      turn.grab(); this.lastX = e.clientX; this.first = e.pointerType === 'mouse' ? null : 0; pad.setPointerCapture(e.pointerId); this.wake();
     });
     pad.addEventListener('pointermove', (e) => {
-      if (!this.dragging) return;
-      const dx = e.clientX - this.lastX, dt = Math.max(8, e.timeStamp - this.lastMove) / 1000;
-      this.lastX = e.clientX; this.lastMove = e.timeStamp;
-      const turn = dx * reach(this.frame, innerWidth, this.canvas.clientHeight); // the glass stays under the hand
-      this.angle += turn; this.speed = this.speed * 0.5 + (turn / dt) * 0.5; this.dirty = true;
+      const dx = e.clientX - this.lastX; this.lastX = e.clientX;
+      // A thumb's first move may turn out to be the start of a scroll. It counts once a second one follows.
+      if (this.first === 0) { this.first = dx; return; }
+      if (this.first) { push(this.first); this.first = null; }
+      push(dx);
     });
-    const end = (e: PointerEvent) => {
-      if (!this.dragging) return;
-      this.dragging = false; say();
-      if (e.timeStamp - this.lastMove > 80) { this.speed = 0; this.settle = 0; } // held still, then let go
-    };
-    pad.addEventListener('pointerup', end); pad.addEventListener('pointercancel', end);
+    pad.addEventListener('pointerup', () => { turn.release(); this.say(); });
+    pad.addEventListener('pointercancel', () => turn.cancel());
     pad.addEventListener('keydown', (e) => {
-      if ((e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') || !free()) return;
-      e.preventDefault(); this.speed += e.key === 'ArrowLeft' ? -0.5 : 0.5; this.wake(); setTimeout(say, 700);
+      if ((e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') || !this.offered) return;
+      e.preventDefault(); turn.key(e.key === 'ArrowLeft' ? -1 : 1, e.repeat); this.wake();
     });
+    const up = () => { turn.key(0); setTimeout(this.say, 700); };
+    pad.addEventListener('keyup', up); pad.addEventListener('blur', up);
   }
 
   /** Called by the scroll timeline. */
   setHero(p: number) {
     if (p === this.hero) return;
     this.hero = p; this.dirty = true;
-    if (p < TAKEN) this.facing = null;
-    else if (this.facing === null) { // the panel is chosen once, allowing for the turn still left in the lens
-      this.dragging = false; this.settle = 0;
-      this.facing = nextFacing(this.angle + Math.min(0, this.speed / COAST));
-    }
+    this.turn.scroll(p); this.offer();
     const was = this.visible; this.visible = p < 1;
     if (this.visible && !was) { this.lastT = performance.now(); this.times = []; this.skip = 2; }
     this.paint(); this.wake();
@@ -194,14 +200,7 @@ export class Stage {
     if (!this.lens) return;
     const raw = now - this.lastT; this.lastT = now;
     const dt = Math.min(raw / 1000, 0.05);
-    this.settle = Math.min(1, this.settle + dt / 3); // the lens takes up its turn gently
-    if (this.facing !== null) {
-      if (Math.abs(this.speed) > 0.002) { this.angle += this.speed * dt; this.speed *= Math.exp(-dt * COAST); this.dirty = true; } else this.speed = 0;
-    } else if (!this.dragging && !this.held) {
-      const target = SPIN * this.settle;
-      this.speed += (target - this.speed) * (1 - Math.exp(-dt * 1.4));
-      this.angle += this.speed * dt; this.dirty = true;
-    }
+    if (this.turn.step(dt, Math.min(Math.max(raw, 1) / 1000, 0.25))) this.dirty = true;
     if (this.dirty) { this.draw(); this.judge(raw); }
     this.wake();
   };
@@ -225,6 +224,6 @@ export class Stage {
   private draw() {
     if (!this.lens) return;
     this.dirty = false;
-    this.lens.render(heroShot(this.frame, this.hero, this.angle, this.facing ?? undefined));
+    this.lens.render(heroShot(this.frame, this.hero, this.turn.angle));
   }
 }

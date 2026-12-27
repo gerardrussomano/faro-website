@@ -27,3 +27,7 @@
 **13. The opening carries its own name.** The name, headline and button share one flow, so on a very short window the first screen grows a little taller and nothing overlaps. The fixed name and intake link appear once those have left the screen.
 
 **14. The live lens is always drawn at 1.6 times the screen's points or more,** also on ordinary monitors, because the ring edges look stair-stepped at 1. The slow-machine guard lowers it where needed.
+
+**15. One heavy lens.** A hand, an arrow key and the scroll all push the same model (`src/lens/turn.ts`), which can be tested without a browser: `node --test scripts/turn.test.mjs`. Nothing turns it faster than 80 degrees a second, so fewer than two panels pass in a second. That is under the limit for flashing light, and it feels like tons of glass.
+
+**16. The visitor can turn the lens until the headline has left.** After that the scroll has it, and the grab cursor and focus stop disappear with it. Scrolling on carries the lens the way it was last flicked and never turns it back.

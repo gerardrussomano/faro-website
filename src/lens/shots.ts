@@ -51,21 +51,29 @@ export function poseShot(frame: FrameName, a: Pose, b: Pose, t: number) {
   };
 }
 
-/** The scroll takes the lens over here. Before it, the lens is the visitor's to turn. */
-export const TAKEN = 0.06;
-/** The angle at which the next panel, in the direction of turning, faces the camera. */
-export const nextFacing = (angle: number) => Math.floor((angle - 0.12) / STEP) * STEP;
-/** Units of the lens per screen height at rest: how far the front of the glass moves under a hand. */
-export const reach = (frame: FrameName, w: number, h: number) => HERO[frame].rest.tall / Math.max(h, w / FRAMES[frame].aspect);
-
 const LIT = 0.66, LEAVE = 0.71;
+/** The scroll starts to turn the lens here, towards a panel that will face you. */
+export const TAKEN = 0.06;
+/** Up to here, about where the headline leaves, the visitor can still turn it too. */
+export const HANDS = 0.36;
+/** How much of the turn is the scroll's, 0 to 1. */
+export const pull = (t: number) => part(t, TAKEN, LIT);
+/** The angle at which the next panel faces the camera, going one way (-1, as the lens turns by itself) or the other. */
+export const nextFacing = (angle: number, way = -1) => (way < 0 ? Math.floor((angle - 0.12) / STEP) : Math.ceil((angle + 0.12) / STEP)) * STEP;
+/** The angle of the lens. `free` is where the visitor left it, `facing` the panel it is on its way to. */
+export const angleAt = (t: number, free: number, facing: number, way: number) => mix(free, facing, pull(t)) + way * STEP * part(t, LEAVE, LEAVE + LIT - TAKEN);
+/** How far the front of the glass moves under a hand, in lens units a pixel. */
+export const reach = (frame: FrameName, w: number, h: number, t = 0) => {
+  const { rest, faced } = HERO[frame];
+  return mix(rest.tall, faced.tall, part(t, 0.16, LIT)) / Math.max(h, w / FRAMES[frame].aspect);
+};
+
 const SCREENS = 1.8; // how many screens scene 1 scrolls on upright windows; see Lens.astro
 /**
  * Scene 1 as a function of scroll, 0 to 1.
- * `free` is wherever the visitor left the lens and `facing` the panel it is on its way to.
  * The light leaves at the pace it arrived.
  */
-export function heroShot(frame: FrameName, t: number, free: number, facing = nextFacing(free)): Shot {
+export function heroShot(frame: FrameName, t: number, angle: number): Shot {
   const { rest, faced } = HERO[frame];
   const hour: Hour = mixHour(HOURS.blue, HOURS.night, part(t, 0, 0.52));
   hour.glowWidth = mix(HOURS.blue.glowWidth, 0.1, part(t, 0, 0.24)); // the last orange draws in, so the sky falls blue, not mauve
@@ -76,12 +84,11 @@ export function heroShot(frame: FrameName, t: number, free: number, facing = nex
   const words = frame === 'wide' ? undefined : [up, rest.dusk[1] + up + 0.06, part(t, 0, 0.06)] as Shot['words'];
   return {
     ...pose, words,
-    angle: mix(free, facing, part(t, TAKEN, LIT)) - STEP * part(t, LEAVE, LEAVE + LIT - TAKEN),
-    sun: HERO[frame].sun, hour, lamp: 1,
+    angle, sun: HERO[frame].sun, hour, lamp: 1,
   };
 }
 /** The lamp just struck, seen from the same spot as the lit panel. For the stills. */
 export function emberShot(frame: FrameName): Shot {
-  const s = heroShot(frame, LIT, HERO[frame].angle);
+  const s = heroShot(frame, LIT, nextFacing(HERO[frame].angle));
   return { ...s, lamp: 0.16, hour: { ...s.hour, lampColor: [1, 0.46, 0.17] } };
 }
