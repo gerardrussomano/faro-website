@@ -1,0 +1,70 @@
+---
+import { getImage } from 'astro:assets';
+import { en as t } from '../content/en';
+import { FRAMES } from '../lens/shots';
+const files = import.meta.glob<{ default: ImageMetadata }>('../assets/stills/*.png', { eager: true });
+const names = ['phone', 'tablet', 'wide'] as const;
+const still = async (shot: string) => Promise.all(names.map(async (n) => {
+  const src = files[`../assets/stills/${shot}-${n}.png`]?.default;
+  if (!src) throw new Error(`Missing still ${shot}-${n}. Run: node scripts/stills.mjs`);
+  const widths = n === 'wide' ? [1440, 1920] : n === 'tablet' ? [900, 1200] : [640, 860];
+  const avif = await getImage({ src, format: 'avif', widths, quality: 58 });
+  const webp = await getImage({ src, format: 'webp', widths: [widths[1]], quality: 74 });
+  return { media: FRAMES[n].media, avif: avif.srcSet.attribute, webp: webp.src, size: FRAMES[n].size };
+}));
+const rest = await still('hero-rest');
+const lit = await still('hero-lit');
+---
+<div class="stage" data-stage>
+  <picture class="still" data-still="rest">
+    {rest.map((s) => <source media={s.media} type="image/avif" srcset={s.avif} sizes="100vw" />)}
+    {rest.slice(0, 2).map((s) => <source media={s.media} type="image/webp" srcset={s.webp} />)}
+    <img src={rest[2].webp} alt="" width="1920" height="1200" fetchpriority="high" decoding="async" />
+  </picture>
+  <picture class="still" data-still="lit">
+    {lit.map((s) => <source media={s.media} type="image/avif" srcset={s.avif} sizes="100vw" />)}
+    {lit.slice(0, 2).map((s) => <source media={s.media} type="image/webp" srcset={s.webp} />)}
+    <img src={lit[2].webp} alt="" width="1920" height="1200" loading="lazy" decoding="async" />
+  </picture>
+  <canvas data-canvas aria-hidden="true"></canvas>
+  <div class="dark" data-dark></div>
+  <div class="night" data-night></div>
+</div>
+
+<section class="lens" id="content" data-scene="lens">
+  <div class="turn" data-turn tabindex="0" role="img" aria-label={t.lens.describe}></div>
+  <div class="words" data-words>
+    <h1>{t.lens.headline.map((l, i) => <><span>{l}</span>{i < 2 && ' '}</>)}</h1>
+    <p>{t.lens.sentence}</p>
+    <a class="press" href="#intake">{t.lens.button}</a>
+  </div>
+</section>
+
+<style>
+  .stage { position: fixed; inset: 0; height: 100lvh; z-index: 0; overflow: hidden; background: linear-gradient(var(--blue-sky), var(--blue-haze) 36%, var(--blue-sea) 40%); }
+  .still, .still img, canvas, .dark, .night { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .still img { object-fit: cover; object-position: 70% 40%; }
+  .still[data-still='lit'] { opacity: 0; }
+  .still[data-still='lit'] img { object-position: 50% 50%; }
+  canvas { opacity: 0; }
+  canvas.on { opacity: 1; transition: opacity .6s linear; }
+  .dark { background: #fff; mix-blend-mode: multiply; }
+  .night { background: var(--night); opacity: 0; }
+  .lens { position: relative; z-index: 1; height: 260svh; }
+  .turn { position: absolute; inset: 0 0 auto; height: 100svh; cursor: grab; touch-action: pan-y; }
+  .turn:active { cursor: grabbing; }
+  .turn:focus-visible { outline-offset: -8px; }
+  .words { position: absolute; left: var(--edge); bottom: calc(100% - 100svh + clamp(28px, 6.2svh, 76px)); pointer-events: none; }
+  h1 { margin-left: -.035em; }
+  h1 span { display: block; }
+  .words p { margin: 1.15em 0 1.3em; max-width: 21em; font-size: var(--size-lead); font-weight: 420; line-height: 1.36; }
+  .press { pointer-events: auto; }
+  @media (max-aspect-ratio: 105/100) {
+    .still img { object-position: 60% 30%; }
+    .lens { height: 230svh; }
+    .words { right: var(--edge); }
+    .words p { margin: .9em 0 1.1em; }
+  }
+  @media (max-aspect-ratio: 62/100) { .still img { object-position: 50% 20%; } }
+  @media (prefers-reduced-motion: reduce) { .lens { height: 100svh; } canvas.on { transition: none; } .turn { cursor: default; } }
+</style>

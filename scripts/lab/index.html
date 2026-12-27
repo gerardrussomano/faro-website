@@ -3,12 +3,21 @@
 import { LensRenderer, HOURS } from '/src/lens/renderer.ts';
 import { mixHour } from '/src/lens/palette.ts';
 window.shoot = (w,h,ratio,shot,opts={}) => {
+  const hour = {...(typeof shot.hour==='string'? HOURS[shot.hour] : mixHour(HOURS[shot.hour[0]],HOURS[shot.hour[1]],shot.hour[2])), ...(shot.over||{})};
+  return shootRaw(w,h,ratio,{frame:w/h,anchor:[.5,.5],...shot,hour},opts);
+};
+window.shootRaw = (w,h,ratio,shot,opts={}) => {
   if (!window.r || window.key!==JSON.stringify(opts)) { window.r = new LensRenderer(document.getElementById('c'), opts); window.key=JSON.stringify(opts); }
   const c=document.getElementById('c'); c.style.width=w+'px'; c.style.height=h+'px';
   r.resize(w,h,ratio);
-  const hour = {...(typeof shot.hour==='string'? HOURS[shot.hour] : mixHour(HOURS[shot.hour[0]],HOURS[shot.hour[1]],shot.hour[2])), ...(shot.over||{})};
-  r.render({...shot, hour}); r.gl.getContext().finish();
+  r.render(shot); r.gl.getContext().finish();
   return c.toDataURL('image/png');
 };
+import { FRAMES, HERO, heroShot } from '/src/lens/shots.ts';
+window.stillList = () => Object.entries(FRAMES).flatMap(([frame,{size}]) => [
+  { name:'hero-rest', frame, size, shot: heroShot(frame, 0, HERO[frame].angle) },
+  { name:'hero-lit', frame, size, shot: heroShot(frame, 0.62, HERO[frame].angle) },
+]);
+window.hero = (frame,t,free,w,h,ratio,opts={}) => shootRaw(w,h,ratio,heroShot(frame,t,free),opts);
 window.ready = true;
 </script>

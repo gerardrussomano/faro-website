@@ -96,7 +96,7 @@ function addRing(m: Mesher, ring: Ring, id: number, detail: number) {
     for (const s of strips) {
       let prev: number[] | null = null;
       for (const k of s.knots) {
-        const w = full ? Math.PI : Math.min(reach(k.p[0], k.p[1]), Math.PI / 2 - 0.002);
+        const w = full ? Math.PI : Math.min(reach(k.p[0], k.p[1]), Math.PI / 2);
         const row: number[] = [];
         for (let i = 0; i <= segs; i++) {
           const f = base + (-1 + (2 * i) / segs) * w, sn = Math.sin(f), cs = Math.cos(f);

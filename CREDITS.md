@@ -8,7 +8,7 @@
 | GSAP with ScrollTrigger | GSAP Standard "no charge" licence | Scroll timeline |
 | TypeScript, @astrojs/check, @types/three | Apache 2.0 / MIT | Checking, development only |
 
-## Typefaces (all self-hosted through Fontsource)
+## Typefaces (all self-hosted from the Fontsource packages, files in `public/fonts`)
 | Family | Licence | Used for |
 |---|---|---|
 | Ysabeau, Ysabeau Office | SIL Open Font License 1.1 | Faro's own voice |

@@ -1,0 +1,33 @@
+@font-face { font-family: Ysabeau; src: url(/fonts/ysabeau-latin-wght-normal.woff2) format('woff2'); font-weight: 1 1000; font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: Ysabeau; src: url(/fonts/ysabeau-latin-ext-wght-normal.woff2) format('woff2'); font-weight: 1 1000; font-display: swap; unicode-range: U+0100-02BA, U+1E00-1E9F, U+1EF2-1EFF, U+20A0-20AB, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: 'Ysabeau Office'; src: url(/fonts/ysabeau-office-latin-wght-normal.woff2) format('woff2'); font-weight: 1 1000; font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'Ysabeau Office'; src: url(/fonts/ysabeau-office-latin-ext-wght-normal.woff2) format('woff2'); font-weight: 1 1000; font-display: swap; unicode-range: U+0100-02BA, U+1E00-1E9F, U+1EF2-1EFF, U+20A0-20AB, U+2C60-2C7F, U+A720-A7FF; }
+/* Stand-ins with the same proportions, so nothing moves when the real fonts arrive. */
+@font-face { font-family: 'Ysabeau Fallback'; src: local('Gill Sans'), local('Candara'), local('Arial'); size-adjust: 91%; ascent-override: 102%; descent-override: 30%; line-gap-override: 0%; }
+
+:root {
+  /* The sky, hour by hour */
+  --blue-sky: #1b4a78; --blue-haze: #6d97ad; --blue-sea: #050b13;
+  --night: #04080d; --night-text: #e9efee; --night-quiet: #93a5ab;
+  --first: #c9d6d6; --first-horizon: #e3cdb4;
+  --day: #eaf1f1; --ink: #0d1c22; --day-quiet: #41575f;
+  /* What is lit */
+  --lamp: #f3e3c3; --lamp-deep: #d9a45c; --lamp-ink: #0a1118;
+  /* Current hour; scenes set these */
+  --ground: var(--blue-sea); --text: #eef3f2; --quiet: #a9bcc4; --line: rgb(233 239 238 / .22);
+
+  --display: Ysabeau, 'Ysabeau Fallback', 'Gill Sans', Candara, sans-serif;
+  --body: 'Ysabeau Office', 'Ysabeau Fallback', 'Gill Sans', Candara, sans-serif;
+
+  --edge: clamp(20px, 3.9vw, 88px);
+  --size-open: min(8.2vw, 15.2svh, 168px);
+  --size-scene: clamp(44px, 5vw, 104px);
+  --size-lead: clamp(22px, 1.8vw, 34px);
+  --size-text: clamp(20px, 1.39vw, 25px);
+  --size-small: clamp(17px, 1.18vw, 21px);
+
+  --tap: .18s;
+  --turn: 1.8s;
+  --heavy: cubic-bezier(.33, 0, .12, 1);
+}
+@media (max-aspect-ratio: 105/100) { :root { --size-open: min(14.4vw, 9.6svh); --size-scene: clamp(41px, 10.6vw, 84px); --edge: clamp(20px, 5.6vw, 56px); --size-text: 20px; --size-lead: clamp(22px, 3vw, 28px); --size-small: 17.5px; } }

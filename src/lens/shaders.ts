@@ -64,19 +64,23 @@ vec3 envi(vec3 d, float blur){
   return c;
 }
 float fres(float c, float n){ float r=(1.-n)/(1.+n); r*=r; return r+(1.-r)*pow(clamp(1.-c,0.,1.),5.); }
+float hash(vec3 p){ return fract(sin(dot(p,vec3(127.1,311.7,74.7)))*43758.5453); }
+float noise(vec3 p){ vec3 i=floor(p), g=fract(p); g=g*g*(3.-2.*g);
+  return mix(mix(mix(hash(i),hash(i+vec3(1,0,0)),g.x),mix(hash(i+vec3(0,1,0)),hash(i+vec3(1,1,0)),g.x),g.y),
+             mix(mix(hash(i+vec3(0,0,1)),hash(i+vec3(1,0,1)),g.x),mix(hash(i+vec3(0,1,1)),hash(i+vec3(1,1,1)),g.x),g.y),g.z); }
 float slopeN(float r){ float s=r/sqrt(r*r+1.); float c=sqrt(1.-s*s/${f(N_GLASS ** 2)}); return s/(${f(N_GLASS)}*c-1.); }
 float envZ(float r){ return ENV_A*pow(max(0.,1.-pow(r/ENV_B,3.)),1./3.); }
 `;
 
 const VERT = /* glsl */ `
 in vec2 tag;
-centroid out vec3 vP; centroid out vec3 vN; out vec3 vQ; flat out float vRing; flat out float vFace; flat out float vTurn; flat out vec3 vCam;
+centroid out vec3 vP; centroid out vec3 vN; out vec3 vQ; flat out float vRing; flat out float vFace; flat out float vTurn; flat out float vPanel; flat out vec3 vCam;
 uniform float uAngle;
 uniform vec3 uCam;
 uniform mat4 uViewProj;
 in float turn;
 void main(){
-  vP=position; vN=normal; vQ=position; vRing=tag.x; vFace=tag.y; vTurn=turn+uAngle;
+  vP=position; vN=normal; vQ=position; vRing=tag.x; vFace=tag.y; vTurn=turn+uAngle; vPanel=floor(turn*1.2732+.5);
   float a=vTurn, c=cos(a), s=sin(a);
   vec3 w=vec3(c*position.x+s*position.z, position.y, -s*position.x+c*position.z);
   vec3 cam=uCam; // into the panel's own frame
@@ -92,6 +96,7 @@ centroid in vec3 vP; centroid in vec3 vN; in vec3 vQ; flat in float vRing; flat 
 layout(location=0) out vec4 outColor;
 uniform vec3 uAbsorb;
 uniform float uDisperse;
+flat in float vPanel;
 #ifndef SAMPLES
 #define SAMPLES 6
 #endif
@@ -155,13 +160,14 @@ vec3 interior(vec3 o, vec3 d, float n, float turn){
   float tc=-dot(o.xz,d.xz)/max(dot(d.xz,d.xz),1e-5);
   vec3 c=o+d*tc; float dy=max(abs(c.y)-.045,0.); float dist=sqrt(dot(c.xz,c.xz)+dy*dy);
   float hot=smoothstep(.052,.036,dist);
-  col+=uLampColor*uLamp*(hot*26.+.30*exp(-dist*14.));
+  col+=uLampColor*uLamp*(hot*9.+.22*exp(-dist*14.));
   if(hot>.9) return col;
   // Stand under the lamp.
   float R=.06, B=dot(o.xz,d.xz), A=dot(d.xz,d.xz), D=B*B-A*(dot(o.xz,o.xz)-R*R);
   if(D>0.){ float t=(-B-sqrt(D))/A; vec3 h=o+d*t;
     if(t>0.&&h.y<-.12){ vec3 nn=vec3(h.x,0.,h.z)/R; vec3 rr=reflect(d,nn);
-      return col+uBar*1.5+envi(toWorld(rr,turn),.5)*vec3(.55,.45,.30)*.35+uLampColor*uLamp*.25*smoothstep(-.9,-.12,h.y); } }
+      float up=-h.y-.1; float lit=.0016/(up*up+.0012)*(.25+.75*max(0.,-dot(nn.xz,d.xz)));
+      return col+uBar+envi(toWorld(rr,turn),.55)*vec3(.55,.45,.30)*.16+uLampColor*uLamp*lit; } }
   // Far side: which of the eight flats does the ray reach first?
   float best=1e6; float k=0.;
   for(int i=0;i<8;i++){ float a=float(i)*PANEL; vec3 nn=vec3(sin(a),0.,cos(a)); float q=dot(nn,d); if(q<1e-4) continue;
@@ -210,10 +216,16 @@ void main(){
   vec3 sum=vec3(0.), wsum=vec3(0.);
   vec3 N0=lensFace?normalize(vec3(slopeN(length(vP.xy))*normalize(vP.xy+1e-6),1.)):normalize(vN), V0=normalize(view);
   vec3 refl=vec3(0.);
+  // Ground and set by hand: every ring sits a hair off true, and the polish has a slow wave in it.
+  float key=vPanel*31.+vRing;
+  vec3 hand=(vec3(hash(vec3(key,1.,3.)),hash(vec3(key,7.,2.)),.5)-.5)*(face==2||face==1?.02:0.);
+  vec3 wp=vP*vec3(7.,7.,3.)+key*3.7; hand.xy+=(vec2(noise(wp),noise(wp+19.))-.5)*.009;
+  N0=normalize(N0+hand);
   // First reflection off the outside.
   { vec3 r=reflect(V0,N0); float F=fres(-dot(V0,N0),1.52);
     float bl=lensFace?.02:clamp(length(dNx)+length(dNy),0.,.5);
     refl=envi(toWorld(r,vTurn),bl*.6)*F; }
+  if(face==4){ vec3 g=refract(V0,N0,1./1.52); outColor=vec4(envi(toWorld(reflect(V0,N0),vTurn),.16)*.42+envi(toWorld(g,vTurn),.45)*.12,1.); return; }
   if(face==3){ outColor=vec4(ground(vP,V0,vTurn)+refl*.4,1.); return; }
   float ign=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715)))); // spreads wavelengths between neighbours
   for(int s=0;s<SAMPLES;s++){
@@ -221,7 +233,7 @@ void main(){
     vec2 j=vec2(fract(float(s)*.7548776662+.25),fract(float(s)*.5698402910+.65))-.5;
     vec3 p=vP+dPx*j.x+dPy*j.y;
     vec3 v=normalize(p-vCam);
-    vec3 nn=lensFace?normalize(vec3(slopeN(length(p.xy))*normalize(p.xy+1e-6),1.)):N0;
+    vec3 nn=lensFace?normalize(vec3(slopeN(length(p.xy))*normalize(p.xy+1e-6),1.)+hand*1.4):N0;
     float n=${f(N_GLASS)}+(x-.5)*uDisperse;
     vec3 w=specWeight(x); wsum+=w;
     float ci=-dot(v,nn); float F=fres(max(ci,0.),n);
@@ -236,6 +248,8 @@ void main(){
     else c=envi(toWorld(d,vTurn),.03);
     sum+=w*c*thr*exp(-uAbsorb*path*3.);
   }
+  float dust=noise(vP*38.+key)*noise(vP*vec3(11.,11.,5.)+key);
+  refl+=dust*dust*.035*sky(normalize(toWorld(N0,vTurn)+vec3(0.,.1,0.)),.8);
   outColor=vec4(sum/wsum+refl,1.);
 }`;
 
@@ -244,10 +258,6 @@ centroid in vec3 vP; centroid in vec3 vN; in vec3 vQ; flat in float vRing; flat 
 layout(location=0) out vec4 outColor;
 uniform vec3 uMetal;
 vec3 toWorld(vec3 d, float a){ float c=cos(a), s=sin(a); return vec3(c*d.x+s*d.z, d.y, -s*d.x+c*d.z); }
-float hash(vec3 p){ return fract(sin(dot(p,vec3(127.1,311.7,74.7)))*43758.5453); }
-float noise(vec3 p){ vec3 i=floor(p), g=fract(p); g=g*g*(3.-2.*g);
-  return mix(mix(mix(hash(i),hash(i+vec3(1,0,0)),g.x),mix(hash(i+vec3(0,1,0)),hash(i+vec3(1,1,0)),g.x),g.y),
-             mix(mix(hash(i+vec3(0,0,1)),hash(i+vec3(1,0,1)),g.x),mix(hash(i+vec3(0,1,1)),hash(i+vec3(1,1,1)),g.x),g.y),g.z); }
 void main(){
   vec3 N=normalize(vN), V=normalize(vP-vCam);
   float wear=noise(vP*vec3(40.,5.,40.))*.5+noise(vP*vec3(9.,3.,9.))*.5;
@@ -282,7 +292,7 @@ void main(){ vec3 c=vec3(0.);
   c+=2.*(texture(tSrc,vUv+uTexel*vec2(-1.,0.)).rgb+texture(tSrc,vUv+uTexel*vec2(1.,0.)).rgb+texture(tSrc,vUv+uTexel*vec2(0.,1.)).rgb+texture(tSrc,vUv+uTexel*vec2(0.,-1.)).rgb);
   c+=4.*texture(tSrc,vUv).rgb; o=vec4(c/16.*uGain,1.); }`;
 export const gradeFragment = /* glsl */ `precision highp float; in vec2 vUv; layout(location=0) out vec4 o;
-uniform sampler2D tScene, tBloom; uniform float uExposure, uBloom;
+uniform sampler2D tScene, tBloom; uniform float uExposure, uBloom; uniform vec3 uDusk, uDuskColor;
 /* Film-like response: channels lean on each other as they get bright, so hot light goes white. */
 vec3 film(vec3 c){
   const mat3 I=mat3(.86,.07,.05, .10,.85,.10, .04,.08,.85), O=mat3(1.186,-.095,-.058, -.135,1.202,-.133, -.051,-.107,1.191);
@@ -293,6 +303,7 @@ vec3 film(vec3 c){
 float h(vec2 p){ return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453); }
 void main(){
   vec3 c=texture(tScene,vUv).rgb+texture(tBloom,vUv).rgb*uBloom;
+  c=mix(c,uDuskColor,uDusk.z*smoothstep(uDusk.x,uDusk.y,vUv.y)); // dark coming up from the sea
   c=film(c*uExposure);
   c=mix(c*12.92,1.055*pow(max(c,vec3(.0031308)),vec3(1./2.4))-.055,step(.0031308,c));
   o=vec4(c+(h(gl_FragCoord.xy)-.5)/255.,1.); // half a level of dither, against banding only

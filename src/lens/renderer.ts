@@ -1,5 +1,5 @@
 import {
-  BufferGeometry, DepthTexture, Float32BufferAttribute, GLSL3, HalfFloatType, InstancedBufferAttribute, InstancedBufferGeometry,
+  BufferGeometry, Float32BufferAttribute, GLSL3, HalfFloatType, InstancedBufferAttribute, InstancedBufferGeometry,
   LinearFilter, Matrix4, Mesh, NoBlending, OrthographicCamera, PerspectiveCamera, RawShaderMaterial, Scene, Vector2, Vector3, Vector4,
   WebGLRenderer, WebGLRenderTarget, type Texture,
 } from 'three';
@@ -12,11 +12,14 @@ export interface Shot {
   angle: number; // turn of the lens, radians
   eye: [number, number, number];
   look: [number, number, number];
-  fov: number; // vertical, degrees
+  fov: number; // vertical angle of the reference frame, degrees
   shift: [number, number]; // move the picture in the frame, in fractions of its size
+  frame: number; // aspect ratio the shot was composed for
+  anchor: [number, number]; // what to keep when the window has another shape, like object-position
   hour: Hour;
   sun: number; // azimuth of the glow
   lamp?: number; // multiplies the lamp
+  dusk?: [number, number, number]; // darkness rising from below: starts at, full at (height from the bottom), strength
 }
 
 const u = <T,>(value: T) => ({ value });
@@ -37,8 +40,8 @@ export class LensRenderer {
   private down: RawShaderMaterial; private up: RawShaderMaterial; private grade: RawShaderMaterial;
   private w = 1; private h = 1;
 
-  constructor(canvas: HTMLCanvasElement, private opts: { samples?: number; msaa?: number; detail?: number } = {}) {
-    this.gl = new WebGLRenderer({ canvas, antialias: false, alpha: false, powerPreference: 'high-performance', stencil: false, depth: false });
+  constructor(canvas: HTMLCanvasElement, private opts: { samples?: number; msaa?: number; detail?: number; keep?: boolean } = {}) {
+    this.gl = new WebGLRenderer({ canvas, antialias: false, alpha: false, powerPreference: 'high-performance', stencil: false, depth: false, preserveDrawingBuffer: !!opts.keep });
     this.gl.autoClear = false;
     const ctx = this.gl.getContext();
     const dbg = ctx.getExtension('WEBGL_debug_renderer_info');
@@ -79,7 +82,7 @@ export class LensRenderer {
     this.up = q(S.upFragment, { tSrc: u(null), uTexel: u(new Vector2()), uGain: u(1) });
     this.up.blending = 2 as never; // additive
     this.up.transparent = true;
-    this.grade = q(S.gradeFragment, { tScene: u(null), tBloom: u(null), uExposure: u(1), uBloom: u(0.5) });
+    this.grade = q(S.gradeFragment, { tScene: u(null), tBloom: u(null), uExposure: u(1), uBloom: u(0.5), uDusk: u(new Vector3()), uDuskColor: u(new Vector3()) });
     this.quad = new Mesh(tri, this.down); this.quad.frustumCulled = false; this.quadScene.add(this.quad);
   }
 
@@ -108,11 +111,14 @@ export class LensRenderer {
 
   render(shot: Shot) {
     const s = this.shared, c = this.cam, H = shot.hour;
-    c.fov = shot.fov; c.aspect = this.w / this.h;
     c.position.set(...shot.eye); c.lookAt(...shot.look);
-    c.updateProjectionMatrix();
-    c.projectionMatrix.elements[8] -= shot.shift[0] * 2; c.projectionMatrix.elements[9] -= shot.shift[1] * 2;
     c.updateMatrixWorld();
+    // Crop the reference frame exactly as CSS "object-fit: cover" would, so a still and the live picture match.
+    const near = 0.05, th = Math.tan((shot.fov * Math.PI) / 360) * near, tw = th * shot.frame, a = this.w / this.h;
+    const kx = a >= shot.frame ? 1 : a / shot.frame, ky = a >= shot.frame ? shot.frame / a : 1;
+    const x0 = (1 - kx) * shot.anchor[0] - shot.shift[0], y0 = (1 - ky) * shot.anchor[1] + shot.shift[1];
+    c.projectionMatrix.makePerspective((x0 * 2 - 1) * tw, ((x0 + kx) * 2 - 1) * tw, (1 - y0 * 2) * th, (1 - (y0 + ky) * 2) * th, near, 40);
+    c.projectionMatrixInverse.copy(c.projectionMatrix).invert();
     const vp = s.uViewProj.value as Matrix4;
     vp.multiplyMatrices(c.projectionMatrix, c.matrixWorldInverse);
     (s.uInvViewProj.value as Matrix4).copy(vp).invert();
@@ -135,6 +141,8 @@ export class LensRenderer {
     }
     const g = this.grade.uniforms;
     g.tScene.value = this.target.texture; g.tBloom.value = this.chain[0].texture; g.uExposure.value = H.exposure; g.uBloom.value = H.bloom * 0.25;
+    (g.uDusk.value as Vector3).set(...(shot.dusk ?? [1, 0, 0]));
+    (g.uDuskColor.value as Vector3).set(...H.sea).multiplyScalar(1.1);
     this.pass(this.grade, null);
   }
 
