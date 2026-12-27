@@ -16,7 +16,7 @@
 
 **8. The camera walks away while the lens keeps its size.** Close to a real lighthouse lens only a coin of light shows. From far away the whole panel fills. So as you scroll the camera backs off, and a small light becomes a large one because you are further away. That is what Faro sells, and it is true optics.
 
-**9. The name steps aside while the headline scrolls past it,** then comes back together with the intake link. Two pieces of text never cross.
+**9. Replaced by 13.** The name first stepped aside while the headline scrolled past it.
 
 **10. The first photograph leaves with the words.** Without the live lens, the opening picture scrolls away together with the headline, so the text never changes ground, and the lit lens is found underneath it. With the live lens on an upright screen the words cross the glass, so only the glass's glare is held back behind them; the glass itself stays in view.
 
@@ -26,8 +26,12 @@
 
 **13. The opening carries its own name.** The name, headline and button share one flow, so on a very short window the first screen grows a little taller and nothing overlaps. The fixed name and intake link appear once those have left the screen.
 
-**14. The live lens is always drawn at 1.6 times the screen's points or more,** also on ordinary monitors, because the ring edges look stair-stepped at 1. The slow-machine guard lowers it where needed.
+**14. The live lens draws more points than the screen has where it can,** 1.6 times on an ordinary monitor, because the ring edges look stair-stepped at 1. The total is capped, so a very large monitor gets fewer (1.28 at 1920 x 1080, 0.96 at 2560 x 1440). The lens shrinks the picture itself, because a browser does it too roughly and leaves stray dots.
 
-**15. One heavy lens.** A hand, an arrow key and the scroll all push the same model (`src/lens/turn.ts`), which can be tested without a browser: `node --test scripts/turn.test.mjs`. Nothing turns it faster than 80 degrees a second, so fewer than two panels pass in a second. That is under the limit for flashing light, and it feels like tons of glass.
+**15. One heavy lens.** A hand, an arrow key and the scroll all push the same model (`src/lens/turn.ts`), which is tested without a browser: `node --test scripts/turn.test.mjs`.
 
 **16. The visitor can turn the lens until the headline has left.** After that the scroll has it, and the grab cursor and focus stop disappear with it. Scrolling on carries the lens the way it was last flicked and never turns it back.
+
+**17. The limit on turning it is about flashing light.** One panel swinging past is up to three flashes, measured with `scripts/flashes.mjs`, and more than three in a second can harm people who cannot stand flashing light (WCAG 2.3.1). So a visitor can turn the lens at most 39 degrees within any one second, or 29 on windows beyond full HD. A normal swipe follows the hand exactly. A longer, faster one meets a lens that is simply too heavy.
+
+**18. On a short, wide window night falls sooner,** because the words cross the bright strip above the horizon sooner there.

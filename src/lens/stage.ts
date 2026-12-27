@@ -74,12 +74,12 @@ export class Stage {
     const lens = new LensRenderer(this.canvas, { samples: 6 });
     this.info.renderer = lens.rendererName;
     this.software = SOFTWARE.test(lens.rendererName);
-    this.lens = lens;
     this.canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); this.giveUp('lost'); }, { once: true });
     await lens.warm();
-    if (this.over) return;
+    if (this.over) return lens.dispose();
+    this.lens = lens; // not before it can draw
     this.resize();
-    this.draw();
+    this.draw(); // unseen, so that the first frame that is seen comes easily
     await this.moment();
     if (this.over) return;
     this.resize();
@@ -106,6 +106,7 @@ export class Stage {
   giveUp(why: string) {
     if (this.over) return;
     this.over = true; cancelAnimationFrame(this.raf); this.raf = 0;
+    const lens = this.lens; if (lens) setTimeout(() => lens.dispose(), 1500);
     this.lens = null; this.turn.cancel(); this.offer();
     this.info.mode = `still (${why})`; document.documentElement.dataset.lens = why === 'lost' ? 'lost' : 'still';
     this.canvas.classList.remove('on');
@@ -136,6 +137,7 @@ export class Stage {
     const frame = frameFor(innerWidth, this.canvas.clientHeight);
     if (frame !== this.frame) { this.frame = frame; }
     const ratio = this.ratio();
+    this.turn.resize(innerWidth, this.canvas.clientHeight);
     this.lens?.resize(this.canvas.clientWidth, this.canvas.clientHeight, ratio, Math.min(ratio, devicePixelRatio));
     this.dirty = true;
   }
@@ -150,20 +152,22 @@ export class Stage {
     const pad = this.pad, turn = this.turn;
     const push = (dx: number) => turn.move(dx * reach(this.frame, innerWidth, this.canvas.clientHeight, this.hero)); // the glass stays under the hand
     pad.addEventListener('pointerdown', (e) => {
+      if (!e.isPrimary) { turn.cancel(); return; } // a second finger: that is a pinch
       if (e.button || !this.offered) return;
       turn.grab(); this.lastX = e.clientX; this.first = e.pointerType === 'mouse' ? null : 0; pad.setPointerCapture(e.pointerId); this.wake();
     });
     pad.addEventListener('pointermove', (e) => {
+      if (!e.isPrimary) return;
       const dx = e.clientX - this.lastX; this.lastX = e.clientX;
       // A thumb's first move may turn out to be the start of a scroll. It counts once a second one follows.
       if (this.first === 0) { this.first = dx; return; }
       if (this.first) { push(this.first); this.first = null; }
       push(dx);
     });
-    pad.addEventListener('pointerup', () => { turn.release(); this.say(); });
+    pad.addEventListener('pointerup', (e) => { if (e.isPrimary) { turn.release(); this.say(); } });
     pad.addEventListener('pointercancel', () => turn.cancel());
     pad.addEventListener('keydown', (e) => {
-      if ((e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') || !this.offered) return;
+      if ((e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') || !this.offered || e.altKey || e.metaKey || e.ctrlKey) return;
       e.preventDefault(); turn.key(e.key === 'ArrowLeft' ? -1 : 1, e.repeat); this.wake();
     });
     const up = () => { turn.key(0); setTimeout(this.say, 700); };
@@ -194,7 +198,8 @@ export class Stage {
     this.lit.style.setProperty('--go', `${(12 + 76 * Number(s(0.72, 0.93))).toFixed(2)}%`); // the light leaves to the right, as it does live
   }
 
-  private wake() { if (!this.raf && this.lens && this.visible && !document.hidden) this.raf = requestAnimationFrame(this.tick); }
+  /** The lens neither turns nor draws until it is on screen, so it starts from the pose of the photograph. */
+  private wake() { if (!this.raf && this.lens && this.info.mode === 'live' && this.visible && !document.hidden) this.raf = requestAnimationFrame(this.tick); }
 
   private tick = (now: number) => {
     this.raf = 0;
@@ -208,15 +213,15 @@ export class Stage {
 
   /**
    * Is this machine keeping up? Looks at the middle frame time of every 20 frames or 0.6 seconds,
-   * whichever comes first. A little slow: draw fewer pixels, twice. Still slow, or very slow: photographs.
+   * whichever comes first, but of three at least, so that one hiccup never decides. A little slow: draw fewer pixels, twice. Still slow, or very slow: photographs.
    */
   private judge(ms: number) {
     if (this.software) return;
     this.info.frames.push(ms); if (this.info.frames.length > 1200) this.info.frames.shift();
     if (this.skip > 0) { this.skip--; return; } // the first frames after a change are never typical
     this.times.push(ms);
-    if (this.times.length < 20 && (this.times.length < 2 || this.times.reduce((a, b) => a + b) < 600)) return;
-    const mid = this.times.sort((a, b) => a - b)[this.times.length >> 1]; this.times = [];
+    if (this.times.length < 20 && (this.times.length < 3 || this.times.reduce((a, b) => a + b) < 600)) return;
+    const mid = this.times.sort((a, b) => a - b)[(this.times.length - 1) >> 1]; this.times = [];
     if (mid < 21) return;
     if (mid > 90 || (this.level === 2 && mid > 30)) this.giveUp('too slow');
     else if (this.level < 2) { this.level++; if (this.level === 2) this.lens!.setSamples(4); this.resize(); this.skip = 2; }

@@ -14,7 +14,7 @@ window.shootRaw = (w,h,ratio,shot,opts={}) => {
   return c.toDataURL('image/png');
 };
 import { FRAMES, HERO, heroShot, emberShot, angleAt, nextFacing } from '/src/lens/shots.ts';
-const turned = (t, free) => angleAt(t, free, nextFacing(free), -1);
+const turned = (t, free) => angleAt(t, free, 0, nextFacing(free), -1);
 window.stillList = () => Object.entries(FRAMES).flatMap(([frame,{size}]) => [
   { name:'hero-rest', frame, size, shot: heroShot(frame, 0, HERO[frame].angle) },
   { name:'hero-lit', frame, size, shot: heroShot(frame, 0.68, turned(0.68, HERO[frame].angle)) },

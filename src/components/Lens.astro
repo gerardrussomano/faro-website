@@ -72,7 +72,7 @@ const [rest, ember, lit] = await Promise.all(['hero-rest', 'hero-ember', 'hero-l
   /* Name at the top, words at the bottom, in one flow: a short window makes the screen taller, never the two collide. */
   .open { position: relative; min-height: 100svh; display: flex; flex-direction: column; justify-content: space-between; align-items: flex-start; gap: 6px; padding: var(--top) var(--edge) clamp(20px, 6.2svh, 76px); pointer-events: none; }
   .name { position: relative; font: 400 var(--size-name)/1 var(--display); letter-spacing: -.01em; padding: 8px 0; }
-  .turn { position: absolute; inset: 0; touch-action: pan-y; pointer-events: auto; }
+  .turn { position: absolute; inset: 0; touch-action: pan-y pinch-zoom; pointer-events: auto; }
   .turn.free { cursor: grab; }
   .turn.free:active { cursor: grabbing; }
   .turn.free::after { content: ''; position: absolute; inset: 100% 0 auto; height: 80svh; } /* the whole window, while the words are leaving */

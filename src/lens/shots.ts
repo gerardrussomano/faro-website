@@ -60,8 +60,14 @@ export const HANDS = 0.36;
 export const pull = (t: number) => part(t, TAKEN, LIT);
 /** The angle at which the next panel faces the camera, going one way (-1, as the lens turns by itself) or the other. */
 export const nextFacing = (angle: number, way = -1) => (way < 0 ? Math.floor((angle - 0.12) / STEP) : Math.ceil((angle + 0.12) / STEP)) * STEP;
-/** The angle of the lens. `free` is where the visitor left it, `facing` the panel it is on its way to. */
-export const angleAt = (t: number, free: number, facing: number, way: number) => mix(free, facing, pull(t)) + way * STEP * part(t, LEAVE, LEAVE + LIT - TAKEN);
+/**
+ * The angle of the lens. The visitor left it at `base` when the scroll had `from` of the turn, and it is
+ * on its way to `facing`. Above that point it unwinds at the usual pace, so scrolling back never whirls it.
+ */
+export const angleAt = (t: number, base: number, from: number, facing: number, way: number) => {
+  const p = pull(t);
+  return (p >= from ? facing + ((base - facing) * (1 - p)) / (1 - from) : base - way * (from - p) * STEP) + way * STEP * part(t, LEAVE, LEAVE + LIT - TAKEN);
+};
 /** How far the front of the glass moves under a hand, in lens units a pixel. */
 export const reach = (frame: FrameName, w: number, h: number, t = 0) => {
   const { rest, faced } = HERO[frame];
