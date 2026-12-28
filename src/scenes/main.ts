@@ -45,4 +45,6 @@ ScrollTrigger.create({ trigger: '[data-field]', start: 'top top', end: 'bottom t
 // The browser's own bar on a phone follows the hour too.
 const bar = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')!, hours: [string, string][] = [['[data-scene="pass"]', '#04080d'], ['[data-scene="counter"]', '#d7d9d5'], ['[data-morning]', '#c0d2db']];
 hours.forEach(([trigger, colour], i) => { const before = hours[i - 1]?.[1] ?? bar.content; ScrollTrigger.create({ trigger, start: 'top top', end: 99999999, onEnter: () => { bar.content = colour; }, onLeaveBack: () => { bar.content = before; } }); });
+// With the Tab key a field may stop half below the window. Bring it in whole.
+addEventListener('keyup', (e) => { if (e.key === 'Tab') document.activeElement?.closest('main')?.contains(document.activeElement) && document.activeElement!.scrollIntoView({ block: 'nearest' }); });
 stage.start();
