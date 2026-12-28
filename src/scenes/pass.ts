@@ -31,6 +31,6 @@ export function pass(mm: gsap.MatchMedia) {
     return () => { for (const e of lit) e.style.removeProperty('--a'); };
   });
   // The shop's own typeface is fetched when one of its three scenes comes near.
-  const near = new IntersectionObserver((seen, me) => { if (seen.some((e) => e.isIntersecting)) { document.documentElement.classList.add('shop-near'); me.disconnect(); } }, { rootMargin: '250% 0%' });
+  const near = new IntersectionObserver((seen, me) => { if (seen.some((e) => e.isIntersecting)) { document.documentElement.classList.add('shop-near'); me.disconnect(); } }, { rootMargin: '150% 0%' });
   for (const e of [hold, ...document.querySelectorAll('[data-scene="counter"], [data-scene="how"]')]) near.observe(e);
 }

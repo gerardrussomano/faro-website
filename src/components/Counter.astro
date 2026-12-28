@@ -24,9 +24,9 @@ const FULL = 6000; // grams that fill a bar
       <ul>
         {cheeses.map((c) => (
           <li>
-            <button type="button" data-add={c.id} aria-label={t.add.replace('{cheese}', c.name)}>
+            <button type="button" data-add={c.id}>
               <picture><source type="image/avif" srcset={c.avif} sizes="(max-aspect-ratio: 105/100) 34vw, 17vw" /><img src={c.webp} alt="" width="1000" height="800" loading="lazy" decoding="async" /></picture>
-              <b>{c.name}</b> <span data-price>{shop.weight}, {euro(c.price)}</span>
+              <b>{c.name}</b> <span data-price>{shop.weight}, {euro(c.price)}</span><span class="hidden">, {t.add}</span>
             </button>
           </li>
         ))}
@@ -69,7 +69,7 @@ const FULL = 6000; // grams that fill a bar
   .front li button { display: block; width: 100%; padding: 0 0 calc(8 * var(--k)); border: 0; background: none; text-align: left; cursor: pointer; border-radius: 4px; }
   .front li picture { display: block; margin: 0 calc(-22 * var(--k)) calc(-14 * var(--k)); transition: transform var(--tap); } .front li img { width: 100%; height: auto; }
   .front li button:active picture { transform: translateY(3px); }
-  .front li b { display: block; font-size: calc(20 * var(--k)); font-weight: 700; } .front li span { display: block; }
+  .front li b { display: block; font-size: calc(20 * var(--k)); font-weight: 700; } .front li span[data-price] { display: block; }
   .front li button.has span { font-weight: 750; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .22em; }
   .front li button[aria-disabled='true'] { cursor: default; } .front li button[aria-disabled='true']:not(.has) img { opacity: .38; }
   .basket { display: flex; align-items: center; justify-content: space-between; gap: 1.2em; min-height: calc(104 * var(--k)); margin-left: calc(var(--edge) * -1); padding: calc(14 * var(--k)) calc(26 * var(--k)) calc(14 * var(--k)) var(--edge); background: #12301f; color: #e6f0dc; }

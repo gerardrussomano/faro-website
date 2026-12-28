@@ -1,6 +1,6 @@
 # Faro
 
-The website of Faro. One page, built with Astro. Needs Node 22.12 or newer.
+The website of Faro. One page, built with Astro. Needs Node 22.23.4 or newer.
 
 ```bash
 npm install && npm run build && npm run preview

@@ -53,7 +53,7 @@ export const en = {
     lead: 'One side is what a customer sees. The other is what the owner sees. Order some cheese and watch both. Nothing you order here is real.',
     customer: 'The customer’s side', owner: 'The owner’s side',
     ask: 'What shall we cut?', hint: 'Tap a cheese to order 250 g.',
-    add: 'Add 250 g of {cheese}', inBasket: '{w}, {sum}', soldOut: 'Sold out today', last: 'That was the last of it',
+    add: 'add 250 g to the order', inBasket: '{w}, {sum}', soldOut: 'Sold out today', last: 'That was the last of it',
     place: 'Place the order', empty: 'Start over',
     placed: 'Order {n} is in. We are cutting it now.', isReady: 'Order {n} is ready to collect.',
     today: 'Today', orders: '{n} orders', order: 'Order {n}', ready: 'Mark as ready', states: { cutting: 'Being cut', ready: 'Ready', collected: 'Collected' },
