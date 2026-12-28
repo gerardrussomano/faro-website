@@ -63,3 +63,11 @@
 **31. A sketch is a picture, not a working page.** Nothing in it can be clicked, screen readers hear one sentence about it, and the line below says it is a sketch and that the real site starts with the intake. A second trade is swept over the first by the same beam.
 
 **32. The header keeps the night behind it while a website slides under it,** so its light letters never land on a light page.
+
+**33. Dawn is seen from the lamp room.** Between scenes 3 and 4 the camera turns its back to the lens and looks out through the lantern windows. Three pictures (night, before dawn, first light) fade over one empty screen, so no words are ever read while the light changes. The visitor's own flash is a small light far away on the water, paling as day comes.
+
+**34. The counter is one object with two sides,** not two panels. A till with its own tests (`scripts/till.test.mjs`) decides everything and the page only draws it, so stock, orders and money always agree. You cannot order more than there is, and an empty shelf shows on both sides.
+
+**35. The order crosses the counter as a slip of paper.** The owner's side changes when the slip lands, so the visitor sees what caused it. That is the whole explanation of an ERP, and the word itself comes only after they have used one.
+
+**36. By day the header stands on the page's own ground** and steps aside while the edge between night and day passes under it.

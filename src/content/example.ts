@@ -19,6 +19,16 @@ export const shop = {
 } as const;
 export const euro = (n: number) => `€${n.toFixed(2)}`;
 
+/** Its day so far, when scene 4 opens: grams in the cheese room, and the orders that came in. */
+export const day = {
+  stock: { gouda: 4500, cheddar: 3250, mountain: 2750, blue: 1000, washed: 1750, goat: 1250 },
+  orders: [
+    { n: 12, lines: [['goat', 250], ['blue', 250]], cents: 1350, state: 'ready' },
+    { n: 11, lines: [['mountain', 500]], cents: 1640, state: 'collected' },
+  ],
+  count: 12, cents: 17190,
+} as const;
+
 /** The same shop's website before. Dated on purpose, but nothing on it is untrue of the shop. */
 export const oldSite = {
   welcome: 'Welcome to our website !!',

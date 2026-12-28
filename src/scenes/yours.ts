@@ -24,7 +24,7 @@ export function yours() {
   const $ = <T extends HTMLElement>(s: string) => document.querySelector<T>(s)!;
   const form = $<HTMLFormElement>('[data-yours]'), field = $('[data-field]'), made = $('[data-made]'), input = $<HTMLInputElement>('[data-name-field]');
   const told = $('[data-told]'), wrong = $('[data-wrong]'), pause = $<HTMLButtonElement>('[data-pause]'), go = $('[data-go]'), glare = field.querySelector<HTMLElement>('.beam-glare')!;
-  const lamp = new Lamp($('[data-night]'), $('[data-strip]'));
+  const lamp = new Lamp($('[data-night]'), $('[data-strip]'), $('[data-far]'));
   let sheet: HTMLElement | null = null, sweep: gsap.core.Tween | null = null, job = 0, wait = 0;
 
   // ---- the rhythm

@@ -1,0 +1,45 @@
+---
+/** Night turns to first light over an empty sea, seen from the lamp room. The visitor's own light is still flashing far away. */
+import { getImage } from 'astro:assets';
+import nightWide from '../assets/stills/dawn-night-wide.png';
+import nightPhone from '../assets/stills/dawn-night-phone.png';
+import beforeWide from '../assets/stills/dawn-before-wide.png';
+import beforePhone from '../assets/stills/dawn-before-phone.png';
+import firstWide from '../assets/stills/dawn-first-wide.png';
+import firstPhone from '../assets/stills/dawn-first-phone.png';
+const set = async (src: ImageMetadata, widths: number[]) => (await getImage({ src, format: 'avif', widths, quality: 60 })).srcSet.attribute;
+const plain = async (src: ImageMetadata) => (await getImage({ src, format: 'webp', width: 1500, quality: 80 })).src;
+const views = await Promise.all([[nightWide, nightPhone], [beforeWide, beforePhone], [firstWide, firstPhone]].map(async ([w, p]) => ({ wide: await set(w, [1100, 1600, 2200]), phone: await set(p, [600, 1000]), webp: await plain(w) })));
+---
+<div class="dawn" data-dawn aria-hidden="true">
+  <div class="stage">
+    <div class="frame">
+      {views.map((v, i) => (
+        <picture data-sky={['night', 'before', 'first'][i]}>
+          <source media="(max-aspect-ratio: 105/100)" type="image/avif" srcset={v.phone} sizes="max(100vw, 49vh)" />
+          <source type="image/avif" srcset={v.wide} sizes="max(100vw, 160vh)" />
+          <img src={v.webp} alt="" width="2200" height="1375" loading="lazy" decoding="async" />
+        </picture>
+      ))}
+      <div class="light" data-light><i data-far></i></div>
+    </div>
+    <div class="roof"></div>
+  </div>
+</div>
+<style>
+  .dawn { position: relative; background: var(--night); }
+  .stage { position: relative; height: 100svh; overflow: hidden; }
+  /* As object-fit: cover, but as a box, so that the far light stays on the horizon in every window. */
+  .frame { --w: 1.6; --h: 1; position: absolute; bottom: 0; left: 50%; transform: translateX(-50%); width: max(100vw, 100svh * var(--w)); aspect-ratio: var(--w) / var(--h); }
+  picture { position: absolute; inset: 0; } img { width: 100%; height: 100%; }
+  .roof { position: absolute; inset: 0; background: linear-gradient(var(--night), #0e161d 7%, rgb(14 22 29 / .82) 13%, transparent 25%); }
+  .light { position: absolute; left: 41.5%; top: 88.35%; width: 0; height: 0; }
+  .light i { position: absolute; left: -3px; top: -3px; width: 6px; height: 6px; border-radius: 50%; background: #fff3da; box-shadow: 0 0 10px 3px rgb(255 214 150 / .75), 0 0 34px 10px rgb(255 190 110 / .28); }
+  .light i::after { content: ''; position: absolute; left: 1px; top: 12px; width: 4px; height: 46px; border-radius: 2px; background: rgb(255 214 150 / .3); }
+  @media (max-aspect-ratio: 105/100) { .frame { --w: 1; --h: 2.05; width: max(100vw, 100svh / 2.05); } .light { left: 56%; top: 83.1%; } }
+  @media (prefers-reduced-motion: no-preference) {
+    /* The sky stays while the light changes, then the counter slides over it. */
+    :global(.js) .dawn { height: 310svh; margin-bottom: -100svh; }
+    :global(.js) .stage { position: sticky; top: 0; }
+  }
+</style>

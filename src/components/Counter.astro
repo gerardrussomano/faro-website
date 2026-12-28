@@ -1,0 +1,124 @@
+---
+import { getImage } from 'astro:assets';
+import { shop, day, euro } from '../content/example';
+import { en } from '../content/en';
+import { weight } from '../scenes/till';
+const t = en.counter;
+const files = import.meta.glob<{ default: ImageMetadata }>('../assets/shop/*.png', { eager: true });
+const cheeses = await Promise.all(shop.cheeses.map(async (c) => {
+  const src = files[`../assets/shop/${c.id}.png`]!.default;
+  return { ...c, avif: (await getImage({ src, format: 'avif', widths: [200, 340, 520], quality: 62 })).srcSet.attribute, webp: (await getImage({ src, format: 'webp', width: 520, quality: 80 })).src, grams: day.stock[c.id] };
+}));
+const say = (lines: readonly (readonly [string, number])[]) => lines.map(([id, g]) => `${weight(g)} ${shop.cheeses.find((c) => c.id === id)!.name}`.replace(/ /g, '\u00a0')).join(', ');
+const FULL = 6000; // grams that fill a bar
+---
+<section class="counter" data-scene="counter" aria-labelledby="counter-title">
+  <div class="intro">
+    <h2 id="counter-title">{t.headline}</h2>
+    <p>{t.lead}</p>
+  </div>
+  <div class="box" data-box>
+    <div class="front" role="group" aria-label={t.customer}>
+      <p class="shop">{shop.name} <span>{t.label}</span></p>
+      <h3>{t.ask}</h3>
+      <ul>
+        {cheeses.map((c) => (
+          <li>
+            <button type="button" data-add={c.id} aria-label={t.add.replace('{cheese}', c.name)}>
+              <picture><source type="image/avif" srcset={c.avif} sizes="(max-aspect-ratio: 105/100) 34vw, 17vw" /><img src={c.webp} alt="" width="1000" height="800" loading="lazy" decoding="async" /></picture>
+              <b>{c.name}</b> <span data-price>{shop.weight}, {euro(c.price)}</span>
+            </button>
+          </li>
+        ))}
+      </ul>
+      <div class="basket" data-basket>
+        <p data-says>{t.needsJs}</p>
+        <div><button type="button" class="undo" data-empty hidden>{t.empty}</button><button type="button" class="order" data-place disabled>{t.place}</button></div>
+      </div>
+    </div>
+    <div class="back" role="group" aria-label={t.owner}>
+      <div class="today"><p>{t.today}<span data-count>{t.orders.replace('{n}', String(day.count))}</span></p><p class="sum" data-total>{euro(day.cents / 100)}</p></div>
+      <ol data-orders tabindex="-1">
+        {day.orders.map((o) => <li data-n={o.n}><p><b>{t.order.replace('{n}', String(o.n))}</b> <span>{say(o.lines)}</span></p><span class="cents">{euro(o.cents / 100)}</span><span class="state">{t.states[o.state]}</span></li>)}
+      </ol>
+      <div class="room">
+        <h3>{t.stock}</h3>
+        <ul>
+          {cheeses.map((c) => <li data-stock={c.id} tabindex="-1"><b>{c.name}</b><span class="left" data-left>{weight(c.grams)}</span><i class="bar"><i style={`transform:scaleX(${c.grams / FULL})`}></i></i><button type="button" data-fetch hidden aria-label={`${t.fetch}: ${c.name}`}>{t.fetch}</button></li>)}
+        </ul>
+      </div>
+    </div>
+    <template data-row><li><p><b></b> <span></span></p><span class="cents"></span><span class="state"></span></li></template>
+  </div>
+  <p class="hidden" role="status" data-news></p>
+  <p class="after"><span>{t.after}</span> <span>{t.faro}</span></p>
+</section>
+
+<style>
+  .counter { position: relative; z-index: 2; background: var(--first); color: var(--ink); --text: var(--ink); --head: calc(var(--top) * 2 + var(--size-name) + 14px); padding-bottom: 26svh; }
+  .counter :focus-visible { outline-color: var(--ink); }
+  .intro { padding: 24svh var(--edge) 9svh; display: grid; grid-template-columns: 1.35fr 1fr; align-items: end; gap: 6vw; }
+  .intro h2 { max-width: 10.5em; } .intro p { font-size: var(--size-lead); line-height: 1.38; max-width: 24em; padding-bottom: .3em; }
+
+  /* One counter with two sides. --k is one unit of a 1440 x 760 drawing. */
+  .box { --k: min(calc(100vw / 1440), calc((100svh - var(--head)) / 780)); position: relative; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); min-height: calc(100svh - var(--head)); }
+  .front { background: #b9d3a6; color: #12301f; font: 430 max(calc(17 * var(--k)), 14px)/1.35 'Hepta Slab', Rockwell, 'Roboto Slab', serif; display: flex; flex-direction: column; padding: calc(26 * var(--k)) 0 0 var(--edge); }
+  .shop { display: flex; justify-content: space-between; align-items: baseline; padding-right: calc(26 * var(--k)); font-size: calc(23 * var(--k)); font-weight: 700; } .shop span { font-size: max(calc(17 * var(--k)), 14px); font-weight: 430; }
+  .front h3 { font-family: inherit; font-size: calc(54 * var(--k)); font-weight: 800; line-height: 1; letter-spacing: -.035em; margin: calc(12 * var(--k)) 0 0 -.03em; }
+  .front ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); flex: 1; align-content: space-evenly; padding-right: calc(26 * var(--k)); gap: calc(8 * var(--k)); }
+  .front li button { display: block; width: 100%; padding: 0 0 calc(8 * var(--k)); border: 0; background: none; text-align: left; cursor: pointer; border-radius: 4px; }
+  .front li picture { display: block; margin: 0 calc(-22 * var(--k)) calc(-14 * var(--k)); transition: transform var(--tap); } .front li img { width: 100%; height: auto; }
+  .front li button:active picture { transform: translateY(3px); }
+  .front li b { display: block; font-size: calc(20 * var(--k)); font-weight: 700; } .front li span { display: block; }
+  .front li button.has span { font-weight: 750; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .22em; }
+  .front li button[aria-disabled='true'] { cursor: default; } .front li button[aria-disabled='true']:not(.has) img { opacity: .38; }
+  .basket { display: flex; align-items: center; justify-content: space-between; gap: 1.2em; min-height: calc(104 * var(--k)); margin-left: calc(var(--edge) * -1); padding: calc(14 * var(--k)) calc(26 * var(--k)) calc(14 * var(--k)) var(--edge); background: #12301f; color: #e6f0dc; }
+  .basket p { font-weight: 500; text-wrap: pretty; } .basket div { flex: none; display: flex; align-items: center; gap: 1.1em; }
+  .basket button { border: 0; cursor: pointer; font-weight: 700; min-height: 44px; } .basket :focus-visible { outline-color: #e6f0dc; }
+  .order { padding: .6em 1.15em; background: #b9d3a6; color: #12301f; border-radius: 3px; } .order:hover:not(:disabled) { background: #d3e6c4; } .order:disabled { background: none; box-shadow: inset 0 0 0 1.5px #7d9a78; color: #b3c9ab; cursor: default; }
+  .undo { background: none; color: inherit; text-decoration: underline; text-underline-offset: .22em; padding: 0; } .undo[hidden] { display: none; }
+
+  .back { background: #f6f8f6; color: var(--ink); font: 460 max(calc(18 * var(--k)), 15px)/1.35 var(--body); display: flex; flex-direction: column; padding: calc(26 * var(--k)) var(--edge) calc(26 * var(--k)) calc(40 * var(--k)); }
+  .today { display: flex; justify-content: space-between; align-items: flex-end; border-bottom: 2px solid; padding-bottom: calc(12 * var(--k)); }
+  .today p:first-child { font-size: calc(24 * var(--k)); font-weight: 640; line-height: 1.2; } .today span { display: block; font-size: max(calc(18 * var(--k)), 15px); font-weight: 460; }
+  .sum { font: 300 calc(84 * var(--k))/.8 var(--display); letter-spacing: -.03em; font-variant-numeric: lining-nums tabular-nums; }
+  ol { min-height: calc(261 * var(--k)); }
+  ol :global(li) { display: grid; grid-template-columns: 1fr auto calc(142 * var(--k)); gap: calc(18 * var(--k)); align-items: center; min-height: calc(87 * var(--k)); border-bottom: 1px solid rgb(13 28 34 / .22); }
+  ol :global(li:nth-child(n + 4)) { display: none; }
+  ol :global(b) { display: block; font-weight: 640; } ol :global(li p span) { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; line-height: 1.25; }
+  .cents, ol :global(.cents) { font-variant-numeric: tabular-nums; }
+  ol :global(.state) { text-align: right; } ol :global(li button) { width: 100%; min-height: 44px; padding: .3em .5em; border: 0; border-radius: 2px; background: var(--ink); color: #f4f8f7; font-weight: 600; cursor: pointer; } ol :global(li button:hover) { background: #1f3c47; }
+  .room { margin-top: auto; padding-top: calc(16 * var(--k)); } .room h3 { font: 640 calc(24 * var(--k))/1.2 var(--body); margin-bottom: calc(6 * var(--k)); }
+  .room li { --name: max(calc(136 * var(--k)), 6.4em); position: relative; display: grid; grid-template-columns: var(--name) 1fr auto; column-gap: calc(18 * var(--k)); align-items: center; min-height: max(calc(42 * var(--k)), 1.7em); }
+  .room b { font-weight: 560; } .left { order: 3; min-width: max(calc(142 * var(--k)), 4em); text-align: right; font-variant-numeric: tabular-nums; }
+  .room li:global(.moved) .left { font-weight: 700; }
+  .bar { position: relative; height: calc(10 * var(--k)); background: rgb(13 28 34 / .1); } .bar i { position: absolute; inset: 0; transform-origin: 0 50%; background: var(--c); transition: transform .9s var(--heavy); }
+  [data-stock='gouda'] { --c: #c9851a; } [data-stock='cheddar'] { --c: #a8873c; } [data-stock='mountain'] { --c: #96693a; } [data-stock='blue'] { --c: #4f7f8c; } [data-stock='washed'] { --c: #d0712a; } [data-stock='goat'] { --c: #4b5053; }
+  .room button { position: absolute; left: calc(var(--name) + 18 * var(--k)); top: 50%; transform: translateY(-50%); min-height: 34px; padding: .2em .8em; border: 0; border-radius: 2px; background: var(--ink); color: #f4f8f7; font-weight: 600; font-size: max(calc(16 * var(--k)), 14px); cursor: pointer; } .room button[hidden] { display: none; } .room button:hover { background: #1f3c47; }
+  .room button::after { content: ''; position: absolute; inset: -5px 0; }
+  .room li:global(.low) .bar { visibility: hidden; }
+
+  /* The order on its way across the counter. */
+  .box :global(.docket) { position: absolute; z-index: 3; left: 0; top: 0; padding: .7em 1em; background: #fff; color: var(--ink); font: 600 max(calc(18 * var(--k)), 15px)/1.3 var(--body); box-shadow: 0 6px 18px rgb(13 28 34 / .28); pointer-events: none; max-width: 40%; }
+
+  .after { padding: 20svh var(--edge) 0; max-width: calc(24em + var(--edge)); font: 300 clamp(30px, 3.1vw, 62px)/1.16 var(--display); letter-spacing: -.015em; text-wrap: pretty; } .after span + span { display: block; margin-top: .7em; }
+
+  @media (max-aspect-ratio: 105/100) {
+    .intro { display: block; padding: 18svh var(--edge) 7svh; } .intro p { margin-top: 1em; }
+    .box { --k: min(calc(100vw / 390), calc((100svh - var(--head)) / 752)); grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; min-height: calc(100svh - var(--head)); }
+    .front { font-size: max(calc(13 * var(--k)), 12px); padding-top: calc(12 * var(--k)); line-height: 1.25; } .shop { font-size: calc(15 * var(--k)); padding-right: var(--edge); } .shop span { font-size: max(calc(13 * var(--k)), 12px); } .front h3 { font-size: calc(29 * var(--k)); margin-top: calc(4 * var(--k)); }
+    .front ul { padding-right: var(--edge); gap: calc(3 * var(--k)) calc(10 * var(--k)); padding-block: calc(4 * var(--k)) calc(6 * var(--k)); } .front li picture { width: calc(118 * var(--k)); margin: 0 calc(-6 * var(--k)) calc(-7 * var(--k)); } .front li span { white-space: nowrap; } .front li b { font-size: calc(13.4 * var(--k)); letter-spacing: -.02em; white-space: nowrap; } .front li button { padding-bottom: calc(4 * var(--k)); }
+    .basket { min-height: calc(66 * var(--k)); padding: 8px var(--edge); font-size: max(calc(14 * var(--k)), 13px); } .basket div { gap: .8em; } .order { padding-inline: min(1.15em, 3.6vw); }
+    .back { padding: calc(12 * var(--k)) var(--edge) calc(10 * var(--k)); font-size: max(calc(15 * var(--k)), 13.5px); }
+    .today { padding-bottom: calc(7 * var(--k)); } .today p:first-child { font-size: calc(17 * var(--k)); } .today span { font-size: max(calc(14 * var(--k)), 13px); } .sum { font-size: calc(46 * var(--k)); }
+    ol { min-height: calc(56 * var(--k)); } ol :global(li) { min-height: calc(56 * var(--k)); gap: calc(10 * var(--k)); grid-template-columns: 1fr auto calc(112 * var(--k)); } ol :global(li:nth-child(n + 2)) { display: none; }
+    .room { padding-top: calc(8 * var(--k)); } .room h3 { font-size: calc(15 * var(--k)); margin-bottom: 0; }
+    .room ul { display: grid; grid-template-columns: 1fr 1fr; column-gap: calc(20 * var(--k)); } .room li { grid-template-columns: 1fr auto; min-height: max(calc(47 * var(--k)), 2.75em); align-content: start; row-gap: calc(3 * var(--k)); column-gap: 6px; padding-top: calc(3 * var(--k)); } .left { order: 0; min-width: 0; } .bar { grid-column: 1 / -1; height: calc(6 * var(--k)); }
+    .room button { left: 0; right: 0; top: auto; bottom: 0; transform: none; min-height: max(calc(22 * var(--k)), 18px); line-height: 1; font-size: max(calc(12.5 * var(--k)), 12px); padding: 0; }
+    .box :global(.docket) { max-width: 70%; }
+    .room b { white-space: nowrap; }
+    .after { padding-top: 14svh; font-size: clamp(28px, 7.6vw, 52px); }
+  }
+  /* A tall phone has room for the order before yours. */
+  @media (max-aspect-ratio: 50/100) { ol { min-height: calc(112 * var(--k)); } ol :global(li:nth-child(2)) { display: grid; } }
+</style>

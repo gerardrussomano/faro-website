@@ -13,13 +13,13 @@ window.shootRaw = (w,h,ratio,shot,opts={}) => {
   r.render(shot); r.gl.getContext().finish();
   return c.toDataURL('image/png');
 };
-import { FRAMES, HERO, heroShot, emberShot, angleAt, nextFacing, nightfall, wholeShot, WHOLE } from '/src/lens/shots.ts';
+import { FRAMES, HERO, heroShot, emberShot, angleAt, nextFacing, nightfall, wholeShot, WHOLE, dawnShot, DAWN } from '/src/lens/shots.ts';
 const turned = (t, free) => angleAt(t, free, 0, nextFacing(free), -1);
 window.stillList = () => Object.entries(FRAMES).flatMap(([frame,{size}]) => [
   { name:'hero-rest', frame, size, shot: heroShot(frame, 0, HERO[frame].angle) },
   { name:'hero-lit', frame, size, shot: heroShot(frame, 0.68, turned(0.68, HERO[frame].angle)) },
   { name:'hero-ember', frame, size, shot: emberShot(frame) },
-]).concat(Object.entries(WHOLE).flatMap(([frame, { size }]) => ['off', 'ember', 'on'].map((lamp) => ({ name: `whole-${lamp}`, frame, size, shot: wholeShot(frame, lamp) }))));
+]).concat(Object.entries(WHOLE).flatMap(([frame, { size }]) => ['off', 'ember', 'on'].map((lamp) => ({ name: `whole-${lamp}`, frame, size, shot: wholeShot(frame, lamp) }))), Object.entries(DAWN).flatMap(([frame, { size }]) => ['night', 'before', 'first'].map((hour) => ({ name: `dawn-${hour}`, frame, size, shot: dawnShot(frame, hour) }))));
 window.hero = (frame,t,free,w,h,ratio,opts={}) => shootRaw(w,h,ratio,heroShot(frame,t,turned(t,free)),opts);
 window.heroOver = (frame,t,free,w,h,ratio,hour={},shot={}) => { const s=heroShot(frame,t,turned(t,free)); Object.assign(s,shot); s.hour={...s.hour,...hour}; return shootRaw(w,h,ratio,s,{samples:6}); };
 /** The mean brightness (relative luminance) of every area of box x box px, for one state of scene 1. */

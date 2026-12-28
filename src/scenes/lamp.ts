@@ -1,13 +1,14 @@
 import { calm } from '../motion/time';
 import { lampAt, partsOf, type Rhythm } from './rhythm';
 
-/** Plays a rhythm on the pictures of the lens and on the line under the name. It only runs while it can be seen. */
+/** Plays a rhythm on the pictures of the lens, on the line under the name and on the far light of the dawn. It only runs while it can be seen. */
 export class Lamp {
   private ember: HTMLElement; private on: HTMLElement; private mark = document.createElement('b'); private parts: HTMLElement[] = [];
   private rhythm!: Rhythm; private start = 0; private seen = false; private paused = false; private steady = false; private frame = 0;
-  constructor(private night: HTMLElement, private strip: HTMLElement) {
+  constructor(private night: HTMLElement, private strip: HTMLElement, private far: HTMLElement) {
     this.ember = night.querySelector('[data-lamp="ember"]')!; this.on = night.querySelector('[data-lamp="on"]')!;
-    new IntersectionObserver(([e]) => { this.seen = e.isIntersecting; this.run(); }).observe(night);
+    const inView = new Set<Element>(), eye = new IntersectionObserver((all) => { for (const e of all) inView[e.isIntersecting ? 'add' : 'delete'](e.target); this.seen = inView.size > 0; this.run(); });
+    eye.observe(night); eye.observe(far);
     document.addEventListener('visibilitychange', () => this.run());
     calm.addEventListener('change', () => this.run());
   }
@@ -37,6 +38,7 @@ export class Lamp {
   private show(v: number, t: number) {
     // A cooling lamp turns orange before it goes dark.
     this.ember.style.opacity = Math.min(1, v * 2.2).toFixed(3); this.on.style.opacity = Math.max(0, (v - 0.2) / 0.8).toFixed(3);
+    this.far.style.opacity = v.toFixed(3); // the same light, seen from across the water in the next scene
     this.mark.style.setProperty('--at', `${(((t % this.rhythm.length) / this.rhythm.length) * 100).toFixed(2)}%`);
   }
 }

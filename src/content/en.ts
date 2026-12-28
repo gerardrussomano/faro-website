@@ -48,5 +48,20 @@ export const en = {
     },
     blanks: { street: 'Your street, your town', hours: 'Your opening hours', phone: 'Your phone number', price: 'Your price' },
   },
+  counter: {
+    headline: 'The same shop, from behind the counter.',
+    lead: 'One side is what a customer sees. The other is what the owner sees. Order some cheese and watch both. Nothing you order here is real.',
+    customer: 'The customer’s side', owner: 'The owner’s side',
+    ask: 'What shall we cut?', hint: 'Tap a cheese to order 250 g.',
+    add: 'Add 250 g of {cheese}', inBasket: '{w}, {sum}', soldOut: 'Sold out today', last: 'That was the last of it',
+    place: 'Place the order', empty: 'Start over',
+    placed: 'Order {n} is in. We are cutting it now.', isReady: 'Order {n} is ready to collect.',
+    today: 'Today', orders: '{n} orders', order: 'Order {n}', ready: 'Mark as ready', states: { cutting: 'Being cut', ready: 'Ready', collected: 'Collected' },
+    stock: 'In the cheese room', none: 'None left', needsJs: 'Ordering here needs JavaScript, which is off in your browser.', fetch: 'Fetch a new wheel',
+    label: 'Example business',
+    arrived: 'Order {n} has arrived at the owner’s side. Left in the cheese room: {stock}. Today’s total is now {total}.',
+    after: 'If someone has told you that you need an ERP, this is what they mean: one place that keeps track of your orders, your stock and your money.',
+    faro: 'Faro builds those too, made for the way your business works.',
+  },
 } as const;
 export type Copy = typeof en;

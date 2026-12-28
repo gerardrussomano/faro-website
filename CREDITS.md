@@ -32,3 +32,4 @@
 | Bread, plate with cutlery, spirit level (`src/assets/sketch/`) | Made for this project with `scripts/render/props.py` | Belongs to the project |
 | Paper bag, hair | Drawn for this project in SVG and canvas | Belongs to the project |
 | Whole lens at night (`src/assets/stills/whole-*`) | Rendered from this project's own lens with `scripts/stills.mjs` | Belongs to the project |
+| Lamp room windows at dawn (`src/assets/stills/dawn-*`) | Rendered from this project's own sky with `scripts/stills.mjs` | Belongs to the project |

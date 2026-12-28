@@ -9,6 +9,8 @@ import Header from '../components/Header.astro';
 import Lens from '../components/Lens.astro';
 import Pass from '../components/Pass.astro';
 import Yours from '../components/Yours.astro';
+import Dawn from '../components/Dawn.astro';
+import Counter from '../components/Counter.astro';
 import share from '../assets/stills/hero-rest-wide.png';
 const card = await getImage({ src: share, format: 'jpg', width: 1200, height: 630, fit: 'cover', quality: 80 });
 const site = Astro.site;
@@ -39,6 +41,8 @@ const site = Astro.site;
       <Lens />
       <Pass />
       <Yours />
+      <Dawn />
+      <Counter />
     </main>
     <script>
       import '../scenes/main';

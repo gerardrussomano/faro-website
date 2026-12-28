@@ -20,6 +20,7 @@ export interface Shot {
   sun: number; // azimuth of the glow
   lamp?: number; // multiplies the lamp
   dusk?: [number, number, number]; // darkness rising from below: starts at, full at (height from the bottom), strength
+  blur?: number; // how far the windows and the sky are out of focus
   words?: [number, number, number]; // a band where text crosses the glass: bottom, top (height from the bottom), strength
 }
 
@@ -127,7 +128,7 @@ export class LensRenderer {
     vp.multiplyMatrices(c.projectionMatrix, c.matrixWorldInverse);
     (s.uInvViewProj.value as Matrix4).copy(vp).invert();
     (s.uCam.value as Vector3).copy(c.position);
-    s.uAngle.value = shot.angle; s.uSun.value = shot.sun; s.uLamp.value = H.lamp * (shot.lamp ?? 1);
+    s.uAngle.value = shot.angle; s.uSun.value = shot.sun; s.uLamp.value = H.lamp * (shot.lamp ?? 1); s.uBackBlur.value = shot.blur ?? 0.09;
     for (const [k, v] of [['uLampColor', H.lampColor], ['uZenith', H.zenith], ['uMid', H.mid], ['uHorizon', H.horizon], ['uGlow', H.glow], ['uSea', H.sea], ['uRoom', H.room], ['uBar', H.bar]] as const)
       (s[k].value as Vector3).set(...v);
     s.uGlowPower.value = H.glowPower; s.uGlowWidth.value = H.glowWidth; s.uDisc.value = H.disc; s.uSunHeight.value = H.sunHeight;
