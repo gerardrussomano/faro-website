@@ -1,5 +1,6 @@
 import { gsap, ScrollTrigger } from '../motion/time';
 import { Stage } from '../lens/stage';
+import { pass } from './pass';
 
 const stage = new Stage();
 const top = document.querySelector('[data-top]')!;
@@ -14,6 +15,8 @@ mm.add('(prefers-reduced-motion: no-preference)', () => {
   });
   return () => { stage.setHero(0); stage.giveUp('less motion'); };
 });
+
+pass(mm);
 
 // The fixed name and intake link appear once the opening's own have left the screen.
 ScrollTrigger.create({ trigger: '.open', start: 'bottom 5%', end: 99999999, toggleClass: { targets: top, className: 'past-open' } });

@@ -2,6 +2,8 @@
 @font-face { font-family: Ysabeau; src: url(/fonts/ysabeau-latin-ext-wght-normal.woff2) format('woff2'); font-weight: 1 1000; font-display: swap; unicode-range: U+0100-02BA, U+1E00-1E9F, U+1EF2-1EFF, U+20A0-20AB, U+2C60-2C7F, U+A720-A7FF; }
 @font-face { font-family: 'Ysabeau Office'; src: url(/fonts/ysabeau-office-latin-wght-normal.woff2) format('woff2'); font-weight: 1 1000; font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
 @font-face { font-family: 'Ysabeau Office'; src: url(/fonts/ysabeau-office-latin-ext-wght-normal.woff2) format('woff2'); font-weight: 1 1000; font-display: swap; unicode-range: U+0100-02BA, U+1E00-1E9F, U+1EF2-1EFF, U+20A0-20AB, U+2C60-2C7F, U+A720-A7FF; }
+/* The example shop's own lettering. It loads when the shop comes near, see src/scenes/pass.ts. */
+@font-face { font-family: 'Hepta Slab'; src: url(/fonts/hepta-slab-latin-wght-normal.woff2) format('woff2'); font-weight: 1 900; font-display: swap; }
 /* Stand-ins with the same proportions, so nothing moves when the real fonts arrive. */
 @font-face { font-family: 'Ysabeau Fallback'; src: local('Gill Sans'), local('Candara'), local('Arial'); size-adjust: 91%; ascent-override: 102%; descent-override: 30%; line-gap-override: 0%; }
 

@@ -37,3 +37,15 @@
 **18. On a short, wide window night falls sooner,** because the words cross the bright strip above the horizon sooner there.
 
 **19. A steady 30 frames a second is not a slow machine.** Phones that save power and some browsers hold every page at that pace. The live lens stays. It goes only when it stays slower than that after drawing less, and never while someone is turning it. If they had turned it, its last picture takes the photograph's place, so nothing jumps.
+
+**20. The example is a cheese shop, and the page says so twice.** Brine & Wendel does not exist. The heading above it says "a cheese shop we made up", and "Example business." stays in view under it for as long as it is on screen. Its facts live in one file (`src/content/example.ts`), so the old site, the new site and scene 4 can never disagree.
+
+**21. The scroll turns the beam and nothing else moves.** One angle decides what is dark, what is lit and what has been rebuilt, so scrolling back undoes it exactly. The lamp stands outside the page, which makes the edge a turning wedge and never a straight wipe. The light burns out paper and leaves ink dark, as real light does, so text stays readable inside the beam.
+
+**22. On upright screens the beam comes down instead of across,** and the old site is shown as phones really show such sites: the whole desktop page shrunk to fit.
+
+**23. The old site is a picture of a kind of site.** It is real HTML, but it cannot be clicked and is hidden from screen readers, which get one sentence about it instead. It is dated, not a joke: the shop's facts on it are correct, and a visitor with a site like it should feel recognised, not laughed at.
+
+**24. With reduced motion, or without JavaScript, the beam stands still** at the point where most of the new site shows and enough of the old one is left to compare.
+
+**25. The six cheeses are made the way the lens was:** from formulas, rendered once in Blender (`scripts/render/cheese.py`). The old site's photos are the same models under a hard flash, on a checked cloth. Same cheese, different light.

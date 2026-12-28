@@ -1,0 +1,84 @@
+---
+/** The same shop, rebuilt: its site is its own counter. */
+import { getImage } from 'astro:assets';
+import { shop, euro } from '../content/example';
+import { en } from '../content/en';
+const t = en.pass.shop;
+const files = import.meta.glob<{ default: ImageMetadata }>('../assets/shop/*.png', { eager: true });
+const cheeses = await Promise.all(shop.cheeses.map(async (c) => {
+  const src = files[`../assets/shop/${c.id}.png`]!.default;
+  const avif = await getImage({ src, format: 'avif', widths: [340, 520, 800], quality: 62 });
+  const webp = await getImage({ src, format: 'webp', width: 520, quality: 80 });
+  return { ...c, avif: avif.srcSet.attribute, webp: webp.src };
+}));
+---
+<div class="new" data-beam>
+  <p class="shop">{shop.name}</p>
+  <h3>{t.headline.map((l, i) => <><span>{l}</span>{i < 2 && ' '}</>)}</h3>
+  <div class="info">
+    <p>{shop.hours.map((h) => <span>{h.days}, {h.time}</span>)}<span>{t.closed}</span><span>{shop.street}</span></p>
+    <p class="call">{t.call}</p>
+  </div>
+  <ul>
+    {cheeses.map((c) => (
+      <li>
+        <picture><source type="image/avif" srcset={c.avif} sizes="(max-aspect-ratio: 105/100) 56vw, 32vw" /><img src={c.webp} alt="" width="1000" height="800" loading="lazy" decoding="async" /></picture>
+        <p><b>{c.name}</b> <span>{shop.weight}, {euro(c.price)}</span></p>
+      </li>
+    ))}
+  </ul>
+</div>
+
+<style>
+  /* --n is one unit of a 1440 x 740 drawing, or 390 x 700 on an upright screen. */
+  .new { --n: min(calc(100cqw / 1440), calc(100cqh / 740)); position: absolute; inset: 0; overflow: hidden; background: #b9d3a6; color: #12301f;
+    font: 430 max(calc(18 * var(--n)), 13px)/1.45 'Hepta Slab', Rockwell, 'Roboto Slab', serif; letter-spacing: 0;
+    display: grid; grid-template: auto auto 1fr / 1fr auto; padding: calc(26 * var(--n)) var(--edge) calc(22 * var(--n)); }
+  :global(html.js:not(.shop-near)) .new { font-family: Rockwell, 'Roboto Slab', serif; }
+  .shop { grid-column: 1 / -1; font-size: calc(24 * var(--n)); font-weight: 700; }
+  h3 { margin: calc(20 * var(--n)) 0 0 -.03em; font-family: inherit; font-size: calc(92 * var(--n)); font-weight: 800; line-height: .98; letter-spacing: -.035em; }
+  h3 span { display: inline; } h3 span:first-child { display: block; }
+  .info { align-self: end; padding-bottom: calc(8 * var(--n)); }
+  .info span { display: block; }
+  .call { width: fit-content; margin-top: calc(14 * var(--n)); padding: .62em 1.1em .7em; color: #eef6e4; background: #12301f; font-weight: 600; }
+  ul { grid-column: 1 / -1; align-self: end; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  li { position: relative; }
+  picture { display: block; width: calc(430 * var(--n)); margin: calc(-90 * var(--n)) 0 calc(-26 * var(--n)) calc(-105 * var(--n)); }
+  img { width: 100%; height: auto; }
+  li p { position: relative; line-height: 1.3; }
+  li b { display: block; font-weight: 700; }
+  @media (max-aspect-ratio: 105/100) {
+    .new { --n: min(calc(100cqw / 390), calc(100cqh / 730)); font-size: max(calc(15.5 * var(--n)), 12px); grid-template: auto auto auto 1fr / 1fr; padding: calc(16 * var(--n)) var(--edge); }
+    .shop { font-size: calc(19 * var(--n)); }
+    h3 { margin-top: calc(14 * var(--n)); font-size: calc(50 * var(--n)); }
+    h3 span { display: block; }
+    .info { margin-top: calc(14 * var(--n)); padding: 0; }
+    .call { margin-top: calc(12 * var(--n)); }
+    ul { grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: calc(6 * var(--n)); }
+    picture { width: calc(196 * var(--n)); margin: calc(-34 * var(--n)) 0 calc(-12 * var(--n)) calc(-38 * var(--n)); }
+    li p { font-size: max(calc(13 * var(--n)), 11.5px); }
+  }
+  @media (max-height: 600px) and (max-aspect-ratio: 105/100) { /* the smallest phones */
+    .new { font-size: 11.5px; line-height: 1.28; padding-top: calc(10 * var(--n)); padding-bottom: calc(8 * var(--n)); }
+    h3 { margin-top: calc(8 * var(--n)); }
+    .info, .call { margin-top: calc(9 * var(--n)); }
+    .call { padding: .4em .9em .5em; }
+    li p { font-size: 11px; line-height: 1.2; }
+    ul { row-gap: 0; }
+  }
+  @media (min-aspect-ratio: 62/100) and (max-aspect-ratio: 105/100) and (min-width: 481px) { /* a tablet: room for two columns above, larger cheeses below */
+    .new { --n: min(calc(100cqw / 600), calc(100cqh / 700)); grid-template: auto auto 1fr / 1fr auto; }
+    h3 { grid-column: 1 / -1; font-size: calc(49 * var(--n)); white-space: nowrap; }
+    h3 span:not(:first-child) { display: inline; }
+    .info { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: end; }
+    picture { width: calc(290 * var(--n)); margin: calc(-36 * var(--n)) 0 calc(-18 * var(--n)) calc(-60 * var(--n)); }
+  }
+  @media (max-height: 520px) and (min-aspect-ratio: 105/100) { /* a phone on its side */
+    .new { font-size: max(calc(18 * var(--n)), 11.5px); line-height: 1.3; padding-top: calc(16 * var(--n)); padding-bottom: calc(14 * var(--n)); }
+    .shop { font-size: max(calc(24 * var(--n)), 14px); }
+    h3 { margin-top: calc(8 * var(--n)); }
+    .info { align-self: start; padding: 0; margin-top: calc(-30 * var(--n)); }
+    .call { margin-top: calc(10 * var(--n)); padding: .4em .9em .5em; }
+    li p { line-height: 1.2; }
+  }
+</style>
