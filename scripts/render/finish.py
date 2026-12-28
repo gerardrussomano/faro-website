@@ -18,6 +18,7 @@ for f in sorted(src.glob('*.png')):
     y, x = np.mgrid[0:h, 0:w]; edge = np.minimum(np.minimum(x, w - 1 - x) / (w * .12), np.minimum(y, h - 1 - y) / (h * .14))
     shadow = a[..., 3] < 250
     soft = np.maximum(0, a[..., 3] - 10) * 245 / 255 * smooth(edge)
+    a[..., :3] = 255 * np.minimum(1, a[..., :3] / 255 * 1.1) ** .94  # a touch lighter, as printed food is
     a[..., 3] = np.where(shadow, np.where(a[..., :3].max(-1) > 40, a[..., 3], soft), a[..., 3])
     Image.fromarray(a.round().astype(np.uint8), 'RGBA').save(out / f.name, optimize=True)
     print(f.name, 'floor left at the border:', int(a[0, :, 3].max()), int(a[-1, :, 3].max()), int(a[:, -1, 3].max()))
