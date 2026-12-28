@@ -36,6 +36,8 @@ ScrollTrigger.create({ trigger: '[data-hold]', start: 'bottom bottom-=1', end: '
 const high = () => top.getBoundingClientRect().height;
 ScrollTrigger.create({ trigger: '[data-scene="counter"]', start: () => `top top+=${high()}`, end: () => 'top top', toggleClass: { targets: top, className: 'between' } });
 ScrollTrigger.create({ trigger: '[data-scene="counter"]', start: () => `top top+=${high() / 2}`, end: 99999999, toggleClass: { targets: top, className: 'on-day' } });
+ScrollTrigger.create({ trigger: '.pass h2', start: () => `top top+=${high() * 1.6}`, end: 99999999, toggleClass: { targets: top, className: 'on-night' } });
+ScrollTrigger.create({ trigger: '[data-morning]', start: 'top top', end: 99999999, toggleClass: { targets: top, className: 'on-glass' } });
 // In the morning they stand on the sky itself, and take its colour once the form slides under them.
 ScrollTrigger.create({ trigger: '[data-clear]', start: () => `top top+=${high()}`, end: 99999999, toggleClass: { targets: top, className: 'in-sky' } });
 ScrollTrigger.create({ trigger: '[data-words] h2', start: () => `top top+=${high() + 8}`, end: 99999999, toggleClass: { targets: top, className: 'at-form' } });

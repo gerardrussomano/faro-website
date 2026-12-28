@@ -33,6 +33,9 @@ export function yours() {
     tell({ name: tidy(input.value) }); wrong.textContent = '';
     clearTimeout(wait); wait = window.setTimeout(() => { speak(); rewrite(); }, 260); // when the typing rests
   });
+  // A long name is written smaller, so that all of it can be read.
+  const shrink = () => { input.style.removeProperty('--fit'); const over = input.scrollWidth / input.clientWidth; if (over > 1) input.style.setProperty('--fit', `${Math.max(19, (parseFloat(getComputedStyle(input).fontSize) / over) * 0.98)}px`); };
+  input.addEventListener('input', shrink); new ResizeObserver(shrink).observe(form);
   let still = false;
   pause.addEventListener('click', () => { still = !still; lamp.pause(still); pause.textContent = still ? t.play : t.pause; });
   const pausable = () => { pause.hidden = calm.matches; }; calm.addEventListener('change', pausable); pausable();

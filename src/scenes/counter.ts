@@ -17,7 +17,7 @@ export function counter() {
     for (const c of shop.cheeses) {
       const b = $<HTMLButtonElement>(`[data-add="${c.id}"]`), had = till.basket.get(c.id) ?? 0, gone = till.left(c.id) < 250;
       b.classList.toggle('has', had > 0); b.setAttribute('aria-disabled', String(gone));
-      b.querySelector('[data-price]')!.textContent = had ? t.inBasket.replace('{w}', weight(had)).replace('{sum}', euro((had / 250) * c.price)) : gone ? t.soldOut : `${shop.weight}, ${euro(c.price)}`;
+      b.querySelector('[data-price]')!.textContent = had ? t.added.replace('{w}', weight(had)) : gone ? t.soldOut : `${shop.weight}, ${euro(c.price)}`;
     }
     const some = till.basket.size > 0, done = !some && mine;
     says.textContent = some ? inAll() : done ? (mine!.state === 'cutting' ? t.placed : t.isReady).replace('{n}', String(mine!.n)) : t.hint;
@@ -25,8 +25,10 @@ export function counter() {
   };
   /** The owner's side. */
   const back = () => {
-    $('[data-total]').textContent = euro(till.cents / 100); $('[data-count]').textContent = t.orders.replace('{n}', String(till.count));
-    orders.replaceChildren(...till.orders.slice(0, 3).map((o) => {
+    $('[data-total]').textContent = euro(till.cents / 100); const open = till.orders.filter((o) => o.state === 'cutting');
+    $('[data-count]').textContent = t.orders.replace('{n}', String(till.count)) + (open.length ? t.cutting.replace('{n}', String(open.length)) : '');
+    // What still has to be cut stays in sight.
+    orders.replaceChildren(...[...open, ...till.orders.filter((o) => o.state !== 'cutting')].slice(0, 3).map((o) => {
       const li = $<HTMLTemplateElement>('[data-row]').content.firstElementChild!.cloneNode(true) as HTMLElement, state = li.querySelector('.state')!; li.dataset.n = String(o.n);
       li.querySelector('b')!.textContent = t.order.replace('{n}', String(o.n)); li.querySelector('p span')!.textContent = list(o.lines); li.querySelector('.cents')!.textContent = euro(o.cents / 100);
       if (o.state === 'cutting') { const b = document.createElement('button'); b.type = 'button'; b.dataset.ready = String(o.n); b.textContent = t.ready; b.setAttribute('aria-label', `${t.ready}: ${t.order.replace('{n}', String(o.n))}`); state.append(b); } else state.textContent = t.states[o.state];
@@ -53,7 +55,7 @@ export function counter() {
     else if (b === empty) { till.empty(); front(); place.focus(); $('[data-add]').focus({ preventScroll: true }); }
     else if (b === place) { onItsWay?.progress(1); const o = till.place(); if (o) { mine = o; front(); send(o); $('[data-add]').focus({ preventScroll: true }); } }
     else if (b.dataset.ready) { const n = Number(b.dataset.ready); till.ready(n); till.change = { stock: new Map(), cents: 0 }; back(); front(); news.textContent = t.isReady.replace('{n}', String(n)); (orders.querySelector<HTMLElement>('button') ?? orders).focus({ preventScroll: true }); }
-    else if ('fetch' in b.dataset) { const row = b.closest<HTMLElement>('[data-stock]')!; till.restock(row.dataset.stock!); back(); front(); row.focus({ preventScroll: true }); news.textContent = `${name(row.dataset.stock!)} ${weight(till.stock.get(row.dataset.stock!)!)}`; }
+    else if ('fetch' in b.dataset) { const row = b.closest<HTMLElement>('[data-stock]')!; till.restock(row.dataset.stock!); back(); front(); row.focus({ preventScroll: true }); news.textContent = t.fetched.replace('{cheese}', name(row.dataset.stock!)).replace('{w}', weight(till.stock.get(row.dataset.stock!)!)); }
   });
   front(); back();
 }

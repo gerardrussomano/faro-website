@@ -2,12 +2,14 @@
 
 Everything here is left off the page until you fill it in. Where a value goes is in brackets.
 
-1. **Where should the intake form send its answers?** (`PUBLIC_INTAKE_ENDPOINT` in `.env`.) Until this is set, the form says it is not connected and nothing can be sent. This blocks launch.
-2. **Contact email.** (`facts.email` in `src/content/facts.ts`.) Shown in the footer.
-3. **KvK number, and the legal name behind Faro.** (`facts.kvk`, `facts.legalName`.) Shown in the footer. A Dutch business has to show its registration number, and visitors should be able to see which company they are dealing with.
-4. **Privacy statement.** The form collects a name and an email address, so under the GDPR (AVG in the Netherlands) visitors must be told who holds the data, why, and for how long. I have not written one, because it would mean inventing how you handle data. (`facts.privacyUrl`; the form shows the link once it is set.)
-5. **Prices.** Owners will wonder what it costs. Even a "from" price would answer the first question they have.
-6. **Delivery time.** How long from intake to launch?
+1. **Who is behind Faro?** The legal name and the KvK number. (`facts.legalName`, `facts.kvk` in `src/content/facts.ts`, shown in the footer.) In the first audit round the test customer wanted to start an intake but stopped trusting the page here. A Dutch business also has to show its registration number.
+2. **Prices.** The first thing owners ask. A "from" price would do, or a true sentence about when they hear the price.
+3. **Delivery time.** How long from intake to launch?
+4. **What happens after the intake?** Does Faro reply by email, and does the owner see and approve the site before it goes live? The page now only says that you draft and check it.
+5. **A real address for the form.** The intake now goes to `studexconsulting@gmail.com` through the visitor's own email program (`facts.intakeEmail`). Some visitors have no email program set up and will have to copy their answers. An endpoint removes that step: set `PUBLIC_INTAKE_ENDPOINT` in `.env`.
+6. **Privacy statement.** The form collects a name and an email address, so under the GDPR (AVG in the Netherlands) visitors must be told who holds the data, why, and for how long, and which outside services process it. If their answers go into an AI service, that belongs in this statement, even though the page itself does not mention AI. I have not written one, because it would mean inventing how you handle data. (`facts.privacyUrl`; the form shows the link once it is set.)
 7. **Real client work you can show.** The page uses one invented cheese shop, labelled as an example everywhere it appears.
 8. **The site's address.** (`SITE_URL` in `.env`.) Needed for the canonical link, sharing previews and the sitemap.
 9. **Flashing light, one rare case.** On laptops and desktops, someone who races down the whole opening and back up within about a second can see four flashes in a second. On a normal scroll wheel that is in a few small spots, but jumping between the End and Home keys reaches about one twentieth of the picture. The guideline (WCAG 2.3.1) allows three. I left it, because the page only follows their own scrolling and stops when they stop. If you want it gone, the lamp could dim during such a rush.
+10. **How is a tool or ERP made?** The page describes the process for websites only.
+11. **Contact email in the footer.** (`facts.email`.) Still empty: the address in point 5 is used for the intake only.

@@ -132,7 +132,7 @@ A shop counter has a customer's side and an owner's side, so the scene is one ob
 
 ### 5. How it works
 
-Four steps, set as one column of large verbs with who does each. Beside it, one paragraph from the example shop: first as the AI drafts it, then with a person's corrections written into it as the reader scrolls. The reader sees the difference instead of being told.
+Four steps, set as one column of large verbs with who does each. Beside it, one paragraph from the example shop: first as a rough draft, then with corrections written into it as the reader scrolls. The reader sees the difference instead of being told.
 
 ### 6. Daylight
 

@@ -10,6 +10,8 @@ import onPhone from '../assets/stills/noon-on-phone.png';
 const t = en.intake, trades = Object.entries(en.yours.trades);
 const endpoint = (import.meta.env.PUBLIC_INTAKE_ENDPOINT ?? '').trim();
 if (endpoint && !/^(https:\/\/|http:\/\/(localhost|127\.0\.0\.1)[:/]|\/[^/])/.test(endpoint)) throw new Error('PUBLIC_INTAKE_ENDPOINT must start with https:// (or be a path on this site)');
+const to = endpoint ? '' : facts.intakeEmail.trim(), [before, after] = t.mail.nothing.split('{to}'), [off, offEnd] = t.mail.noScript.split('{to}');
+if (to && !/^[^\s@?&]+@[^\s@?&]+\.[^\s@?&]+$/.test(to)) throw new Error('facts.intakeEmail is not an email address');
 const set = async (src: ImageMetadata, widths: number[]) => (await getImage({ src, format: 'avif', widths, quality: 62 })).srcSet.attribute;
 const views = await Promise.all([[offWide, offPhone], [onWide, onPhone]].map(async ([w, p]) => ({ wide: await set(w!, [1200, 1800, 2400]), phone: await set(p!, [480, 760, 1080]), webp: (await getImage({ src: w!, format: 'webp', width: 1800, quality: 82 })).src })));
 const wrong = (id: string) => ({ 'aria-describedby': `wrong-${id}` });
@@ -28,29 +30,34 @@ const wrong = (id: string) => ({ 'aria-describedby': `wrong-${id}` });
   <div class="page">
     <div class="words" id="intake" data-words>
       <h2 id="intake-title" tabindex="-1">{t.headline}</h2>
-      <p class="lead">{t.lead}</p>
-      <form data-intake method="post" action={endpoint || undefined} data-endpoint={endpoint} novalidate>
+      <p class="lead" data-lead>{t.lead}</p>
+      <form data-intake method="post" action={endpoint || undefined} data-endpoint={endpoint} data-to={to} novalidate>
         <div class="two">
           <p><label for="in-business">{t.business}</label><input id="in-business" name="business" type="text" autocomplete="organization" maxlength="120" required {...wrong('business')} /><span class="wrong" id="wrong-business"></span></p>
           <p><label for="in-trade">{t.trade} <small>{t.optional}</small></label><select id="in-trade" name="trade"><option value="">{t.pick}</option>{trades.map(([id, name]) => <option value={id}>{name}</option>)}</select></p>
         </div>
+        <fieldset><legend>{t.need}</legend>{Object.entries(t.needs).map(([id, name], i) => <label><input type="radio" name="need" value={id} checked={i === 0} /><i></i>{name}</label>)}</fieldset>
         <p><label for="in-does">{t.does}</label><textarea id="in-does" name="does" rows="2" maxlength="2000" required {...wrong('does')}></textarea><span class="wrong" id="wrong-does"></span></p>
-        <div class="two">
+        <div class="two" data-for="website both unsure">
           <p><label for="in-hours">{t.hours} <small>{t.optional}</small></label><input id="in-hours" name="hours" type="text" maxlength="300" /></p>
           <p><label for="in-next">{t.next} <small>{t.optional}</small></label><input id="in-next" name="next" type="text" maxlength="300" placeholder={t.nextHint} /></p>
         </div>
-        <fieldset><legend>{t.need}</legend>{Object.entries(t.needs).map(([id, name], i) => <label><input type="radio" name="need" value={id} checked={i === 0} /><i></i>{name}</label>)}</fieldset>
+        <p data-for="tool both"><label for="in-track">{t.track} <small>{t.optional}</small></label><input id="in-track" name="track" type="text" maxlength="300" placeholder={t.trackHint} /></p>
         <div class="two">
           <p><label for="in-email">{t.email}</label><input id="in-email" name="email" type="email" autocomplete="email" maxlength="200" required {...wrong('email')} /><span class="wrong" id="wrong-email"></span></p>
           <p><label for="in-website">{t.website}</label><input id="in-website" name="website" type="text" inputmode="url" autocomplete="url" maxlength="300" /></p>
         </div>
         <div class="send">
-          <button class="press" data-send disabled={!endpoint}>{t.send}</button>
-          <p data-said role="status">{endpoint ? '' : t.closed}</p>
+          <button class="press" data-send disabled={!endpoint} aria-describedby={to ? 'in-hint' : undefined}>{to ? t.mail.send : t.send}</button>
+          <div>
+            {to && <p class="hint" id="in-hint" data-hint>{t.mail.hint}</p>}
+            {to && <noscript><p>{off}<a href={`mailto:${to}`}>{to}</a>{offEnd}</p></noscript>}
+            <p data-said role="status">{endpoint || to ? '' : t.closed}</p>
+          </div>
         </div>
+        {to && <div class="nothing" data-nothing hidden><p>{before}<a data-letter href={`mailto:${to}`}>{to}</a>{after}</p><button type="button" class="copy" data-copy>{t.mail.copy}</button><p data-copied role="status"></p></div>}
         {facts.privacyUrl && <p class="privacy"><a href={facts.privacyUrl}>{t.privacy}</a></p>}
       </form>
-      <div class="done" data-done hidden tabindex="-1"><p class="lead"><b>{t.sent}</b> {t.sentText}</p></div>
     </div>
     <footer>
       <p class="mean">{en.footer.name}</p>
@@ -70,12 +77,12 @@ const wrong = (id: string) => ({ 'aria-describedby': `wrong-${id}` });
   .page { position: relative; margin-top: -100svh; }
   .words { width: min(56vw, 920px); padding: calc(var(--head) + 6svh) 0 10svh var(--edge); }
   h2:focus { outline: none; }
-  .lead { margin-top: .8em; max-width: 25em; font-size: var(--size-lead); line-height: 1.38; } .lead b { font-weight: 640; }
-  form { margin-top: 5svh; } form > * + * { margin-top: 30px; } form[hidden], .done[hidden] { display: none; } .done { margin-top: 5svh; } .done:focus { outline: none; }
+  .lead { margin-top: .8em; max-width: 25em; font-size: var(--size-lead); line-height: 1.38; }
+  form { margin-top: 5svh; } form > * + * { margin-top: 30px; } form[hidden], .lead:empty, [data-for][hidden] { display: none; }
   .two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 34px; }
   .two p { display: grid; grid-template-rows: subgrid; grid-row: span 3; } .two label { align-self: end; }
   label, legend { display: block; padding: 0; font-size: var(--size-small); font-weight: 600; line-height: 1.3; } small { margin-left: .3em; font-size: .94em; font-weight: 440; color: #33484f; }
-  input:not([type='radio']), select, textarea { display: block; width: 100%; margin: 4px 0 0; padding: .3em 0 .34em; border: 0; border-bottom: 1.5px solid var(--ink); border-radius: 0; background: none; font: 400 clamp(20px, 1.65vw, 28px)/1.35 var(--body); outline-offset: 5px; }
+  input:not([type='radio']), select, textarea { display: block; width: 100%; margin: 7px 0 0; padding: .24em 0 .34em; border: 0; border-bottom: 1.5px solid var(--ink); border-radius: 0; background: none; font: 400 clamp(20px, 1.65vw, 28px)/1.35 var(--body); outline-offset: 3px; }
   select { appearance: none; cursor: pointer; background: linear-gradient(45deg, transparent 50%, var(--ink) 50%, var(--ink) 58%, transparent 58%) calc(100% - 9px) 56% / 11px 11px no-repeat, linear-gradient(-45deg, transparent 50%, var(--ink) 50%, var(--ink) 58%, transparent 58%) 100% 56% / 11px 11px no-repeat; } option { background: #f4f8f8; color: var(--ink); font-size: 18px; }
   textarea { resize: vertical; min-height: 3.3em; field-sizing: content; max-height: 14em; }
   ::placeholder { color: #41555c; opacity: 1; }
@@ -85,6 +92,9 @@ const wrong = (id: string) => ({ 'aria-describedby': `wrong-${id}` });
   fieldset input { position: absolute; opacity: 0; width: 1px; height: 1px; } fieldset i { flex: none; width: 17px; height: 17px; margin-right: .5em; border: 1.5px solid currentColor; border-radius: 50%; }
   fieldset input:checked + i { background: var(--ink); box-shadow: inset 0 0 0 3px var(--day); } fieldset input:focus-visible + i { outline: 3px solid var(--ink); outline-offset: 4px; }
   .send { display: flex; align-items: center; gap: 1.4em; padding-top: 6px; } .send .press { flex: none; } .send .press:disabled { background: #5d7279; color: #f4f8f7; cursor: default; }
+  .send p:empty { display: none; } :global(html:not(.js)) .hint { display: none; }
+  .nothing { max-width: 34em; font-size: var(--size-small); line-height: 1.38; } .nothing[hidden] { display: none; } .nothing a, .send a { overflow-wrap: anywhere; }
+  .copy { display: inline-block; min-height: 44px; margin-top: 8px; padding: 0 1.1em; border: 1.5px solid var(--ink); border-radius: 2px; background: none; color: var(--ink); font: 600 var(--size-small)/1.2 var(--body); cursor: pointer; } .copy:hover { background: #dfe8ea; } .copy + p { margin-top: 8px; font-weight: 520; }
   .send p { max-width: 24em; font-size: var(--size-small); line-height: 1.38; font-weight: 520; }
   footer { display: grid; gap: .5em; padding: 12svh var(--edge) 5svh; font-size: var(--size-small); } .mean { font: 300 clamp(26px, 2.4vw, 44px)/1.15 var(--display); letter-spacing: -.015em; }
 

@@ -24,7 +24,8 @@ const t = en.pass;
 <style>
   .pass { position: relative; z-index: 1; background: var(--night); color: var(--night-text); --text: var(--night-text);
     --head: calc(var(--top) * 2 + var(--size-name) + 14px); --foot: calc(var(--size-small) * 1.4 + 38px); }
-  h2 { max-width: 13.2em; padding: 34svh var(--edge) 24svh; }
+  @media (prefers-reduced-motion: no-preference) { :global(.js) .pass { margin-top: -20svh; } } /* the night is complete before the lens scene ends */
+  h2 { max-width: 13.2em; padding: 14svh var(--edge) 24svh; }
   .show { position: sticky; top: 0; height: 100svh; padding: var(--head) 0 var(--foot); }
   /* The lamp stands outside the page, up and to the left, so its beam never has an upright edge. */
   .site { position: relative; height: 100%; container-type: size; isolation: isolate; --lx: -12cqw; --ly: -45cqh; }
@@ -37,7 +38,7 @@ const t = en.pass;
 
   @media (max-aspect-ratio: 105/100) { /* upright: the beam comes down the page, turning the other way */
     .pass { --foot: calc(var(--size-small) * 2.8 + 22px); }
-    h2 { padding: 26svh var(--edge) 16svh; }
+    h2 { padding: 9svh var(--edge) 16svh; }
     .site { --lx: -130cqw; --ly: -12cqh; }
     .site :global(.new) { --s: -1deg; }
     .shade { background: conic-gradient(from var(--a) at var(--lx) var(--ly), transparent, var(--dark) 12deg 180deg, transparent 180deg); }

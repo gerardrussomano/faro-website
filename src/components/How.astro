@@ -1,5 +1,5 @@
 ---
-/** Scene 5. One sheet goes through the whole process: answers, the AI's draft, a person's pen, and the site. */
+/** Scene 5. One sheet goes through the whole process: answers, a first draft, a pen, and the site. */
 import { getImage } from 'astro:assets';
 import { shop } from '../content/example';
 import { en } from '../content/en';
@@ -32,16 +32,16 @@ const moment = (b: { at?: number; for?: number }) => `--at:${b.at!.toFixed(4)};-
     <h2 id="how-title">{t.headline}</h2>
     <p>{t.lead}</p>
   </div>
-  <div class="work">
+  <div class="work" data-work>
     <ol>
       {t.steps.map((s) => <li data-step><h3>{s.who}</h3><p>{s.what}</p></li>)}
     </ol>
-    <div class="desk">
+    <div class="desk" data-desk>
       <div class="sheet" data-sheet data-state="2" role="img" aria-label={label}>
         <p class="top"><b>{shop.name}</b><span>{t.label}</span></p>
         <div class="answers">{t.answers.map((a) => <p><span>{a.ask}</span> <b>{a.say}</b></p>)}</div>
         <div class="draft">
-          <p class="text">{bits.map((b, i) => b.kind === 'plain' ? <>{b.text} </> : <><span class="struck" style={moment(b)}>{b.over && <em class="hand" style={moment(b.over)}>{b.over.text}</em>}{b.text}<svg class:list={{ last: b.last }} viewBox="0 0 100 10" preserveAspectRatio="none"><path d={wave[i % 3]} /></svg></span> </>)}</p>
+          <p class="text">{bits.map((b, i) => b.kind === 'plain' ? <>{b.text} </> : <><span class="struck" style={moment(b)}>{b.over && <em class:list={["hand", { long: b.over.text.length > 9 }]} style={moment(b.over)}>{b.over.text}</em>}{b.text}<svg class:list={{ last: b.last }} viewBox="0 0 100 10" preserveAspectRatio="none"><path d={wave[i % 3]} /></svg></span> </>)}</p>
           {notes.map((n) => <p class="note hand" style={moment(n)}>{n.text}</p>)}
         </div>
         <div class="live">
@@ -86,11 +86,17 @@ const moment = (b: { at?: number; for?: number }) => `--at:${b.at!.toFixed(4)};-
     .intro { padding-bottom: 7svh; }
     .work { display: block; padding: 0; } .desk { position: sticky; z-index: 1; top: var(--head); height: 50svh; } .work { display: flex; flex-direction: column; } .desk { order: -1; } .sheet { position: relative; top: 0; height: 100%; }
     ol { padding: 0 var(--edge) 6svh; } li { min-height: 68svh; justify-content: flex-start; padding-top: 6svh; } h3 { font-size: clamp(36px, 10vw, 80px); } li p { margin-top: .6em; }
+    /* With a script the card and its caption stand still together. */
+    :global(.js) .work { height: calc(100svh - var(--head) + 4 * 56svh); } :global(.js) .desk { flex: none; }
+    :global(.js) ol { position: sticky; top: calc(var(--head) + 50svh); flex: none; height: calc(50svh - var(--head)); display: grid; padding-bottom: 0; }
+    :global(.js) li { grid-area: 1 / 1; min-height: 0; padding-top: 4svh; opacity: 0; transition: opacity .14s; } :global(.js) li p { font-size: min(var(--size-lead), 3.5svh); }
+    :global(.js) .work:not([data-at]) li:first-child, .work[data-at='0'] li:nth-child(1), .work[data-at='1'] li:nth-child(2), .work[data-at='2'] li:nth-child(3), .work[data-at='3'] li:nth-child(4) { opacity: 1; transition: opacity .24s .12s; }
     .sheet > * { --u: min(calc(100cqw / 390), calc(100cqh / 400)); left: var(--edge); right: var(--edge); }
     .top { top: calc(14 * var(--u)); font-size: max(calc(15 * var(--u)), 13px); }
     .answers { top: calc(64 * var(--u)); font-size: calc(21 * var(--u)); transition: opacity .3s; } .answers p + p { margin-top: calc(18 * var(--u)); } .answers span { font-size: max(calc(16 * var(--u)), 13px); } .sheet:not([data-state='0']) .answers { opacity: 0; }
     .draft { top: calc(44 * var(--u)); padding-top: calc(6 * var(--u)); } .text { font-size: calc(24.5 * var(--u)); line-height: 1.8; } .note { font-size: calc(17 * var(--u)); margin-top: calc(8 * var(--u)); } path { stroke-width: calc(2 * var(--u)); }
     .live { padding: calc(16 * var(--u)) var(--edge); font-size: calc(16 * var(--u)); } .line { margin-top: calc(10 * var(--u)); font-size: calc(49 * var(--u)); } .more { margin-top: calc(12 * var(--u)); }
+    .struck .long { --back: -4.4em; } /* without a script; with one, how.ts measures it */
     .goods { left: 0; bottom: calc(6 * var(--u)); } .goods picture { width: calc(152 * var(--u)); margin-right: calc(-20 * var(--u)); }
   }
   @media (prefers-reduced-motion: reduce) { .draft, .live, .answers { transition: none; } }

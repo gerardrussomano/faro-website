@@ -1,5 +1,10 @@
 # Faro website: build brief and audit loop
 
+> **Changes by the client, after this brief was written. Where they differ from the text below, these count.**
+>
+> 1. 28 December 2026: "take away any reference saying we make the websites with ai". So the page does not mention AI anywhere. This replaces "Say clearly what the AI does and what a person does" in scene 5.
+> 2. 28 December 2026: "studexconsulting@gmail.com for now", in answer to the question where the intake form should send its answers. This is where the intake goes until there is an endpoint.
+
 You are the lead designer and engineer for Faro's website. Build it, have independent subagents audit it, fix what they find, and repeat until it passes. Work without waiting for me. Settle small decisions yourself and record them in `DECISIONS.md`.
 
 ## 1. Facts

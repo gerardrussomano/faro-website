@@ -72,11 +72,11 @@
 
 **36. By day the header stands on the page's own ground** and steps aside while the edge between night and day passes under it.
 
-**37. The process is shown on one sheet of paper.** An example shop's three answers, the AI's draft, a person's pen, and the finished site, all in the same place, in order. The step names say who acts: you answer, the AI drafts, a person checks, it goes live. The pen moves with the scroll and goes back with it.
+**37. The process is shown on one sheet of paper.** An example shop's three answers, a first draft, a pen, and the finished site, all in the same place, in order. The step names say who acts: you answer, we draft, we check, it goes live. The pen moves with the scroll and goes back with it.
 
-**38. The AI's draft is bad on purpose.** It says "curated selection" and "lovingly", and it gets the opening days wrong. That is what a draft can look like, and it shows why a person checks it better than any promise would. The corrected line is the headline the visitor already saw on the shop's site in scene 2. The empty words stand on the page only to be struck out.
+**38. The first draft is bad on purpose.** It says "curated selection" and "lovingly", and it gets the opening days wrong. That shows why a check is worth something better than any promise would. The corrected line is the headline the visitor already saw on the shop's site in scene 2. The empty words stand on the page only to be struck out.
 
-**39. "The AI never has the last word"** follows from the process in the brief (AI drafts, a person reviews, it launches). If a site ever goes live without that check, this line has to go.
+**39. The page does not mention AI, because the client asked for that** (28 December 2026). The headline of scene 5 was "The AI never has the last word" and is now "Nothing goes live unchecked." The page does not claim the opposite either: it nowhere says that a site is written by hand or without AI, because that would be untrue.
 
 **40. The form is the intake, so it asks what scene 5 says it asks:** what you do, when you are open and what a visitor should do next. Only three fields must be filled in: name, what you do, email. The visitor's name and trade from scene 3 are already there, until they change them.
 
@@ -85,3 +85,15 @@
 **42. In the morning the lamp goes out once,** two seconds long, after the picture is in view. The lens is the same model, photographed in daylight, and the blurred window bars were left out behind it because one stood exactly behind the glass.
 
 **43. The header takes the same slice of sky as the picture behind it,** so the form can slide under it without a bar being visible.
+
+**44. Until there is an endpoint, the intake is an email.** The button opens the visitor's own email program with the answers filled in, addressed to `facts.intakeEmail`. A page cannot know whether that program opened or whether anyone pressed send, so it says exactly that, shows the address and offers to copy the answers. A form service would also work, but it needs an account and hands the answers to another company, so that is the client's choice. As soon as `PUBLIC_INTAKE_ENDPOINT` is set, the form posts there and the address is no longer on the page.
+
+**45. The form asks a tool buyer about a tool.** "What do you need?" comes near the top, and the questions after it follow the answer: opening hours and next step for a website, what to keep track of for a tool.
+
+**46. On a phone the caption of a step stands still with its card.** The captions used to scroll past underneath, so most resting places showed a card without its explanation. Now every step has the same stretch of scroll and swaps card and caption together.
+
+**47. The header has dark ground in the night scenes, and sky above the lens on a phone,** with a short fade. Without it, headlines ran through the name and the link.
+
+**48. The night before scene 2 and the dawn before scene 4 are shorter.** Both held an empty screen for longer than their one idea needs.
+
+**49. Rejected in round 1, with the line of the brief.** The customer asks for a price, a delivery time and who is behind Faro (CU-02, CU-03). The brief: "A blank means unknown: leave that element off the page and list it in `QUESTIONS.md`." They are the first questions there.

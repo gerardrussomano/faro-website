@@ -15,7 +15,7 @@ const FULL = 6000; // grams that fill a bar
 <section class="counter" data-scene="counter" aria-labelledby="counter-title">
   <div class="intro">
     <h2 id="counter-title">{t.headline}</h2>
-    <p>{t.lead}</p>
+    <p>{t.lead} <span class="try">{t.tryIt}</span></p>
   </div>
   <div class="box" data-box>
     <div class="front" role="group" aria-label={t.customer}>
@@ -33,7 +33,7 @@ const FULL = 6000; // grams that fill a bar
       </ul>
       <div class="basket" data-basket>
         <p data-says>{t.needsJs}</p>
-        <div><button type="button" class="undo" data-empty hidden>{t.empty}</button><button type="button" class="order" data-place disabled>{t.place}</button></div>
+        <div><button type="button" class="undo" data-empty aria-label={t.emptyAll} hidden>{t.empty}</button><button type="button" class="order" data-place disabled>{t.place}</button></div>
       </div>
     </div>
     <div class="back" role="group" aria-label={t.owner}>
@@ -56,8 +56,9 @@ const FULL = 6000; // grams that fill a bar
 
 <style>
   .counter { position: relative; z-index: 2; background: var(--first); color: var(--ink); --text: var(--ink); --head: calc(var(--top) * 2 + var(--size-name) + 14px); padding-bottom: 26svh; }
+  :global(html:not(.js)) .try { display: none; }
   .counter :focus-visible { outline-color: var(--ink); }
-  .intro { padding: 24svh var(--edge) 9svh; display: grid; grid-template-columns: 1.35fr 1fr; align-items: end; gap: 6vw; }
+  .intro { padding: 15svh var(--edge) 9svh; display: grid; grid-template-columns: 1.35fr 1fr; align-items: end; gap: 6vw; }
   .intro h2 { max-width: 10.5em; } .intro p { font-size: var(--size-lead); line-height: 1.38; max-width: 24em; padding-bottom: .3em; }
 
   /* One counter with two sides. --k is one unit of a 1440 x 760 drawing. */
@@ -104,7 +105,7 @@ const FULL = 6000; // grams that fill a bar
   .after { padding: 20svh var(--edge) 0; max-width: calc(24em + var(--edge)); font: 300 clamp(30px, 3.1vw, 62px)/1.16 var(--display); letter-spacing: -.015em; text-wrap: pretty; } .after span + span { display: block; margin-top: .7em; }
 
   @media (max-aspect-ratio: 105/100) {
-    .intro { display: block; padding: 18svh var(--edge) 7svh; } .intro p { margin-top: 1em; }
+    .intro { display: block; padding: 11svh var(--edge) 7svh; } .intro p { margin-top: 1em; }
     .box { --k: min(calc(100vw / 390), calc((100svh - var(--head)) / 752)); grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; min-height: calc(100svh - var(--head)); }
     .front { font-size: max(calc(13 * var(--k)), 12px); padding-top: calc(12 * var(--k)); line-height: 1.25; } .shop { font-size: calc(15 * var(--k)); padding-right: var(--edge); } .shop span { font-size: max(calc(13 * var(--k)), 12px); } .front h3 { font-size: calc(29 * var(--k)); margin-top: calc(4 * var(--k)); }
     .front ul { padding-right: var(--edge); gap: calc(3 * var(--k)) calc(10 * var(--k)); padding-block: calc(4 * var(--k)) calc(6 * var(--k)); } .front li picture { width: calc(118 * var(--k)); margin: 0 calc(-6 * var(--k)) calc(-7 * var(--k)); } .front li span { white-space: nowrap; } .front li b { font-size: calc(13.4 * var(--k)); letter-spacing: -.02em; white-space: nowrap; } .front li button { padding-bottom: calc(4 * var(--k)); }
@@ -114,7 +115,7 @@ const FULL = 6000; // grams that fill a bar
     ol { min-height: calc(56 * var(--k)); } ol :global(li) { min-height: calc(56 * var(--k)); gap: calc(10 * var(--k)); grid-template-columns: 1fr auto calc(112 * var(--k)); } ol :global(li:nth-child(n + 2)) { display: none; }
     .room { padding-top: calc(8 * var(--k)); } .room h3 { font-size: calc(15 * var(--k)); margin-bottom: 0; }
     .room ul { display: grid; grid-template-columns: 1fr 1fr; column-gap: calc(20 * var(--k)); } .room li { grid-template-columns: 1fr auto; min-height: max(calc(47 * var(--k)), 2.75em); align-content: start; row-gap: calc(3 * var(--k)); column-gap: 6px; padding-top: calc(3 * var(--k)); } .left { order: 0; min-width: 0; } .bar { grid-column: 1 / -1; height: calc(6 * var(--k)); }
-    .room button { left: 0; right: 0; top: auto; bottom: 0; transform: none; min-height: max(calc(22 * var(--k)), 18px); line-height: 1; font-size: max(calc(12.5 * var(--k)), 12px); padding: 0; }
+    .room button { left: 0; right: 0; top: auto; bottom: 0; transform: none; min-height: max(calc(22 * var(--k)), 18px); line-height: 1; font-size: max(calc(12.5 * var(--k)), 12px); padding: 0; } .room button::after { inset: -14px 0 -12px; }
     .box :global(.docket) { max-width: 70%; }
     .room b { white-space: nowrap; }
     .after { padding-top: 14svh; font-size: clamp(28px, 7.6vw, 52px); }

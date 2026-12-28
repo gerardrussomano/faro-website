@@ -42,7 +42,7 @@ const free = [[1, 0, 0, 1, 0, 0], [0, 1, 0, 0, 1, 1], [1, 1, 0, 1, 0, 0], [0, 0,
 
 <template data-kind="build">
   <div class="k build">
-    <p class="nm" data-name data-fit="4" data-lead=".84"></p>
+    <p class="nm" data-name data-fit="4" data-lead=".92"></p>
     <picture><source type="image/avif" srcset={levels.avif} sizes="(max-aspect-ratio: 105/100) 200vw, 104vw" /><img src={levels.webp} width={levels.w} height={levels.h} alt="" /></picture>
     <p class="ask">{k.build.ask}</p>
     <ul>{k.build.list.map((l) => <li>{l}</li>)}</ul>
@@ -117,7 +117,7 @@ const free = [[1, 0, 0, 1, 0, 0], [0, 1, 0, 0, 1, 1], [1, 1, 0, 1, 0, 0], [0, 0,
   .hair .do { position: absolute; right: var(--m); bottom: calc(56 * var(--u)); padding: .7em 1.4em .8em; background: #1f0f0a; color: #ffc79a; font-size: calc(26 * var(--u)); }
 
   .build { background: #ffc61a; color: #17140a; font-family: 'Big Shoulders', Impact, sans-serif; font-weight: 700; font-size: max(calc(26 * var(--u)), 15px); }
-  .build .nm { position: absolute; left: var(--m); right: var(--m); top: calc(24 * var(--u)); height: calc(50cqh - 24 * var(--u)); display: flex; flex-direction: column; justify-content: flex-end; font-weight: 900; letter-spacing: -.015em; }
+  .build .nm { z-index: 1; position: absolute; left: var(--m); right: var(--m); top: calc(24 * var(--u)); height: calc(50cqh - 24 * var(--u)); display: flex; flex-direction: column; justify-content: flex-end; font-weight: 900; letter-spacing: -.015em; }
   .build picture { position: absolute; left: -2cqw; width: 104cqw; top: calc(50cqh - 104cqw * .045); }
   .build .ask { position: absolute; left: var(--m); bottom: calc(150 * var(--u)); font-size: calc(30 * var(--u)); }
   .build ul { position: absolute; left: var(--m); bottom: calc(36 * var(--u)); display: flex; gap: calc(40 * var(--u)); font-size: calc(78 * var(--u)); font-weight: 800; line-height: 1.1; }

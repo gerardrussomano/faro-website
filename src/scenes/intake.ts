@@ -1,4 +1,5 @@
 import { en } from '../content/en';
+import { letter } from './letter';
 import { onVisitor, visitor } from './visitor';
 
 /** Scene 6. The lamp goes out, and the form sends what was typed or says plainly that it did not. */
@@ -8,7 +9,7 @@ export function intake() {
   const sky = $('[data-morning]');
   new IntersectionObserver((seen, me) => { if (seen.some((e) => e.intersectionRatio > 0.55)) { me.disconnect(); setTimeout(() => sky.classList.add('out'), 900); } }, { threshold: [0.55, 0.6] }).observe(sky);
 
-  const form = $<HTMLFormElement>('[data-intake]'), said = $('[data-said]'), send = $<HTMLButtonElement>('[data-send]'), done = $('[data-done]'), endpoint = form.dataset.endpoint;
+  const form = $<HTMLFormElement>('[data-intake]'), said = $('[data-said]'), send = $<HTMLButtonElement>('[data-send]'), endpoint = form.dataset.endpoint, to = form.dataset.to;
   const field = (n: string) => form.elements.namedItem(n) as HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement;
   send.disabled = false; // without a script it stays off when there is nowhere to send to
 
@@ -17,18 +18,39 @@ export function intake() {
   form.addEventListener('input', (e) => { const f = e.target as HTMLInputElement; own.add(f.name); if (f.getAttribute('aria-invalid') === 'true') check(f.name); });
   onVisitor(() => { if (!own.has('business')) field('business').value = visitor.name; if (!own.has('trade')) field('trade').value = visitor.trade; });
 
+  // A website and a tool raise different questions. What is hidden is not sent.
+  const suit = () => { for (const part of form.querySelectorAll<HTMLElement>('[data-for]')) { part.hidden = !part.dataset.for!.split(' ').includes(field('need').value); for (const f of part.querySelectorAll('input')) f.disabled = part.hidden; } };
+  form.addEventListener('change', suit); suit();
+
   const fine = (n: string) => { const v = field(n).value.trim(); return n === 'email' ? /^\S+@\S+\.\S{2,}$/.test(v) : v !== ''; };
-  const check = (n: string) => { const ok = fine(n), f = field(n); if (ok) f.removeAttribute('aria-invalid'); else f.setAttribute('aria-invalid', 'true'); $(`#wrong-${n}`).textContent = ok ? '' : t.wrong[n as keyof typeof t.wrong]; return ok; };
+  const check = (n: string) => { const ok = fine(n), f = field(n); if (ok) f.removeAttribute('aria-invalid'); else f.setAttribute('aria-invalid', 'true'); $(`#wrong-${n}`).textContent = ok ? '' : n === 'email' && f.value.trim() ? t.incomplete : t.wrong[n as keyof typeof t.wrong]; return ok; };
+
+  // Without an endpoint: an email in the visitor's own program. Whether it opened, or was sent, cannot be known here, so the page never says it was.
+  const shown = (n: string) => { const f = field(n); return f instanceof HTMLSelectElement ? (f.value && f.selectedOptions[0]!.text) : f.value; };
+  const compose = (to: string) => letter(to, t.mail.subject.replace('{name}', () => shown('business').trim()), [
+    [t.business, shown('business')], [t.trade, shown('trade')], [t.need, t.needs[field('need').value as keyof typeof t.needs]],
+    ...(['does', 'hours', 'next', 'track'] as const).filter((n) => !field(n).disabled).map((n): [string, string] => [t[n], shown(n)]),
+    [t.email, shown('email')], [t.website, shown('website')],
+  ]);
+  const write = (to: string) => {
+    const link = $<HTMLAnchorElement>('[data-letter]'); link.href = compose(to).href; link.click();
+    $('[data-hint]').hidden = true; $('[data-nothing]').hidden = false; $('[data-copied]').textContent = ''; said.textContent = t.mail.opened;
+  };
+  if (to) $('[data-copy]').addEventListener('click', async () => {
+    const told = await navigator.clipboard?.writeText(compose(to).text).then(() => t.mail.copied, () => t.mail.notCopied) ?? t.mail.notCopied;
+    $('[data-copied]').textContent = told.replace('{to}', to);
+  });
 
   form.addEventListener('submit', async (e) => {
     e.preventDefault(); if (send.getAttribute('aria-disabled') === 'true') return;
-    said.textContent = endpoint ? '' : t.closed;
+    said.textContent = endpoint || to ? '' : t.closed;
     const bad = Object.keys(t.wrong).filter((n) => !check(n)); if (bad[0]) { field(bad[0]).focus(); return; }
+    if (to) return write(to);
     if (!endpoint) { said.textContent = t.notSent; return; }
     send.setAttribute('aria-disabled', 'true'); send.textContent = t.sending;
     try {
       const reply = await fetch(endpoint, { method: 'POST', body: new FormData(form), headers: { Accept: 'application/json' }, signal: AbortSignal.timeout(20000) });
-      if (reply.ok) { form.hidden = true; done.hidden = false; done.focus({ preventScroll: true }); done.scrollIntoView({ block: 'center' }); return; }
+      if (reply.ok) { const h = $('#intake-title'); form.hidden = true; h.textContent = t.sent; $('[data-lead]').textContent = ['website', 'both'].includes(field('need').value) ? t.sentText : ''; h.focus({ preventScroll: true }); h.scrollIntoView({ block: 'center' }); return; }
       said.textContent = t.failed;
     } catch { said.textContent = t.unsure; }
     send.removeAttribute('aria-disabled'); send.textContent = t.send;
