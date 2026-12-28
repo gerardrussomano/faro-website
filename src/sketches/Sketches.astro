@@ -13,7 +13,7 @@ const free = [[1, 0, 0, 1, 0, 0], [0, 1, 0, 0, 1, 1], [1, 1, 0, 1, 0, 0], [0, 0,
 ---
 <template data-kind="bakery">
   <div class="k bakery">
-    <p class="nm" data-name data-fit="4" data-lead=".92"></p>
+    <p class="nm" data-name data-fit="4" data-lead=".92" data-deep=".12"></p>
     <picture><source type="image/avif" srcset={breads.avif} sizes="(max-aspect-ratio: 105/100) 150vw, 80vw" /><img src={breads.webp} width={breads.w} height={breads.h} alt="" /></picture>
     <div class="say"><p class="big">{k.bakery.line.map((l) => <span>{l}</span>)}</p><span class="do">{k.bakery.button}</span></div>
     <p class="at"><span>{b.hours}</span><span>{b.street}</span></p>
@@ -34,7 +34,7 @@ const free = [[1, 0, 0, 1, 0, 0], [0, 1, 0, 0, 1, 1], [1, 1, 0, 1, 0, 0], [0, 0,
 <template data-kind="hair">
   <div class="k hair">
     <canvas data-hair></canvas>
-    <p class="nm" data-name data-fit="4" data-lead="1"></p>
+    <p class="nm" data-name data-fit="4" data-lead="1" data-deep=".14"></p>
     <ul>{k.hair.list.map((l) => <li><span class="big">{l}</span><span>{b.price}</span></li>)}</ul>
     <span class="do">{k.hair.button}</span>
   </div>
@@ -42,7 +42,7 @@ const free = [[1, 0, 0, 1, 0, 0], [0, 1, 0, 0, 1, 1], [1, 1, 0, 1, 0, 0], [0, 0,
 
 <template data-kind="build">
   <div class="k build">
-    <p class="nm" data-name data-fit="4" data-lead=".92"></p>
+    <p class="nm" data-name data-fit="4" data-lead=".92" data-deep=".17"></p>
     <picture><source type="image/avif" srcset={levels.avif} sizes="(max-aspect-ratio: 105/100) 200vw, 104vw" /><img src={levels.webp} width={levels.w} height={levels.h} alt="" /></picture>
     <p class="ask">{k.build.ask}</p>
     <ul>{k.build.list.map((l) => <li>{l}</li>)}</ul>
@@ -77,7 +77,7 @@ const free = [[1, 0, 0, 1, 0, 0], [0, 1, 0, 0, 1, 1], [1, 1, 0, 1, 0, 0], [0, 0,
 
 <template data-kind="other">
   <div class="k other">
-    <p class="nm" data-name data-fit="4" data-fit-each data-lead=".96"></p>
+    <p class="nm" data-name data-fit="4" data-fit-each data-lead=".96" data-deep=".1"></p>
     <ul>{k.other.list.map((l) => <li>{l}</li>)}</ul>
   </div>
 </template>
@@ -109,9 +109,9 @@ const free = [[1, 0, 0, 1, 0, 0], [0, 1, 0, 0, 1, 1], [1, 1, 0, 1, 0, 0], [0, 0,
   .table .do { margin-top: calc(22 * var(--u)); padding: .6em 1.1em .72em; background: #55101f; color: #fbe6e2; font-size: calc(24 * var(--u)); }
   .table .at { position: absolute; left: var(--m); bottom: calc(36 * var(--u)); }
 
-  .hair { background: #f58a4b; color: #1f0f0a; font-family: 'Bodoni Moda', serif; font-optical-sizing: auto; }
+  .hair { background: #f58a4b; color: #1f0f0a; font-family: 'Bodoni Moda', serif; font-variation-settings: 'opsz' 11; } /* the cut for small print: at this size its thin strokes are as sturdy as they should be */
   .hair canvas { --cut: .66; --floor: .27; position: absolute; inset: 0; width: 100%; height: 100%; }
-  .hair .nm { position: absolute; left: var(--m); right: var(--m); bottom: calc(34cqh + 18 * var(--u)); height: 46cqh; color: #ffc79a; display: flex; flex-direction: column; justify-content: flex-end; letter-spacing: -.02em; }
+  .hair .nm { position: absolute; left: var(--m); right: var(--m); bottom: calc(34cqh + 44 * var(--u)); height: 44cqh; color: #ffc79a; display: flex; flex-direction: column; justify-content: flex-end; letter-spacing: -.02em; -webkit-text-stroke: .009em; }
   .hair ul { position: absolute; left: var(--m); bottom: calc(52 * var(--u)); display: flex; gap: calc(64 * var(--u)); }
   .hair .big { font-size: calc(46 * var(--u)); line-height: 1.1; }
   .hair .do { position: absolute; right: var(--m); bottom: calc(56 * var(--u)); padding: .7em 1.4em .8em; background: #1f0f0a; color: #ffc79a; font-size: calc(26 * var(--u)); }
@@ -126,7 +126,7 @@ const free = [[1, 0, 0, 1, 0, 0], [0, 1, 0, 0, 1, 1], [1, 1, 0, 1, 0, 0], [0, 0,
   .build .do { padding: .42em .8em .5em; background: #17140a; color: #ffc61a; font-size: calc(40 * var(--u)); font-weight: 800; margin-left: auto; }
   .build .at { margin-top: calc(12 * var(--u)); font-size: calc(30 * var(--u)); }
 
-  .shop { background: #d5301f; color: #ffeedd; font-family: 'Atkinson Hyperlegible Next', sans-serif; font-weight: 500; }
+  .shop { background: #c92a1a; color: #ffeedd; font-family: 'Atkinson Hyperlegible Next', sans-serif; font-weight: 500; }
   .bag { position: absolute; left: 50%; bottom: -2cqh; height: 100cqh; aspect-ratio: 600 / 720; transform: translateX(-50%); container-type: size; }
   .bag svg { width: 100%; height: 100%; overflow: visible; }
   .bag .nm { position: absolute; left: 13cqw; width: 59cqw; top: 31cqh; height: 32cqh; display: flex; flex-direction: column; justify-content: center; text-align: center; font-family: Shrikhand, serif; font-weight: 400; color: #8f1a10; transform: rotate(-.6deg); }
@@ -151,7 +151,7 @@ const free = [[1, 0, 0, 1, 0, 0], [0, 1, 0, 0, 1, 1], [1, 1, 0, 1, 0, 0], [0, 0,
   .slot.on { background: #0f2740; color: #fff; border-radius: 10px; }
 
   .other { background: #0d5a3c; color: #ffc6d8; font-family: Anybody, sans-serif; font-stretch: 100%; font-weight: 500; }
-  .other .nm { position: absolute; left: var(--m); right: var(--m); top: calc(20 * var(--u)); height: calc(100cqh - 150 * var(--u)); font-weight: 900; letter-spacing: -.03em; display: flex; flex-direction: column; }
+  .other .nm { position: absolute; left: var(--m); right: var(--m); top: calc(46 * var(--u)); height: calc(100cqh - 176 * var(--u)); font-weight: 900; letter-spacing: -.03em; display: flex; flex-direction: column; }
   .other ul { position: absolute; left: var(--m); right: var(--m); bottom: calc(34 * var(--u)); display: grid; grid-template-columns: repeat(3, 1fr); gap: calc(40 * var(--u)); font-size: calc(23 * var(--u)); }
 
   @container (max-aspect-ratio: 105/100) {
@@ -165,7 +165,7 @@ const free = [[1, 0, 0, 1, 0, 0], [0, 1, 0, 0, 1, 1], [1, 1, 0, 1, 0, 0], [0, 0,
     .h { transform: rotate(calc(var(--h) * 30deg)) translateY(calc(var(--p) * -.225)) rotate(calc(var(--h) * -30deg)); } .h b { font-size: calc(var(--p) * .058); }
     .table .say { bottom: calc(18 * var(--u)); width: calc(50cqw - var(--m)); } .table .big { display: none; } .table .do { font-size: calc(18 * var(--u)); margin: 0; }
     .table .at { left: auto; right: var(--m); bottom: calc(18 * var(--u)); text-align: right; }
-    .hair canvas { --cut: .6; --floor: .13; } .hair .nm { bottom: calc(40cqh + 12 * var(--u)); height: 40cqh; }
+    .hair canvas { --cut: .6; --floor: .13; } .hair .nm { bottom: calc(40cqh + 24 * var(--u)); height: 39cqh; }
     .hair ul { right: var(--m); bottom: calc(82 * var(--u)); display: block; } .hair li { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 1px solid; padding: calc(5 * var(--u)) 0; } .hair .big { font-size: calc(27 * var(--u)); }
     .hair .do { right: auto; left: var(--m); bottom: calc(20 * var(--u)); font-size: calc(19 * var(--u)); }
     .build { font-size: calc(19 * var(--u)); } .build .nm { height: calc(41cqh - 24 * var(--u)); } .build picture { width: 190cqw; left: -45cqw; top: calc(41cqh - 190cqw * .045); }
@@ -175,6 +175,6 @@ const free = [[1, 0, 0, 1, 0, 0], [0, 1, 0, 0, 1, 1], [1, 1, 0, 1, 0, 0], [0, 0,
     .shop li { display: flex; justify-content: space-between; padding: .32em 0; } .shop .say { left: var(--m); width: auto; bottom: calc(14 * var(--u)); display: flex; justify-content: space-between; align-items: center; text-align: left; gap: 10px; white-space: nowrap; } .shop .do { font-size: calc(16 * var(--u)); order: -1; }
     .practice { grid-template-columns: 1fr; grid-template-rows: auto 1fr; } .practice .say { padding: calc(16 * var(--u)) var(--m) calc(14 * var(--u)); } .practice .nm { height: 18cqh; } .practice .big { font-size: calc(19 * var(--u)); margin-top: calc(10 * var(--u)); } .practice .do { font-size: calc(17 * var(--u)); margin-top: calc(12 * var(--u)); } .practice .at { display: none; }
     .week { grid-template-columns: repeat(3, 1fr); padding: calc(18 * var(--u)) var(--edge) 0; } .day:nth-child(n + 4) { display: none; } .day { padding: 0 calc(8 * var(--u)); } .day:first-child { padding-left: 0; } .day p { padding-bottom: calc(8 * var(--u)); } .slot { font-size: calc(18 * var(--u)); margin-bottom: calc(12 * var(--u)); }
-    .other .nm { top: calc(14 * var(--u)); height: calc(100cqh - 142 * var(--u)); } .other ul { grid-template-columns: 1fr; gap: calc(6 * var(--u)); font-size: calc(16 * var(--u)); bottom: calc(20 * var(--u)); }
+    .other .nm { top: calc(20 * var(--u)); height: calc(100cqh - 148 * var(--u)); } .other ul { grid-template-columns: 1fr; gap: calc(6 * var(--u)); font-size: calc(16 * var(--u)); bottom: calc(20 * var(--u)); }
   }
 </style>

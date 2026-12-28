@@ -14,7 +14,7 @@ export function hair(canvas: HTMLCanvasElement, name: string) {
   for (let i = 0; i < n; i++) {
     const x = rnd() * (w + 80) - 40, lock = slow(x), sway = unit * 0.022 * (0.6 + 0.8 * Math.abs(slow(x, 2))), turn = 2.2 + 0.7 * slow(x, 4), start = lock * 2.4, slip = (rnd() - 0.5) * 9;
     const shine = Math.max(0, slow(x * 1.7, 1) * 0.6 + 0.35 + (rnd() - 0.5) * 0.5), at = 0.30 + 0.07 * slow(x, 3), tone = tones[Math.floor(rnd() * tones.length)];
-    const ink = g.createLinearGradient(0, 0, 0, cut); ink.addColorStop(0, '#140a07'); ink.addColorStop(Math.max(0.02, at - 0.16), tone); ink.addColorStop(at, `rgb(${70 + 110 * shine} ${32 + 58 * shine} ${18 + 28 * shine})`); ink.addColorStop(Math.min(0.95, at + 0.2), tone); ink.addColorStop(0.82, `rgb(${40 + 44 * shine} ${20 + 20 * shine} ${12 + 10 * shine})`); ink.addColorStop(1, tone);
+    const ink = g.createLinearGradient(0, 0, 0, cut); ink.addColorStop(0, '#140a07'); ink.addColorStop(Math.max(0.02, at - 0.16), tone); ink.addColorStop(at, `rgb(${64 + 72 * shine} ${29 + 36 * shine} ${16 + 18 * shine})`); ink.addColorStop(Math.min(0.95, at + 0.2), tone); ink.addColorStop(0.82, `rgb(${40 + 44 * shine} ${20 + 20 * shine} ${12 + 10 * shine})`); ink.addColorStop(1, tone);
     g.strokeStyle = ink; g.lineWidth = 0.7 + rnd() * 1.5; g.beginPath();
     for (let y = -4; y <= cut + 8; y += 14) { const t = y / cut, px = x + slip * t + sway * Math.sin(t * turn * 2.4 + start) * (0.25 + t); if (y < 0) g.moveTo(px, y); else g.lineTo(px, y); }
     g.stroke();

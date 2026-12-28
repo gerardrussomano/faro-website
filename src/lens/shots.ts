@@ -136,7 +136,7 @@ export function noonShot(kind: 'wide' | 'phone', on: boolean): Shot {
   const { size, tall, shift } = NOON[kind], away = 15;
   return {
     eye: [0, 0.1, away], look: [0, -0.04, 0], fov: (Math.atan(tall / 2 / (away - 1)) * 360) / Math.PI, shift, anchor: [0.5, 0.5], frame: size[0] / size[1],
-    angle: 0, sun: 2.35, lamp: on ? 1 : 0, blur: 0.03, bars: 0,
+    angle: 0, sun: 2.35, lamp: on ? 1 : 0, blur: 0.03, bars: 0, column: true,
     hour: { ...HOURS.day, lamp: 0.55, bloom: on ? 0.6 : 0.25, zenith: [0.02, 0.12, 0.3], mid: [0.03, 0.2, 0.42], horizon: [0.66, 0.83, 0.88], sea: [0.45, 0.59, 0.63], bar: [0.05, 0.06, 0.065], room: [0.2, 0.22, 0.23], glowPower: 0.4, exposure: 0.95 },
   };
 }

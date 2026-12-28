@@ -13,6 +13,7 @@ import Dawn from '../components/Dawn.astro';
 import Counter from '../components/Counter.astro';
 import How from '../components/How.astro';
 import Intake from '../components/Intake.astro';
+import Footer from '../components/Footer.astro';
 import share from '../assets/stills/hero-rest-wide.png';
 const card = await getImage({ src: share, format: 'jpg', width: 1200, height: 630, fit: 'cover', quality: 80 });
 const site = Astro.site;
@@ -35,7 +36,14 @@ const site = Astro.site;
     {site && <meta property="og:image" content={new URL(card.src, site).href} />}
     {site && <meta property="og:image:alt" content={t.meta.imageAlt} />}
     <meta name="twitter:card" content="summary_large_image" />
-    <script is:inline>document.documentElement.classList.add('js');</script>
+    <script is:inline>
+      // The page counts on its script until it has failed to come. A form sent before that waits for it.
+      (function (d) {
+        d.classList.add('js');
+        addEventListener('submit', function (e) { if (!d.started && d.classList.contains('js')) { e.preventDefault(); d.early = e.target; } }, true);
+        addEventListener('load', function () { if (!d.started) d.classList.remove('js'); });
+      })(document.documentElement);
+    </script>
   </head>
   <body>
     <Header />
@@ -48,6 +56,7 @@ const site = Astro.site;
       <How />
       <Intake />
     </main>
+    <Footer />
     <script>
       import '../scenes/main';
     </script>

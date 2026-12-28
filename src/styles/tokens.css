@@ -22,6 +22,7 @@
   --body: 'Ysabeau Office', 'Ysabeau Fallback', 'Gill Sans', Candara, sans-serif;
 
   --edge: clamp(20px, 3.9vw, 88px);
+  --foot: max(210px, 26svh); /* room for the footer */
   --top: clamp(8px, min(2.2vw, 2.4svh), 34px);
   --size-name: clamp(26px, 2.1vw, 40px);
   --size-open: min(7.2vw, 13.4svh, 164px);

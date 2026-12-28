@@ -23,14 +23,21 @@ export function inWords(r: Rhythm) {
 export function yours() {
   const $ = <T extends HTMLElement>(s: string) => document.querySelector<T>(s)!;
   const form = $<HTMLFormElement>('[data-yours]'), field = $('[data-field]'), made = $('[data-made]'), input = $<HTMLInputElement>('[data-name-field]');
-  const told = $('[data-told]'), wrong = $('[data-wrong]'), pause = $<HTMLButtonElement>('[data-pause]'), go = $('[data-go]'), glare = field.querySelector<HTMLElement>('.beam-glare')!;
+  const told = $('[data-told]'), pause = $<HTMLButtonElement>('[data-pause]'), go = $('[data-go]'), glare = field.querySelector<HTMLElement>('.beam-glare')!;
   const lamp = new Lamp($('[data-night]'), $('[data-strip]'), $('[data-far]'));
-  let sheet: HTMLElement | null = null, sweep: gsap.core.Tween | null = null, job = 0, wait = 0;
+  let drawn: Trade = 'other', sheet: HTMLElement | null = null, sweep: gsap.core.Tween | null = null, job = 0, wait = 0;
+
+  /** Says what is missing, right at the question it is about. */
+  const blame = (what: 'name' | 'trade', text: string) => {
+    const p = $(`[data-wrong="${what}"]`); if (p.textContent !== text) p.textContent = text;
+    if (what === 'name') { if (text) input.setAttribute('aria-invalid', 'true'); else input.removeAttribute('aria-invalid'); }
+    if (text) p.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+  };
 
   // ---- the rhythm
   const speak = () => { const r = rhythmOf(visitor.name || en.header.name); lamp.play(r); const said = inWords(r); told.textContent = visitor.name ? said[0].toUpperCase() + said.slice(1) : t.rhythm.ours + said; };
   input.addEventListener('input', () => {
-    tell({ name: tidy(input.value) }); wrong.textContent = '';
+    tell({ name: tidy(input.value) }); if (visitor.name) blame('name', '');
     clearTimeout(wait); wait = window.setTimeout(() => { speak(); rewrite(); }, 260); // when the typing rests
   });
   // A long name is written smaller, so that all of it can be read.
@@ -46,21 +53,22 @@ export function yours() {
     for (const e of on.querySelectorAll<HTMLCanvasElement>('[data-hair]')) hair(e, visitor.name);
   };
   const label = () => {
-    go.textContent = t.go.replace('{name}', visitor.name); go.classList.toggle('long', visitor.name.length > 30);
-    field.setAttribute('aria-label', t.seen.replace('{name}', visitor.name).replace('{what}', t.kinds[visitor.trade as Trade].what));
+    go.textContent = visitor.name ? t.go.replace('{name}', () => visitor.name) : en.header.intake; go.classList.toggle('long', visitor.name.length > 30);
+    if (visitor.name) field.setAttribute('aria-label', t.seen.replace('{what}', t.kinds[drawn].what).replace('{name}', () => visitor.name)); // says what is drawn, also when another trade has been picked since
   };
-  const rewrite = () => { if (sheet && visitor.name) { write(sheet); label(); } };
+  const rewrite = () => { if (!sheet) return; if (visitor.name) write(sheet); label(); };
   new ResizeObserver(() => { if (sheet) write(sheet); }).observe(field);
 
-  form.addEventListener('change', (e) => { const r = e.target as HTMLInputElement; if (r.name === 'trade') { tell({ trade: r.value as Trade }); wrong.textContent = ''; } });
+  form.addEventListener('change', (e) => { const r = e.target as HTMLInputElement; if (r.name === 'trade') { tell({ trade: r.value as Trade }); blame('trade', ''); } });
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
-    if (!visitor.name) { wrong.textContent = t.needName; input.focus(); return; }
-    if (!visitor.trade) { wrong.textContent = t.needTrade; form.querySelector<HTMLInputElement>('[name="trade"]')!.focus(); return; }
+    blame('trade', visitor.trade ? '' : t.needTrade); if (visitor.name) blame('name', '');
+    if (!visitor.name) { input.focus(); blame('name', t.needName); return; }
+    if (!visitor.trade) { form.querySelector<HTMLInputElement>('[name="trade"]')!.focus({ preventScroll: true }); blame('trade', t.needTrade); return; }
     const mine = ++job, trade = visitor.trade, first = made.hidden;
     sweep?.progress(1);
     made.hidden = false; if (first) ScrollTrigger.refresh();
-    label();
+    drawn = trade; label();
     const next = document.createElement('div'); next.className = 'sheet beam-fan'; next.style.visibility = 'hidden';
     next.append(document.querySelector<HTMLTemplateElement>(`template[data-kind="${trade}"]`)!.content.cloneNode(true));
     glare.before(next);
@@ -70,16 +78,17 @@ export function yours() {
     if (mine !== job) return next.remove();
     write(next);
     const done = () => { sheet?.remove(); sheet = next; next.classList.remove('beam-fan'); glare.hidden = true; lamp.hold(false); };
-    next.style.visibility = '';
-    if (calm.matches) done(); else {
+    if (calm.matches) { next.style.visibility = ''; done(); } else {
       await arrived(made); if (mine !== job) return next.remove();
       const lit = [next, ...field.querySelectorAll<HTMLElement>('[data-turns]')], [from, to] = spread(field, 12, 12), at = { a: from };
-      aim(lit, from); glare.hidden = false; lamp.hold(true);
+      aim(lit, from); next.style.visibility = ''; glare.hidden = false; // not seen before the light is there lamp.hold(true);
       sweep = gsap.to(at, { a: to, duration: TURN * 1.25, ease: heavy, onUpdate: () => aim(lit, at.a), onComplete: done });
     }
     $('[data-status]').textContent = field.getAttribute('aria-label');
   });
 
+  // What was typed before this script came, or was put back by the browser, counts too.
+  tell({ name: tidy(input.value), trade: (form.querySelector<HTMLInputElement>('[name="trade"]:checked')?.value ?? '') as Trade | '' }); shrink();
   speak();
 }
 

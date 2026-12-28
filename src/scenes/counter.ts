@@ -25,7 +25,7 @@ export function counter() {
   };
   /** The owner's side. */
   const back = () => {
-    $('[data-total]').textContent = euro(till.cents / 100); const open = till.orders.filter((o) => o.state === 'cutting');
+    $('[data-total]').textContent = euro(till.cents / 100); $('[data-total]').classList.toggle('moved', till.change.cents > 0); const open = till.orders.filter((o) => o.state === 'cutting');
     $('[data-count]').textContent = t.orders.replace('{n}', String(till.count)) + (open.length ? t.cutting.replace('{n}', String(open.length)) : '');
     // What still has to be cut stays in sight.
     orders.replaceChildren(...[...open, ...till.orders.filter((o) => o.state !== 'cutting')].slice(0, 3).map((o) => {

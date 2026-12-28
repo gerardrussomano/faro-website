@@ -21,6 +21,7 @@ const speeds = (l, s, each = () => {}) => { const v = []; for (let i = 0; i < Ma
 const near = (a, b, deg, note = '') => assert.ok(Math.abs(a - b) * DEG < deg, `${note} ${(a * DEG).toFixed(1)} is not ${(b * DEG).toFixed(1)}`);
 
 test('left alone it turns slowly, one way', () => { const l = new Turn(0.02); run(l, 8); const a = l.angle; run(l, 2); assert.ok(l.angle < a && (a - l.angle) * DEG < 8); });
+test('once a visitor has turned it, it stays where they left it', () => { for (const by of [(l) => swipe(l, 0.4, 0.4, 0.2), (l) => swipe(l, 0.4), (l) => { l.key(1); run(l, 0.3); l.key(0); }]) { const l = new Turn(0); run(l, 4); by(l); run(l, 6); const a = l.angle; run(l, 10); near(l.angle, a, 0.05); } const l = new Turn(0); run(l, 4); l.grab(); l.cancel(); const a = l.angle; run(l, 2); assert.ok(l.angle < a - 0.05, 'a scroll under a thumb is not a turn'); });
 test('it stays under a hand, also a quick one', () => { for (const shape of SHAPES) for (const s of [0.5, 0.2, 0.1]) { const l = lens(shape), far = shape[3] / DEG / 4; l.grab(); run(l, s, () => l.move((far / s) * DT)); near(l.angle, far, 0.5, `${shape[0]}, ${s} s`); } });
 test('under a long push it grows heavier, and never stops or starts again', () => {
   for (const shape of SHAPES) for (const push of [40, 90, 200]) {

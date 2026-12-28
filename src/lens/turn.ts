@@ -29,7 +29,7 @@ export class Turn {
   private from = 0; // how much of the turn was the scroll's when the visitor last let go
   private facing: number | null = null; // the panel the scroll is bringing round
   private way: 1 | -1 = -1;
-  private still = false;
+  private still = false; private left = false; // left: a visitor has turned it, and from then on it stays where they leave it
   private holding = false; private moved = false; private before = 0;
   private asked = 0; private hand = 0; private lag = 0; private last = 0; // what the hand did since the last frame, its speed, how far the glass is behind it, and which way it last pushed
   private pressed = 0; private settle = 0;
@@ -94,6 +94,7 @@ export class Turn {
   release() {
     if (!this.holding) return;
     this.holding = false; this.settle = 0;
+    this.left ||= this.moved;
     if (Math.abs(this.hand) > 0.25) { this.speed = this.hand; this.lag = 0; } else this.speed = 0;
     if (this.facing !== null) this.aim();
   }
@@ -102,7 +103,7 @@ export class Turn {
   /** An arrow key went down (-1 or 1) or up (0). */
   key(way: -1 | 0 | 1, repeat = false) {
     this.pressed = this.ours ? way : 0;
-    if (this.pressed) this.lag = 0;
+    if (this.pressed) { this.lag = 0; this.left = true; }
     if (this.pressed && !repeat) { this.speed = clamp(this.speed + way * 0.3, -this.pace, this.pace); if (this.facing !== null) this.aim(); }
   }
   /** For tests: stop at an angle. */
@@ -131,7 +132,7 @@ export class Turn {
       if (this.facing === null) {
         if (this.still) return false;
         this.settle = Math.min(1, this.settle + dt / 3); // it takes up its own turn gently
-        this.speed += (SPIN * this.settle - this.speed) * (1 - Math.exp(-dt * FREE)); want = this.speed * dt;
+        this.speed += ((this.left ? 0 : SPIN * this.settle) - this.speed) * (1 - Math.exp(-dt * FREE)); want = this.speed * dt;
       } else if (Math.abs(this.speed) > 0.002) { want = this.speed * dt; this.speed *= Math.exp(-dt * TAUT); } else this.speed = 0;
     }
     const turn = clamp(want, -room, room);

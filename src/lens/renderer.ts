@@ -19,6 +19,7 @@ export interface Shot {
   hour: Hour;
   sun: number; // azimuth of the glow
   lamp?: number; // multiplies the lamp
+  column?: boolean; // show what the lens stands on
   dusk?: [number, number, number]; // darkness rising from below: starts at, full at (height from the bottom), strength
   blur?: number; // how far the windows and the sky are out of focus
   bars?: number; // 0 leaves the window bars out of the picture; the glass still bends them
@@ -40,6 +41,7 @@ export class LensRenderer {
   private chain: WebGLRenderTarget[] = [];
   private shared: Record<string, { value: unknown }>;
   private glass: RawShaderMaterial;
+  private column: Mesh;
   private down: RawShaderMaterial; private up: RawShaderMaterial; private grade: RawShaderMaterial;
   private w = 1; private h = 1;
 
@@ -67,7 +69,7 @@ export class LensRenderer {
       for (const k of Object.keys(g.attributes)) i.setAttribute(k, g.getAttribute(k));
       i.setAttribute('turn', new InstancedBufferAttribute(new Float32Array(turns), 1));
       i.instanceCount = turns.length;
-      const mesh = new Mesh(i, m); mesh.frustumCulled = false; mesh.renderOrder = order; this.scene.add(mesh);
+      const mesh = new Mesh(i, m); mesh.frustumCulled = false; mesh.renderOrder = order; this.scene.add(mesh); return mesh;
     };
     const tri = new BufferGeometry().setAttribute('position', new Float32BufferAttribute([-1, -1, 0, 3, -1, 0, -1, 3, 0], 3));
     const bg = new Mesh(tri, back); bg.frustumCulled = false; bg.renderOrder = -1; this.scene.add(bg);
@@ -77,6 +79,9 @@ export class LensRenderer {
     const base: P2[] = [[0, -1.62], [1.0, -1.62], [1.02, -1.6], [1.02, -1.5], [1.0, -1.48], [0.56, -1.46], [0.53, -1.43], [0.53, -1.375], [0.5, -1.36], [0.3, -1.36]];
     add(latheGeometry(crown), metal, [0], 0);
     add(latheGeometry(base), metal, [0], 0);
+    // The column under the lens. By day you see it go down to the floor; at night it would only be a dark shape.
+    const column: P2[] = [[0, -7], [0.6, -7], [0.64, -2.02], [0.66, -1.98], [0.74, -1.95], [0.76, -1.92], [0.76, -1.87], [0.72, -1.84], [0.71, -1.8], [0.76, -1.73], [0.88, -1.67], [0.92, -1.64], [0.92, -1.62], [0, -1.62]];
+    this.column = add(latheGeometry(column), metal, [0], 0);
     add(panelGeometry(opts.detail ?? 1), this.glass, eighth, 1);
 
     const q = (frag: string, uniforms: Record<string, { value: unknown }>) =>
@@ -129,7 +134,7 @@ export class LensRenderer {
     vp.multiplyMatrices(c.projectionMatrix, c.matrixWorldInverse);
     (s.uInvViewProj.value as Matrix4).copy(vp).invert();
     (s.uCam.value as Vector3).copy(c.position);
-    s.uAngle.value = shot.angle; s.uSun.value = shot.sun; s.uLamp.value = H.lamp * (shot.lamp ?? 1); s.uBackBlur.value = shot.blur ?? 0.09; s.uBackBars.value = shot.bars ?? 1;
+    this.column.visible = !!shot.column; s.uAngle.value = shot.angle; s.uSun.value = shot.sun; s.uLamp.value = H.lamp * (shot.lamp ?? 1); s.uBackBlur.value = shot.blur ?? 0.09; s.uBackBars.value = shot.bars ?? 1;
     for (const [k, v] of [['uLampColor', H.lampColor], ['uZenith', H.zenith], ['uMid', H.mid], ['uHorizon', H.horizon], ['uGlow', H.glow], ['uSea', H.sea], ['uRoom', H.room], ['uBar', H.bar]] as const)
       (s[k].value as Vector3).set(...v);
     s.uGlowPower.value = H.glowPower; s.uGlowWidth.value = H.glowWidth; s.uDisc.value = H.disc; s.uSunHeight.value = H.sunHeight;

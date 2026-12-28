@@ -1,0 +1,16 @@
+---
+/** Stands at the foot of the morning sky of scene 6, but outside the main part of the page, where a footer belongs. */
+import { en } from '../content/en';
+import { facts } from '../content/facts';
+const { footer: t } = en;
+---
+<footer class="day">
+  <p class="mean">{t.name}</p>
+  <p>{t.example}</p>
+  {(facts.legalName || facts.kvk || facts.email) && <p>{facts.legalName}{facts.kvk && ` ${t.kvk} ${facts.kvk}`} {facts.email && <a href={`mailto:${facts.email}`}>{facts.email}</a>}</p>}
+</footer>
+<style>
+  footer { position: relative; z-index: 3; display: flex; flex-direction: column; justify-content: flex-end; gap: .5em; min-height: var(--foot); margin-top: calc(var(--foot) * -1); padding: 0 var(--edge) max(5svh, 24px); color: var(--ink); font-size: var(--size-small); pointer-events: none; }
+  p { text-wrap: balance; pointer-events: auto; } .mean { font: 300 clamp(26px, 2.4vw, 44px)/1.15 var(--display); letter-spacing: -.015em; }
+  @media (min-aspect-ratio: 105/100) and (min-width: 481px) { p { max-width: 50vw; } }
+</style>

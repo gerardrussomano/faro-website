@@ -11,18 +11,18 @@ const cheeses = await Promise.all(['gouda', 'mountain', 'washed'].map(async (id)
 }));
 
 /** Cuts the draft into plain words, struck words and written words, and gives each stroke of the pen its moment between 0 and 1. */
-type Bit = { kind: 'plain' | 'struck'; text: string; at?: number; for?: number; last?: boolean; over?: { text: string; at: number; for: number } };
+type Bit = { kind: 'plain' | 'struck' | 'turn'; text: string; at?: number; for?: number; last?: boolean; over?: { text: string; at: number; for: number } };
 const parts = [...t.draft.matchAll(/~([^~]+)~(?:\[([^\]]+)\])?|([^~]+)/g)];
 const strokes = parts.reduce((n, m) => n + (m[1] ? m[1].split(' ').length + (m[2] ? m[2].length * 0.3 : 0) + 1 : 0), 0) + 7, pen = 1 / strokes;
 let clock = 0;
 const bits: Bit[] = parts.flatMap((m): Bit[] => {
-  if (!m[1]) return m[3]!.trim().split(' ').map((text) => ({ kind: 'plain', text }));
+  if (!m[1]) return m[3]!.trim().split(/ |(?=\|)|(?<=\|)/).filter(Boolean).map((text) => ({ kind: text === '|' ? 'turn' : 'plain', text }));
   const words = m[1].split(' ').map((text, i, all): Bit => ({ kind: 'struck', text, at: (clock + i) * pen, for: pen, last: i === all.length - 1 }));
   clock += words.length; if (m[2]) { words[0]!.over = { text: m[2], at: clock * pen, for: m[2].length * 0.3 * pen }; clock += m[2].length * 0.3; }
   clock += 1; return words;
 });
 const notes = t.notes.map((text, i) => ({ text, at: (clock + i * 3.2) * pen, for: 3 * pen }));
-const say = { draft: t.draft.replace(/~|\[[^\]]+\]/g, ''), final: t.draft.replace(/~[^~]+~(?:\[([^\]]+)\])?/g, '$1').replace(/ +/g, ' ').trim() };
+const say = { draft: t.draft.replace(/[~|]|\[[^\]]+\]/g, ''), final: t.draft.replace('|', '').replace(/~[^~]+~(?:\[([^\]]+)\])?/g, '$1').replace(/ +/g, ' ').trim() };
 const label = t.describe.replace('{answers}', t.answers.map((a) => a.say).join('; ')).replace('{draft}', say.draft).replace('{final}', say.final);
 const wave = ['M0 6C22 2 46 8 70 4S92 6 100 5', 'M0 5C18 8 40 3 62 6S88 3 100 5', 'M0 4C26 6 38 7 58 5S86 7 100 4'];
 const moment = (b: { at?: number; for?: number }) => `--at:${b.at!.toFixed(4)};--for:${b.for!.toFixed(4)}`;
@@ -41,11 +41,11 @@ const moment = (b: { at?: number; for?: number }) => `--at:${b.at!.toFixed(4)};-
         <p class="top"><b>{shop.name}</b><span>{t.label}</span></p>
         <div class="answers">{t.answers.map((a) => <p><span>{a.ask}</span> <b>{a.say}</b></p>)}</div>
         <div class="draft">
-          <p class="text">{bits.map((b, i) => b.kind === 'plain' ? <>{b.text} </> : <><span class="struck" style={moment(b)}>{b.over && <em class:list={["hand", { long: b.over.text.length > 9 }]} style={moment(b.over)}>{b.over.text}</em>}{b.text}<svg class:list={{ last: b.last }} viewBox="0 0 100 10" preserveAspectRatio="none"><path d={wave[i % 3]} /></svg></span> </>)}</p>
+          <p class="text">{bits.map((b, i) => b.kind === 'turn' ? <br /> : b.kind === 'plain' ? <>{b.text} </> : <><span class="struck" style={moment(b)}>{b.over && <em class:list={["hand", { long: b.over.text.length > 9 }]} style={moment(b.over)}>{b.over.text}</em>}{b.text}<svg class:list={{ last: b.last }} viewBox="0 0 100 10" preserveAspectRatio="none"><path d={wave[i % 3]} /></svg></span> </>)}</p>
           {notes.map((n) => <p class="note hand" style={moment(n)}>{n.text}</p>)}
         </div>
         <div class="live">
-          <p class="name">{shop.name}</p>
+          <p class="name">{shop.name} <span>{t.label}</span></p>
           <p class="line">{t.site.headline.map((l) => <span>{l}</span>)}</p>
           <p class="more">{t.site.text}</p>
           <div class="goods">{cheeses.map((c) => <picture><source type="image/avif" srcset={c.avif} sizes="(max-aspect-ratio: 105/100) 40vw, 18vw" /><img src={c.webp} alt="" width="1000" height="800" loading="lazy" decoding="async" /></picture>)}</div>
@@ -65,39 +65,53 @@ const moment = (b: { at?: number; for?: number }) => `--at:${b.at!.toFixed(4)};-
   .sheet { --p: 1; position: sticky; top: var(--head); height: calc(100svh - var(--head) - var(--edge) * .6); container-type: size; overflow: hidden; background: #fbfcfa; color: var(--ink); }
   .sheet > * { --u: min(calc(100cqw / 700), calc(100cqh / 760)); position: absolute; left: calc(46 * var(--u)); right: calc(46 * var(--u)); }
   .top { top: calc(30 * var(--u)); display: flex; justify-content: space-between; font-size: max(calc(18 * var(--u)), 14px); } .top b { font-weight: 640; } .top span { color: var(--day-quiet); }
-  .answers { top: calc(86 * var(--u)); font-size: calc(26 * var(--u)); line-height: 1.3; } .answers p + p { margin-top: calc(13 * var(--u)); } .answers span { display: block; font-size: max(calc(17 * var(--u)), 13px); color: var(--day-quiet); } .answers b { font-weight: 520; }
+  .answers { top: calc(86 * var(--u)); font-size: max(calc(26 * var(--u)), 15px); line-height: 1.3; } .answers p + p { margin-top: calc(13 * var(--u)); } .answers span { display: block; font-size: max(calc(17 * var(--u)), 13px); color: var(--day-quiet); } .answers b { font-weight: 520; }
   .draft { top: calc(336 * var(--u)); padding-top: calc(8 * var(--u)); clip-path: inset(0 -10% 100% -10%); transition: clip-path .8s var(--heavy); }
-  .text { font: 380 calc(41 * var(--u))/1.7 var(--display); letter-spacing: -.008em; text-wrap: pretty; }
+  .text br { display: none; } .text { font: 380 calc(39 * var(--u))/1.86 var(--display); letter-spacing: -.008em; text-wrap: pretty; }
   .struck { position: relative; display: inline-block; line-height: 1; }
   .struck, .hand { --t: clamp(0, calc((var(--p) - var(--at)) / var(--for)), 1); }
   .struck svg { position: absolute; left: -.06em; top: .34em; width: calc(100% + .34em); height: .4em; overflow: visible; clip-path: inset(-60% calc((1 - var(--t)) * 100%) -60% 0); } .struck svg.last { width: calc(100% + .12em); }
   path { fill: none; stroke: #b3321c; stroke-width: calc(2.6 * var(--u)); stroke-linecap: round; vector-effect: non-scaling-stroke; }
   .hand { color: #b3321c; font-family: 'Nothing You Could Do', 'Segoe Print', 'Bradley Hand', cursive; font-style: normal; letter-spacing: 0; clip-path: inset(-60% calc((1 - var(--t)) * 110% - 10%) -60% calc(var(--t) * -10%)); }
   :global(html.js:not(.shop-near)) .hand { font-family: cursive; }
-  .struck .hand { position: absolute; left: calc(.1em + var(--back, 0px)); bottom: 84%; white-space: nowrap; font-size: .86em; -webkit-text-stroke: .25px; line-height: 1; transform: rotate(-1.5deg); transform-origin: 0 100%; }
-  .note { width: fit-content; margin-top: calc(16 * var(--u)); font-size: calc(26 * var(--u)); -webkit-text-stroke: .2px; line-height: 1.25; transform: rotate(-1.2deg); transform-origin: 0 50%; } .note + .note { margin-top: calc(3 * var(--u)); }
+  .struck .hand { position: absolute; left: calc(.1em + var(--back, 0px)); bottom: 82%; white-space: nowrap; font-size: .76em; -webkit-text-stroke: .25px; line-height: 1; transform: rotate(-1.5deg); transform-origin: 0 100%; }
+  .note { width: fit-content; text-wrap: balance; margin-top: calc(16 * var(--u)); font-size: calc(26 * var(--u)); -webkit-text-stroke: .2px; line-height: 1.25; transform: rotate(-1.2deg); transform-origin: 0 50%; } .note + .note { margin-top: calc(3 * var(--u)); }
   .live { inset: 0 !important; padding: calc(30 * var(--u)) calc(46 * var(--u)); background: #b9d3a6; color: #12301f; font: 430 calc(23 * var(--u))/1.4 'Hepta Slab', Rockwell, 'Roboto Slab', serif; clip-path: inset(100% 0 0); transition: clip-path 1s var(--heavy); }
   :global(html.js:not(.shop-near)) .live { font-family: Rockwell, 'Roboto Slab', serif; }
-  .name { font-weight: 700; } .line { margin: calc(22 * var(--u)) 0 0 -.03em; font-size: calc(86 * var(--u)); white-space: nowrap; font-weight: 800; line-height: .97; letter-spacing: -.04em; } .line span { display: block; } .more { max-width: 21em; margin-top: calc(22 * var(--u)); }
-  .goods { position: absolute; left: calc(18 * var(--u)); right: 0; bottom: calc(18 * var(--u)); display: flex; } .goods picture { flex: none; width: calc(262 * var(--u)); margin-right: calc(-34 * var(--u)); } .goods img { width: 100%; height: auto; }
+  .name { display: flex; justify-content: space-between; align-items: baseline; font-weight: 700; } .name span { font-weight: 430; font-size: max(.8em, 13px); } .line { margin: calc(22 * var(--u)) 0 0 -.03em; font-size: calc(86 * var(--u)); white-space: nowrap; font-weight: 800; line-height: .97; letter-spacing: -.04em; } .line span { display: block; } .more { max-width: 21em; margin-top: calc(22 * var(--u)); }
+  .goods { position: absolute; left: calc(18 * var(--u)); right: 0; bottom: calc(18 * var(--u)); display: flex; } .goods picture { flex: none; width: min(262 * var(--u), (100cqw + 36 * var(--u)) / 3); margin-right: calc(-34 * var(--u)); } .goods img { width: 100%; height: auto; }
   .sheet:not([data-state='0']) .draft { clip-path: inset(-10%); } .sheet[data-state='3'] .live { clip-path: inset(0); }
 
   @media (max-aspect-ratio: 105/100) {
     .intro { padding-bottom: 7svh; }
-    .work { display: block; padding: 0; } .desk { position: sticky; z-index: 1; top: var(--head); height: 50svh; } .work { display: flex; flex-direction: column; } .desk { order: -1; } .sheet { position: relative; top: 0; height: 100%; }
+    .work { display: block; padding: 0; } .how { --sheet: 51svh; } .desk { position: sticky; z-index: 1; top: var(--head); height: var(--sheet); } .work { display: flex; flex-direction: column; } .desk { order: -1; } .sheet { position: relative; top: 0; height: 100%; }
     ol { padding: 0 var(--edge) 6svh; } li { min-height: 68svh; justify-content: flex-start; padding-top: 6svh; } h3 { font-size: clamp(36px, 10vw, 80px); } li p { margin-top: .6em; }
     /* With a script the card and its caption stand still together. */
-    :global(.js) .work { height: calc(100svh - var(--head) + 4 * 56svh); } :global(.js) .desk { flex: none; }
-    :global(.js) ol { position: sticky; top: calc(var(--head) + 50svh); flex: none; height: calc(50svh - var(--head)); display: grid; padding-bottom: 0; }
+    :global(.js) .work { height: calc(100svh - var(--head) + 235svh); } /* as long as the steps in how.ts */ :global(.js) .desk { flex: none; }
+    :global(.js) ol { position: sticky; top: calc(var(--head) + var(--sheet)); flex: none; height: calc(100svh - var(--sheet) - var(--head)); display: grid; padding-bottom: 0; }
     :global(.js) li { grid-area: 1 / 1; min-height: 0; padding-top: 4svh; opacity: 0; transition: opacity .14s; } :global(.js) li p { font-size: min(var(--size-lead), 3.5svh); }
     :global(.js) .work:not([data-at]) li:first-child, .work[data-at='0'] li:nth-child(1), .work[data-at='1'] li:nth-child(2), .work[data-at='2'] li:nth-child(3), .work[data-at='3'] li:nth-child(4) { opacity: 1; transition: opacity .24s .12s; }
+  }
+  @media (max-aspect-ratio: 50/100) { .how { --sheet: 55svh; } h3 { font-size: 12vw; } }
+  /* The small sheet: the answers make room for the draft. For phones, upright or on their side. */
+  @media (max-aspect-ratio: 105/100), (max-height: 560px) {
     .sheet > * { --u: min(calc(100cqw / 390), calc(100cqh / 400)); left: var(--edge); right: var(--edge); }
     .top { top: calc(14 * var(--u)); font-size: max(calc(15 * var(--u)), 13px); }
-    .answers { top: calc(64 * var(--u)); font-size: calc(21 * var(--u)); transition: opacity .3s; } .answers p + p { margin-top: calc(18 * var(--u)); } .answers span { font-size: max(calc(16 * var(--u)), 13px); } .sheet:not([data-state='0']) .answers { opacity: 0; }
-    .draft { top: calc(44 * var(--u)); padding-top: calc(6 * var(--u)); } .text { font-size: calc(24.5 * var(--u)); line-height: 1.8; } .note { font-size: calc(17 * var(--u)); margin-top: calc(8 * var(--u)); } path { stroke-width: calc(2 * var(--u)); }
+    .answers { top: calc(64 * var(--u)); font-size: max(calc(21 * var(--u)), 14px); transition: opacity .3s; } .answers p + p { margin-top: calc(18 * var(--u)); } .answers span { font-size: max(calc(16 * var(--u)), 13px); } .sheet:not([data-state='0']) .answers { opacity: 0; }
+    .draft { top: calc(44 * var(--u)); padding-top: calc(6 * var(--u)); } .text { font-size: calc(24.5 * var(--u)); line-height: 1.86; } .text br { display: inline; } .note { font-size: calc(17 * var(--u)); margin-top: calc(8 * var(--u)); } path { stroke-width: calc(2 * var(--u)); }
     .live { padding: calc(16 * var(--u)) var(--edge); font-size: calc(16 * var(--u)); } .line { margin-top: calc(10 * var(--u)); font-size: calc(49 * var(--u)); } .more { margin-top: calc(12 * var(--u)); }
-    .struck .long { --back: -4.4em; } /* without a script; with one, how.ts measures it */
-    .goods { left: 0; bottom: calc(6 * var(--u)); } .goods picture { width: calc(152 * var(--u)); margin-right: calc(-20 * var(--u)); }
+    .struck .hand { font-size: max(.76em, 12px); }
+    .goods { left: 0; bottom: calc(6 * var(--u)); } .goods picture { width: min(152 * var(--u), (100cqw + 26 * var(--u)) / 3); margin-right: calc(-20 * var(--u)); }
   }
+  @media (max-height: 560px) and (min-aspect-ratio: 105/100) { /* a phone on its side, or a page zoomed in */
+    .work { grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 4vw; } h3 { font-size: 38px; } li p { font-size: 19px; }
+    .sheet > * { left: 18px; right: 18px; } .live { padding-inline: 18px; }
+    .answers { font-size: max(calc(21 * var(--u)), 14px); line-height: 1.22; top: calc(52 * var(--u)); } .answers p + p { margin-top: calc(14 * var(--u)); }
+    .text { font-size: max(calc(24.5 * var(--u)), 14px); line-height: 1.8; } .draft { top: 38px; } .note { font-size: max(calc(17 * var(--u)), 12px); line-height: 1.2; } .live { font-size: max(calc(16 * var(--u)), 13px); }
+  }
+  @media (max-height: 300px) and (min-aspect-ratio: 105/100) { .how { --head: 8px; } .draft { top: 34px; padding-top: 0; } .text { line-height: 1.72; } .name { font-size: 13px; white-space: nowrap; letter-spacing: -.02em; } .name span { font-size: 12px; } .note { margin-top: 4px; } .answers { top: 32px; } .more { display: none; } }
   @media (prefers-reduced-motion: reduce) { .draft, .live, .answers { transition: none; } }
+  @media (max-width: 480px) and (min-aspect-ratio: 105/100) { /* a page zoomed in to 400%: one column, no lens beside it */
+    .name { white-space: normal; } .name span { display: block; } .draft, .answers { top: 48px; }
+  }
 </style>

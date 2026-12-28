@@ -97,3 +97,17 @@
 **48. The night before scene 2 and the dawn before scene 4 are shorter.** Both held an empty screen for longer than their one idea needs.
 
 **49. Rejected in round 1, with the line of the brief.** The customer asks for a price, a delivery time and who is behind Faro (CU-02, CU-03). The brief: "A blank means unknown: leave that element off the page and list it in `QUESTIONS.md`." They are the first questions there.
+
+**50. The daylight lens stands on its iron column.** In scene 6 it hung in front of the sea with nothing under it. The column is part of the same render, painted dark green, and on a phone it runs down behind the form.
+
+**51. A lens that a visitor has turned stays where they leave it.** It used to drift on, so nobody could stop it. Now one touch is the off switch.
+
+**52. A link across the page does not scroll there.** The way from the opening to the form is some sixteen screens of light and dark, and going past them in a second means a burst of flashes. The screen goes to the light of the place you are going to, and the place appears in it. With reduced motion it changes at once.
+
+**53. A phone on its side has its own layout for the counter and the sheet,** which are taller than that window. The counter scrolls instead of shrinking, and in windows under 300 px high the header steps aside there. The same layouts serve a page zoomed in to 200%; at 400% everything is one column and the lens leaves.
+
+**54. On a phone the pen gets the longest stretch of scroll.** The check by a person is what scene 5 is about, and it was over in one swipe.
+
+**55. Without its script the page falls back to the still version.** Nothing waits for a script that never comes, and what depends on it says so. If it comes late, what was typed and pressed in the meantime still counts.
+
+**56. The footer is outside the form's section,** where screen readers look for it, but stands on the same morning sky.

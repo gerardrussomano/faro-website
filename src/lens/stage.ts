@@ -150,7 +150,7 @@ export class Stage {
   }
   private say = () => {
     if (!this.offered) return;
-    const d = ((Math.round((-this.turn.angle * 180) / Math.PI) % 360) + 360) % 360;
+    const d = ((Math.round((this.turn.angle * 180) / Math.PI) % 360) + 360) % 360;
     this.pad.setAttribute('aria-valuenow', String(d)); this.pad.setAttribute('aria-valuetext', `${d}°`);
   };
 

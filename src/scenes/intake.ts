@@ -14,7 +14,7 @@ export function intake() {
   send.disabled = false; // without a script it stays off when there is nowhere to send to
 
   // What the visitor told the lens is already filled in, until they change it here.
-  const own = new Set<string>();
+  const own = new Set(['business', 'trade'].filter((n) => field(n).value));
   form.addEventListener('input', (e) => { const f = e.target as HTMLInputElement; own.add(f.name); if (f.getAttribute('aria-invalid') === 'true') check(f.name); });
   onVisitor(() => { if (!own.has('business')) field('business').value = visitor.name; if (!own.has('trade')) field('trade').value = visitor.trade; });
 
@@ -47,12 +47,12 @@ export function intake() {
     const bad = Object.keys(t.wrong).filter((n) => !check(n)); if (bad[0]) { field(bad[0]).focus(); return; }
     if (to) return write(to);
     if (!endpoint) { said.textContent = t.notSent; return; }
-    send.setAttribute('aria-disabled', 'true'); send.textContent = t.sending;
+    send.setAttribute('aria-disabled', 'true'); said.textContent = t.sending;
     try {
       const reply = await fetch(endpoint, { method: 'POST', body: new FormData(form), headers: { Accept: 'application/json' }, signal: AbortSignal.timeout(20000) });
-      if (reply.ok) { const h = $('#intake-title'); form.hidden = true; h.textContent = t.sent; $('[data-lead]').textContent = ['website', 'both'].includes(field('need').value) ? t.sentText : ''; h.focus({ preventScroll: true }); h.scrollIntoView({ block: 'center' }); return; }
+      if (reply.ok) { const h = $('#intake-title'); form.hidden = true; document.documentElement.classList.add('sent'); h.textContent = t.sent; $('[data-lead]').textContent = ['website', 'both'].includes(field('need').value) ? t.sentText : ''; h.focus({ preventScroll: true }); h.scrollIntoView({ block: 'center' }); return; }
       said.textContent = t.failed;
     } catch { said.textContent = t.unsure; }
-    send.removeAttribute('aria-disabled'); send.textContent = t.send;
+    send.removeAttribute('aria-disabled');
   });
 }

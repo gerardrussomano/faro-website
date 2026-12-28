@@ -1,4 +1,4 @@
-import { gsap, ScrollTrigger } from '../motion/time';
+import { calm, gsap, ScrollTrigger } from '../motion/time';
 import { Stage } from '../lens/stage';
 import { pass } from './pass';
 import { yours } from './yours';
@@ -40,6 +40,7 @@ ScrollTrigger.create({ trigger: '.pass h2', start: () => `top top+=${high() * 1.
 ScrollTrigger.create({ trigger: '[data-morning]', start: 'top top', end: 99999999, toggleClass: { targets: top, className: 'on-glass' } });
 // In the morning they stand on the sky itself, and take its colour once the form slides under them.
 ScrollTrigger.create({ trigger: '[data-clear]', start: () => `top top+=${high()}`, end: 99999999, toggleClass: { targets: top, className: 'in-sky' } });
+ScrollTrigger.create({ trigger: '[data-words]', start: () => `top top+=${high() * 0.7}`, end: 99999999, toggleClass: { targets: top, className: 'on-form' } });
 ScrollTrigger.create({ trigger: '[data-words] h2', start: () => `top top+=${high() + 8}`, end: 99999999, toggleClass: { targets: top, className: 'at-form' } });
 ScrollTrigger.create({ trigger: '[data-field]', start: 'top top', end: 'bottom top', toggleClass: { targets: top, className: 'over-page' } });
 // The browser's own bar on a phone follows the hour too.
@@ -47,4 +48,16 @@ const bar = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')!
 hours.forEach(([trigger, colour], i) => { const before = hours[i - 1]?.[1] ?? bar.content; ScrollTrigger.create({ trigger, start: 'top top', end: 99999999, onEnter: () => { bar.content = colour; }, onLeaveBack: () => { bar.content = before; } }); });
 // With the Tab key a field may stop half below the window. Bring it in whole.
 addEventListener('keyup', (e) => { if (e.key === 'Tab') document.activeElement?.closest('main')?.contains(document.activeElement) && document.activeElement!.scrollIntoView({ block: 'nearest' }); });
+// Links to another part of the page. Scrolling there would run every scene past, with more flashes in a second than anyone should see.
+addEventListener('click', (e) => {
+  const a = (e.target as Element).closest?.<HTMLAnchorElement>('a[href^="#"]'), to = a && document.querySelector<HTMLElement>(a.hash);
+  if (!to || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+  e.preventDefault(); if (location.hash !== a.hash) history.pushState(null, '', a.hash);
+  const go = () => { to.scrollIntoView({ block: 'start', behavior: 'instant' }); ScrollTrigger.update(); to.tabIndex = -1; to.focus({ preventScroll: true }); };
+  document.documentElement.style.setProperty('--between', to.id === 'intake' ? '#d2dde1' : '#04080d');
+  if (calm.matches || !document.startViewTransition) go(); else document.startViewTransition(go);
+});
 stage.start();
+// From here on the page answers for itself; see the script in the head of the page.
+const root = document.documentElement as HTMLElement & { started?: boolean; early?: HTMLFormElement };
+root.started = true; root.early?.requestSubmit();

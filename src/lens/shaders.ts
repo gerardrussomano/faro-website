@@ -294,6 +294,11 @@ void main(){
   c+=envi(toWorld(normalize(N+vec3(0.,.4,0.)),vTurn),.9)*uMetal*.10;
   c+=uLampColor*uLamp*uMetal*.05*max(0.,-dot(N,normalize(vP)))/(dot(vP,vP));
   if(vP.y<-1.3) c*=mix(1.,.28,smoothstep(.5,.95,N.y)); // the turntable lies in the shadow of the lens
+  if(vP.y<-1.621){ // the column is iron under many coats of green paint, darker just below the turntable
+    float gloss=.04+.55*pow(1.-max(-dot(V,N),0.),5.);
+    c=envi(toWorld(normalize(N+vec3(0.,.25,0.)),vTurn),.95)*vec3(.026,.048,.044)+envi(toWorld(r,vTurn),.30)*gloss;
+    c*=mix(.35,1.,smoothstep(1.62,2.5,-vP.y));
+  }
   outColor=squeeze(c);
 }`;
 
