@@ -1,5 +1,5 @@
 import { en } from '../content/en';
-import { ScrollTrigger } from '../motion/time';
+import { calm, ScrollTrigger } from '../motion/time';
 import { letter } from './letter';
 import { KEY, onVisitor, visitor } from './visitor';
 
@@ -27,7 +27,7 @@ export function intake() {
   const suit = () => { for (const part of form.querySelectorAll<HTMLElement>('[data-for]')) { part.hidden = !part.dataset.for!.split(' ').includes(field('need').value); for (const f of part.querySelectorAll('input')) f.disabled = part.hidden; } };
   form.addEventListener('change', suit); suit();
 
-  const fine = (n: string) => { const v = field(n).value.trim(); return n === 'email' ? /^\S+@\S+\.\S{2,}$/.test(v) : v !== ''; };
+  const fine = (n: string) => { const v = field(n).value.trim(); return n === 'email' ? /^[^\s@,;]+@([^\s@,;.]+\.)+[^\s@,;.]{2,}$/.test(v) : v !== ''; };
   const check = (n: string) => { const ok = fine(n), f = field(n); if (ok) f.removeAttribute('aria-invalid'); else f.setAttribute('aria-invalid', 'true'); $(`#wrong-${n}`).textContent = ok ? '' : n === 'email' && f.value.trim() ? t.incomplete : t.wrong[n as keyof typeof t.wrong]; return ok; };
 
   // Without an endpoint: an email in the visitor's own program. Whether it opened, or was sent, cannot be known here, so the page never says it was.
@@ -40,6 +40,7 @@ export function intake() {
   const write = (to: string) => {
     const link = $<HTMLAnchorElement>('[data-letter]'); link.href = compose(to).href; link.click();
     $('[data-hint]').hidden = true; $('[data-nothing]').hidden = false; $('[data-copied]').textContent = ''; said.textContent = t.mail.opened;
+    $('[data-nothing]').scrollIntoView({ block: 'nearest', behavior: calm.matches ? 'auto' : 'smooth' }); // the way out for whoever has no email program
   };
   if (to) $('[data-copy]').addEventListener('click', async () => {
     const text = compose(to).text, done = await navigator.clipboard?.writeText(text).then(() => true, () => false) ?? false;

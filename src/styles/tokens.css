@@ -38,5 +38,5 @@
 @media (max-aspect-ratio: 105/100) { :root { --size-open: min(14.4vw, 9.4svh); --size-scene: clamp(41px, 10.6vw, 84px); --edge: clamp(20px, 5.6vw, 56px); --size-text: 20px; --size-lead: clamp(20px, min(5.7vw, 3svh), 28px); --size-small: 17.5px; } }
 
 /* How far the morning of scene 6 already stands behind the end of scene 5. On a wide screen the lens waits, whole, behind the finished site and is there when that lifts off. On a phone it rises under its last words. */
-:root { --curtain: 130svh; --mist: linear-gradient(var(--first) calc(100% - 100svh), transparent calc(100% - 12svh)); }
+:root { --curtain: 130svh; --mist: linear-gradient(var(--first) calc(100% - 13svh), transparent calc(100% - 1svh)); }
 @media (max-aspect-ratio: 105/100) { :root { --curtain: 14svh; --mist: linear-gradient(var(--first) calc(100% - 14svh), transparent); } }

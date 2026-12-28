@@ -7,6 +7,7 @@ import { counter } from './counter';
 import { how } from './how';
 import { place } from './place';
 import { rush } from './rush';
+import { room } from './room';
 import { intake } from './intake';
 
 const stage = new Stage();
@@ -28,6 +29,7 @@ yours();
 dawn(mm);
 counter();
 how(mm);
+room();
 intake();
 place();
 rush(() => stage.glow);
@@ -60,7 +62,9 @@ addEventListener('keyup', (e) => { if (e.key === 'Tab') document.activeElement?.
 function jump(there: () => void, between: string) {
   const go = () => { there(); ScrollTrigger.update(); };
   document.documentElement.style.setProperty('--between', between);
-  if (calm.matches || !document.startViewTransition) go(); else document.startViewTransition(go);
+  if (calm.matches || !document.startViewTransition) return go();
+  const page = document.documentElement, change = document.startViewTransition(go); page.classList.add('changing'); // no words get selected by a hand that is too early
+  void change.finished.finally(() => page.classList.remove('changing'));
 }
 const NIGHT = '#04080d', DAY = '#d2dde1', INDOORS = '#d7d9d5';
 addEventListener('click', (e) => {

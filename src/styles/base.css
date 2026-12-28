@@ -17,7 +17,7 @@ html.js .no-js, html:not(.js) .js-only, [hidden] { display: none !important; }
 .hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 /* A link to another part of the page. The screen goes to the light of that hour, and the place appears in it: one change of light, no scenes rushing by, no words through words. */
-::view-transition { background: var(--between); }
+::view-transition { background: var(--between); } .changing { -webkit-user-select: none; user-select: none; }
 ::view-transition-image-pair(root) { isolation: auto; }
 ::view-transition-old(root), ::view-transition-new(root) { mix-blend-mode: normal; animation: .3s ease-in both leave; }
 ::view-transition-new(root) { animation: .4s .26s ease-out both reverse leave; }

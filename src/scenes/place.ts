@@ -3,7 +3,9 @@ import { calm, ScrollTrigger } from '../motion/time';
 /**
  * Keeps the visitor's place when the window changes shape. Every scene gets another height then, so the same
  * scroll position would be another scene. What is remembered is the scene and how far into it they were.
+ * After a reload the sketch of scene 3 is gone and the page is shorter, so the same is remembered for that.
  */
+const KEY = 'faro-place';
 export function place() {
   const spots = [...document.querySelectorAll<HTMLElement>('[data-scene], [data-hold], [data-night], [data-field], [data-dawn], [data-box], [data-work], [data-words]')];
   let el: HTMLElement | null = null, at = 0, off = 0, was = false, px = 0, near = false, held = false, wide = innerWidth, tall = innerHeight, free = 0;
@@ -25,4 +27,14 @@ export function place() {
   addEventListener('resize', () => { const turned = innerWidth !== wide || Math.abs(innerHeight - tall) > tall * 0.25; if (!turned) return; wide = innerWidth; tall = innerHeight; hold(); });
   calm.addEventListener('change', () => { hold(); requestAnimationFrame(() => ScrollTrigger.refresh()); });
   ScrollTrigger.addEventListener('refresh', back);
+  const size = () => [document.documentElement.scrollHeight, innerWidth, innerHeight];
+  addEventListener('pagehide', () => { try { sessionStorage.setItem(KEY, JSON.stringify({ size: size(), spot: el ? spots.indexOf(el) : -1, at, off, was, px, near })); } catch { /* then the browser's own memory has to do */ } });
+  if ((performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined)?.type !== 'reload') return;
+  addEventListener('load', () => requestAnimationFrame(() => {
+    let old; try { old = JSON.parse(sessionStorage.getItem(KEY) ?? 'null'); } catch { return; }
+    const now = size(); if (!old || old.spot < 0 || Math.abs(old.size[0] - now[0]!) < 5 || old.size[1] !== now[1] || old.size[2] !== now[2]) return;
+    ({ at, off, was, px, near } = old); el = spots[old.spot] ?? null;
+    if (el && !el.getBoundingClientRect().height) { el = el.closest<HTMLElement>('[data-scene]'); was = false; px = 0; near = true; } // the sketch itself
+    held = true; back();
+  }));
 }

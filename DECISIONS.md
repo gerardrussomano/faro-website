@@ -161,3 +161,27 @@
 **78. A tap has no colour of the browser's own.** Phones lay a blue or grey block over a button for a moment. The buttons already answer in their own colour.
 
 **79. Rejected in round 3, for the same reason as in round 2 (decision 69).** The test customer asks again who is behind Faro and why the answers go to a Gmail address under another name (CU-31), what it costs and when they hear back (CU-32), and where they approve their own site (CU-33). They are right to ask. But the brief says: "A blank means unknown: leave that element off the page and list it in `QUESTIONS.md`" and "Never invent clients, testimonials, logos, statistics, awards, team members, prices or guarantees." The client chose the address: "studexconsulting@gmail.com for now". The process in the brief is "the client answers an intake, AI drafts the site, a person reviews it, it launches", without a moment of approval. These are questions 1 to 5 in `QUESTIONS.md`. One sentence from the client for each would settle them.
+
+**80. The cheese shop's headline rises over the burning lens on every shape.** Decision 73 did this on the phone only, and there was still almost a screen of black in it. Now the next words come up while the lamp still burns, also on a computer. The guard against flashing knows the new place.
+
+**81. No step of the process is shorter than one swipe.** On a short phone one flick jumped over "We check.", the most important step. The steps were measured in screens; now none is shorter than on a phone of 844 points high.
+
+**82. A tap in the sketch says that it is a sketch.** The test customer pressed the button in it and nothing happened. The line under the sketch now changes: nothing in it works yet, and the real site starts with the intake form.
+
+**83. Only Faro has Faro's flash.** The rhythm comes from the name, and "De Vries" happened to get the same one. Any other name that lands on it now gets the pattern in reverse.
+
+**84. The owner's side of the counter stays while the words explain it.** The words between scenes 4 and 5 were the weakest screen of round 4: two subjects under each other on a flat grey, with nothing to look at. "If someone has told you that you need an ERP" now stands next to the thing itself, the owner's side of the cheese shop, which stays in the window while the customer's side leaves. On a phone it stands directly under it.
+
+**85. The questions are there before the answers.** "Nothing goes live unchecked." now has its own screen, next to the empty sheet with its three questions. The answers are written on it when the reader gets to "You answer.". So the sheet goes through the whole process, from empty to live.
+
+**86. Rejected in round 4, for the same reason as in rounds 2 and 3 (decisions 69 and 79).** The test customer would start the intake now, and still asks what it costs and what they commit to (CU-41), where they approve their own site (CU-42), who is behind Faro (CU-43) and what happens after sending (CU-44). The brief says: "A blank means unknown: leave that element off the page and list it in `QUESTIONS.md`" and "Never invent clients, testimonials, logos, statistics, awards, team members, prices or guarantees." These are questions 1 to 5 in `QUESTIONS.md`.
+
+**87. The bell is as large as the room between the name and the words.** Its size followed the width of the phone and the box of the name followed the height, so on many phones its knob stood on the visitor's own name. Now both follow the same box.
+
+**88. With wider letters, the words come before the photographs.** Someone who sets more space between letters and lines (WCAG 1.4.12) lost names and prices in the two pictures of the shop's website, which have a fixed size. If the words no longer fit, the photographs leave. Nobody else sees a difference.
+
+**89. The light is only held back in a race, and never the sky.** With the live lens, a dark layer lay over the whole window while the lamp warmed up. It was meant for racing, but it also came at a normal scroll, at the very moment the light should reach the visitor. The layer is gone. The live lamp burns whenever its lens faces the visitor, down and up alike. Only when someone races does the lamp itself wait, and a race lasts until 0.6 seconds after the last fast movement, so the lull between two flicks of a thumb does not light it.
+
+**90. The guard against flashing measures instead of guesses.** It knew three kinds of light, and it looked once per frame. Now it has the lightness of each thing as measured in pictures of the page, counts a change the way the guideline does (a tenth of full light), and also counts what passed between two frames. It covers the window after the third flash, before there can be a fourth. The eight ordinary skims I test with are still never covered.
+
+**91. After a reload you are back in the same scene.** The sketch does not survive a reload, so the page is shorter and the browser's own memory put people too low. The page remembers the scene and how far into it they were, as it already did when the window changes shape.

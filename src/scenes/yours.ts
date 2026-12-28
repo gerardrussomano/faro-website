@@ -56,6 +56,9 @@ export function yours() {
     go.textContent = visitor.name ? t.go.replace('{name}', () => visitor.name) : en.header.intake; go.classList.toggle('long', visitor.name.length > 30);
     if (visitor.name) field.setAttribute('aria-label', t.seen.replace('{what}', t.kinds[drawn].what).replace('{name}', () => visitor.name)); // says what is drawn, also when another trade has been picked since
   };
+  // Whoever taps a button in the sketch is told that it is a sketch.
+  const result = $('[data-result]');
+  field.addEventListener('click', () => { if (!sheet) return; result.textContent = t.only; result.classList.remove('again'); void result.offsetWidth; result.classList.add('again'); });
   const rewrite = () => { if (!sheet) return; if (visitor.name) write(sheet); label(); };
   new ResizeObserver(() => { if (sheet) write(sheet); }).observe(field);
 

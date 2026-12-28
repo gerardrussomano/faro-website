@@ -16,7 +16,7 @@ export function counter() {
   const front = () => {
     for (const c of shop.cheeses) {
       const b = $<HTMLButtonElement>(`[data-add="${c.id}"]`), had = till.basket.get(c.id) ?? 0, gone = till.left(c.id) < 250;
-      b.classList.toggle('has', had > 0); b.setAttribute('aria-disabled', String(gone));
+      b.classList.toggle('has', had > 0); b.setAttribute('aria-disabled', String(gone)); b.querySelector<HTMLElement>('[data-more]')!.hidden = gone;
       b.querySelector('[data-price]')!.textContent = had ? t.added.replace('{w}', weight(had)) : gone ? t.soldOut : `${shop.weight}, ${euro(c.price)}`;
     }
     const some = till.basket.size > 0, done = !some && mine;

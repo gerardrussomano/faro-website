@@ -181,12 +181,12 @@ const free = [[1, 0, 0, 1, 0, 0], [0, 1, 0, 0, 1, 1], [1, 1, 0, 1, 0, 0], [0, 0,
     .shop li { display: flex; justify-content: space-between; padding: .32em 0; } .shop .say { left: var(--m); width: auto; bottom: calc(14 * var(--u)); display: flex; justify-content: space-between; align-items: center; text-align: left; gap: 10px; white-space: nowrap; } .shop .do { font-size: max(calc(16 * var(--u)), 13px); order: -1; }
     .practice { grid-template-columns: 1fr; grid-template-rows: auto 1fr; } .practice .say { padding: var(--m) var(--m) calc(14 * var(--u)); } .practice .nm { height: calc(18cqh + 16 * var(--u) - var(--m)); } .practice .big { font-size: calc(19 * var(--u)); margin-top: calc(10 * var(--u)); } .practice .do { font-size: max(calc(17 * var(--u)), 13px); margin-top: calc(12 * var(--u)); } .practice .at { display: none; }
     .week { grid-template-columns: repeat(3, 1fr); padding: calc(18 * var(--u)) var(--edge) 0; } .day:nth-child(n + 4) { display: none; } .day { padding: 0 calc(8 * var(--u)); } .day:first-child { padding-left: 0; } .day p { padding-bottom: calc(8 * var(--u)); } .slot { font-size: max(calc(18 * var(--u)), 13px); margin-bottom: calc(11 * var(--u)); }
-    .other .nm { top: var(--m); height: calc(36cqh + 20 * var(--u) - var(--m)); }
+    .other .nm { top: calc(var(--m) + 9 * var(--u)); height: calc(36cqh + 11 * var(--u) - var(--m)); }
     .other picture { right: -9cqw; bottom: calc(52 * var(--u)); width: min(84cqw, 64cqh); }
     .other .say { bottom: max(calc(76 * var(--u)), calc(18 * var(--u) + 46px)); gap: calc(14 * var(--u)); } .other .say p { font-size: calc(25 * var(--u)); } .other .do { font-size: max(calc(18 * var(--u)), 13px); } .other .at { left: var(--m); bottom: calc(18 * var(--u)); }
   }
   @container (max-aspect-ratio: 74/100) { /* a tall phone: the bell stands in the middle, the words go under it */
-    .other picture { right: 50%; transform: translateX(50%); bottom: calc(130 * var(--u)); width: min(112cqw, 74cqh); }
+    .other picture { right: 50%; transform: translateX(50%); bottom: calc(130 * var(--u)); width: min(112cqw, 106cqh - 265 * var(--u)); } /* as large as fits between the words and the box of the name; the knob is 60% of the width above the foot */
     .other .say { right: var(--m); grid-template-columns: 1fr auto; align-items: center; } .other .say p { font-size: calc(29 * var(--u)); }
   }
 </style>

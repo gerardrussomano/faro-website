@@ -26,7 +26,7 @@ const FULL = 6000; // grams that fill a bar
           <li>
             <button type="button" data-add={c.id}>
               <picture><source type="image/avif" srcset={c.avif} sizes="(max-aspect-ratio: 105/100) 34vw, 17vw" /><img src={c.webp} alt="" width="1000" height="800" loading="lazy" decoding="async" /></picture>
-              <b>{c.name}</b> <span data-price>{shop.weight}, {euro(c.price)}</span><span class="hidden">, {t.add}</span>
+              <b>{c.name}</b> <span data-price>{shop.weight}, {euro(c.price)}</span><span class="hidden" data-more>, {t.add}</span>
             </button>
           </li>
         ))}
@@ -48,26 +48,27 @@ const FULL = 6000; // grams that fill a bar
         </ul>
       </div>
     </div>
+    <p class="after"><span>{t.after}</span> <span>{t.faro}</span></p>
     <template data-row><li><p><b></b> <span></span></p><span class="cents"></span><span class="state"></span></li></template>
   </div>
   <p class="hidden" role="status" data-news></p>
-  <p class="after"><span>{t.after}</span> <span>{t.faro}</span></p>
 </section>
 
 <style>
-  .counter { position: relative; z-index: 2; background: var(--first); color: var(--ink); --text: var(--ink); --head: calc(var(--top) * 2 + var(--size-name) + 14px); padding-bottom: 26svh; }
+  .counter { position: relative; z-index: 2; background: var(--first); color: var(--ink); --text: var(--ink); --head: calc(var(--top) * 2 + var(--size-name) + 14px); padding-bottom: 18svh; }
   :global(html:not(.js)) .try { display: none; }
   .counter :focus-visible { outline-color: var(--ink); }
   .intro { padding: 15svh var(--edge) 9svh; display: grid; grid-template-columns: 1.35fr 1fr; align-items: end; gap: 6vw; }
-  .intro h2 { max-width: 10.5em; } .intro p { font-size: var(--size-lead); line-height: 1.38; max-width: 24em; padding-bottom: .3em; }
+  .intro h2 { max-width: 10.5em; } .intro p { font-size: var(--size-lead); line-height: 1.38; max-width: 24em; padding-bottom: .3em; text-wrap: balance; }
 
   /* One counter with two sides. --k is one unit of a 1440 x 760 drawing. */
-  .box { --k: min(calc(100vw / 1440), calc((100svh - var(--head)) / 780)); position: relative; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); min-height: calc(100svh - var(--head)); }
+  .box { --k: min(calc(100vw / 1440), calc((100svh - var(--head)) / 780)); position: relative; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: minmax(calc(100svh - var(--head)), auto) auto; }
   .front { background: #b9d3a6; color: #12301f; font: 430 max(calc(17 * var(--k)), 14px)/1.35 'Hepta Slab', Rockwell, 'Roboto Slab', serif; display: flex; flex-direction: column; padding: calc(26 * var(--k)) 0 0 var(--edge); }
   .shop { display: flex; justify-content: space-between; align-items: baseline; padding-right: calc(26 * var(--k)); font-size: calc(23 * var(--k)); font-weight: 700; } .shop span { font-size: max(calc(17 * var(--k)), 14px); font-weight: 430; }
   .front h3 { font-family: inherit; font-size: calc(54 * var(--k)); font-weight: 800; line-height: 1; letter-spacing: -.035em; margin: calc(12 * var(--k)) 0 0 -.03em; }
   .front ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); flex: 1; align-content: space-evenly; padding-right: calc(26 * var(--k)); gap: calc(8 * var(--k)); }
   .front li button { display: block; width: 100%; padding: 0 0 calc(8 * var(--k)); border: 0; background: none; text-align: left; cursor: pointer; border-radius: 4px; }
+  .front li button { position: relative; } .front li button:focus-visible { outline: 0; } .front li button:focus-visible::after { content: ''; position: absolute; inset: 3px 0 0 -6px; outline: 3px solid var(--ink); border-radius: 3px; } /* wider than the button but not higher, or it runs through the words above */
   .front li picture { display: block; margin: 0 calc(-22 * var(--k)) calc(-14 * var(--k)); transition: transform var(--tap); } .front li img { width: 100%; height: auto; }
   .front li button:active picture { transform: translateY(3px); }
   .front li b { display: block; font-size: max(calc(20 * var(--k)), 15px); font-weight: 700; } .front li span[data-price] { display: block; }
@@ -79,7 +80,8 @@ const FULL = 6000; // grams that fill a bar
   .order { padding: .6em 1.15em; background: #b9d3a6; color: #12301f; border-radius: 3px; } .order:hover:not(:disabled) { background: #d3e6c4; } .order:active:not(:disabled) { background: #9dbd86; } .order:disabled { background: none; box-shadow: inset 0 0 0 1.5px #7d9a78; color: #b3c9ab; cursor: default; }
   .undo { background: none; color: inherit; text-decoration: underline; text-underline-offset: .22em; padding: 0; }
 
-  .back { background: #f6f8f6; color: var(--ink); font: 460 max(calc(18 * var(--k)), 15px)/1.35 var(--body); display: flex; flex-direction: column; padding: calc(26 * var(--k)) var(--edge) calc(26 * var(--k)) calc(40 * var(--k)); }
+  .back { background: #f6f8f6; color: var(--ink); font: 460 max(calc(18 * var(--k)), 15px)/1.35 var(--body); display: flex; flex-direction: column; padding: calc(26 * var(--k)) var(--edge) calc(26 * var(--k)) calc(40 * var(--k));
+    grid-area: 1 / 2 / 3 / 3; align-self: start; min-height: calc(100svh - var(--head)); position: sticky; top: var(--head); } /* it stays while the words beside it say what it is */
   .today { display: flex; justify-content: space-between; align-items: flex-end; border-bottom: 2px solid; padding-bottom: calc(12 * var(--k)); }
   .today p:first-child { font-size: max(calc(24 * var(--k)), 17px); font-weight: 640; line-height: 1.2; } .today span { display: block; font-size: max(calc(18 * var(--k)), 15px); font-weight: 460; }
   .sum { font: 300 calc(84 * var(--k))/.8 var(--display); letter-spacing: -.03em; font-variant-numeric: lining-nums tabular-nums; }
@@ -103,27 +105,28 @@ const FULL = 6000; // grams that fill a bar
   /* The order on its way across the counter. */
   .box :global(.docket) { position: absolute; z-index: 3; left: 0; top: 0; padding: .7em 1em; background: #fff; color: var(--ink); font: 600 max(calc(18 * var(--k)), 15px)/1.3 var(--body); box-shadow: 0 6px 18px rgb(13 28 34 / .28); pointer-events: none; max-width: 40%; }
 
-  .after { padding: 20svh var(--edge) 0; max-width: calc(24em + var(--edge)); font: 300 clamp(30px, 3.1vw, 62px)/1.16 var(--display); letter-spacing: -.015em; text-wrap: balance; } .after span + span { display: block; margin-top: .7em; }
+  .after { grid-area: 2 / 1; display: flex; flex-direction: column; justify-content: center; min-height: calc(100svh - var(--head)); padding: 0 calc(40 * var(--k)) 0 var(--edge); font: 300 clamp(28px, 2.6vw, 54px)/1.2 var(--display); letter-spacing: -.012em; text-wrap: balance; } .after span + span { display: block; margin-top: .7em; }
 
   @media (max-aspect-ratio: 105/100) {
-    .intro { display: block; padding: 11svh var(--edge) 7svh; } .intro p { margin-top: 1em; text-wrap: balance; } .basket p { text-wrap: balance; }
-    .box { --k: min(calc(100vw / 390), calc((100svh - var(--head)) / 752)); grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; min-height: calc(100svh - var(--head)); }
+    .intro { display: block; padding: 11svh var(--edge) 7svh; } .intro p { margin-top: 1em; } .basket p { text-wrap: balance; }
+    .box { --k: min(calc(100vw / 390), calc((100svh - var(--head)) / 752)); grid-template-columns: minmax(0, 1fr); grid-template-rows: none; }
     .front { font-size: max(calc(13 * var(--k)), 13px); padding-top: calc(12 * var(--k)); line-height: 1.25; } .shop { font-size: max(calc(15 * var(--k)), 14px); padding-right: var(--edge); } .shop span { font-size: max(calc(13 * var(--k)), 13px); } .front h3 { font-size: calc(29 * var(--k)); margin-top: calc(4 * var(--k)); }
     .front ul { padding-right: var(--edge); gap: calc(3 * var(--k)) calc(10 * var(--k)); padding-block: calc(4 * var(--k)) calc(6 * var(--k)); } .front li picture { width: calc(118 * var(--k)); margin: 0 calc(-6 * var(--k)) calc(-7 * var(--k)); } .front li span { font-kerning: none; } .front li b { font-size: max(calc(13.4 * var(--k)), 13.4px); letter-spacing: -.02em; } .front li button { padding-bottom: calc(4 * var(--k)); }
     .basket { min-height: calc(66 * var(--k)); padding: 8px var(--edge); font-size: max(calc(14 * var(--k)), 13px); } .basket div { gap: .8em; } .order { padding-inline: min(1.15em, 3.6vw); }
-    .back { padding: calc(12 * var(--k)) var(--edge) calc(10 * var(--k)); font-size: max(calc(15 * var(--k)), 13.5px); }
+    .back { grid-area: auto; position: static; min-height: 0; padding: calc(12 * var(--k)) var(--edge) calc(14 * var(--k)); font-size: max(calc(15 * var(--k)), 13.5px); }
     .today { padding-bottom: calc(7 * var(--k)); } .today p:first-child { font-size: max(calc(17 * var(--k)), 16px); } .today span { font-size: max(calc(14 * var(--k)), 13px); } .sum { font-size: calc(46 * var(--k)); }
-    ol { min-height: calc(56 * var(--k)); } ol :global(li) { min-height: calc(56 * var(--k)); gap: calc(10 * var(--k)); grid-template-columns: 1fr auto calc(112 * var(--k)); } ol :global(li:nth-child(n + 2):not([data-open])) { display: none; } ol :global(li p) { padding: calc(5 * var(--k)) 0 calc(7 * var(--k)); }
+    ol { min-height: calc(56 * var(--k)); } ol :global(li) { min-height: calc(56 * var(--k)); gap: calc(10 * var(--k)); grid-template-columns: 1fr auto max(calc(112 * var(--k)), min(7.5em, 30vw)); } ol :global(li button) { margin-block: 6px; } ol :global(li:nth-child(n + 2):not([data-open])) { display: none; } ol :global(li p) { padding: calc(5 * var(--k)) 0 calc(7 * var(--k)); }
     .room { padding-top: calc(8 * var(--k)); } .room h3 { font-size: max(calc(15 * var(--k)), 15px); margin-bottom: 0; }
-    .room ul { display: grid; grid-template-columns: 1fr 1fr; column-gap: calc(20 * var(--k)); } .room li { grid-template-columns: 1fr auto; min-height: max(calc(47 * var(--k)), 2.75em); align-content: start; row-gap: calc(3 * var(--k)); column-gap: 6px; padding-top: calc(3 * var(--k)); } .left { order: 0; min-width: 0; } .bar { grid-column: 1 / -1; height: calc(6 * var(--k)); }
-    .room button { left: 0; right: 0; top: auto; bottom: 0; transform: none; min-height: max(calc(22 * var(--k)), 18px); line-height: 1; font-size: max(calc(12.5 * var(--k)), 13px); padding: 0; } .room button::after { inset: -14px 0 -12px; }
+    .room ul { display: grid; grid-template-columns: 1fr 1fr; column-gap: calc(20 * var(--k)); } .room li { grid-template-columns: 1fr auto; min-height: max(calc(54 * var(--k)), 52px); align-content: start; row-gap: calc(3 * var(--k)); column-gap: 6px; padding-top: calc(3 * var(--k)); } .left { order: 0; min-width: 0; } .bar { grid-column: 1 / -1; height: calc(6 * var(--k)); }
+    .room button { left: 0; right: 0; top: auto; bottom: 0; transform: none; min-height: 32px; line-height: 1; font-size: max(calc(12.5 * var(--k)), 13px); padding: 0; } .room button::after { inset: -14px 0 -12px; }
+    .room li:global(.low) { min-height: 66px; }
     .box :global(.docket) { max-width: 70%; }
     .room b { white-space: nowrap; }
-    .after { padding-top: 14svh; font-size: clamp(28px, 7.6vw, 52px); }
+    .after { grid-area: auto; min-height: 0; padding: 4.5svh var(--edge) 0; font-size: clamp(22px, 5.9vw, 44px); }
   }
   @media (max-height: 560px) and (min-aspect-ratio: 105/100) { /* a phone on its side, or a page zoomed in: the counter is taller than the window, and nothing shrinks to fit */
     .intro { padding: 24svh var(--edge) 12svh; gap: 5vw; } .intro h2 { font-size: 36px; } .intro p { font-size: 18px; }
-    .box { --k: calc(100vw / 1000); min-height: 0; } .front, .back { font-size: 14px; padding-top: 14px; } .back { padding-left: 18px; }
+    .box { --k: calc(100vw / 1000); grid-template-rows: none; } .front, .back { font-size: 14px; padding-top: 14px; } .back { grid-area: auto; align-self: stretch; min-height: 0; position: relative; top: 0; padding-left: 18px; } .after { grid-area: auto / 1 / auto / -1; min-height: 0; padding: 20svh var(--edge) 0; max-width: calc(24em + var(--edge)); }
     .shop { font-size: clamp(13px, 2.4vw, 17px); white-space: nowrap; padding-right: 14px; } .shop span { font-size: clamp(12px, 2vw, 13px); letter-spacing: -.02em; } .front h3 { font-size: clamp(24px, 4.4vw, 36px); margin-top: 6px; } .front ul { grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 10px 12px; padding-block: 8px 12px; } .front li b { font-size: clamp(14px, 2.4vw, 15px); letter-spacing: -.02em; } .front li span { font-size: 13px; white-space: nowrap; letter-spacing: -.02em; }
     .front li picture { margin: 0 -6px -8px; } .basket { flex-wrap: wrap; gap: 6px 1em; padding-block: 10px; } .basket div { margin-left: auto; }
     .today p:first-child { font-size: 17px; } .today span { font-size: 14px; } .sum { font-size: 42px; } .room h3 { font-size: 16px; } .room { padding-top: 14px; }

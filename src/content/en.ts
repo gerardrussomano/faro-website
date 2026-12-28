@@ -25,7 +25,7 @@ export const en = {
     headline: 'Sailors know a lighthouse by its flash.',
     noScript: 'With JavaScript running, you can type your business name here and see its own flash, and a sketch of a homepage that carries it.',
     describe: 'The whole lens at night, eight panels of cut glass in a steel frame, with the lamp lit.',
-    name: 'On a website, your name, your colours and your pictures do that job. Type your business name to see it flash, just for fun, and to get a sketch of a homepage.', namePlaceholder: 'Your business',
+    name: 'Customers know a business by its name, its colours and its pictures. Type your business name to see its flash, just for fun, and to get a sketch of a homepage.', namePlaceholder: 'Your business name',
     trade: 'Your trade',
     trades: { bakery: 'Bakery or café', table: 'Restaurant', hair: 'Hair or beauty', build: 'Building or home repairs', shop: 'Shop', practice: 'Practice or clinic', other: 'Something else' },
     sketch: 'Sketch my homepage',
@@ -34,6 +34,8 @@ export const en = {
     /** The rhythm in words: "Two short flashes, one long, then four seconds of dark." */
     rhythm: { counts: ['', 'one', 'two', 'three', 'four', 'five'], short: 'short', long: 'long', flash: 'flash', flashes: 'flashes', dark: 'then {n} seconds of dark', ours: 'This is the flash for Faro: ' },
     result: 'This is a sketch, made from your name and trade. Your real site starts with the intake form.',
+    /** Said when somebody taps a button in the sketch. */
+    only: 'This is only a sketch, so nothing in it works yet. Your real site starts with the intake form.',
     go: 'Start the intake form for {name}',
     seen: 'A sketch of a homepage for {name}: {what}',
     kinds: {
@@ -56,7 +58,7 @@ export const en = {
     place: 'Place the order', empty: 'Clear', emptyAll: 'Clear the order',
     placed: 'Order {n} is in. We are cutting it now.', isReady: 'Order {n} is ready to collect.',
     today: 'Today', orders: '{n} orders', cutting: ', {n} being cut', order: 'Order {n}', ready: 'Mark as ready', states: { cutting: 'Being cut', ready: 'Ready', collected: 'Collected' },
-    stock: 'In the cheese room', none: 'None left', no: 'no', needsJs: 'Ordering here needs JavaScript, and it is not running in your browser.', fetch: 'Fetch more', fetched: '{cheese} is back: {w} in the cheese room.',
+    stock: 'In the cheese room', none: 'None left', no: 'no', needsJs: 'Ordering here needs JavaScript, and it is not running in your browser.', fetch: 'Fetch more', fetched: '{cheese}: now {w} in the cheese room.',
     label: 'Example business',
     arrived: 'Order {n} has arrived at the owner’s side. Left in the cheese room: {stock}. Today’s total is now {total}.',
     after: 'If someone has told you that you need an ERP, this is what they mean: one place that shows your orders, your stock and what you sold today.',
@@ -78,7 +80,7 @@ export const en = {
       { ask: 'What should a visitor do next?', say: 'order online, collect in the shop' },
     ],
     // ~struck words~ and [what is written above them]
-    draft: '~Discover our curated selection of six artisan~[Six] cheeses, ~lovingly~ cut while you wait. |Open ~six days a week.~[Tuesday to Saturday.] Order online and collect in the shop.',
+    draft: '~Discover our curated selection of six artisan~[Six] cheeses, ~lovingly~ cut while you wait. |Open ~six days a week.~[Tuesday to Saturday.] Order online and collect in\u00a0the\u00a0shop.',
     notes: ['Any shop could say this.', 'Closed on Sunday and Monday, so that is five.'],
     site: { headline: ['Six cheeses,', 'cut while', 'you wait.'], text: 'Open Tuesday to Saturday. Order online and collect in the shop.' },
     describe: 'An example. The owner’s answers: {answers}. The first draft: “{draft}” Someone at Faro corrects it to: “{final}” That text is then on the shop’s website.',
@@ -100,7 +102,7 @@ export const en = {
     send: 'Send my answers', sending: 'Sending your answers',
     privacy: 'What happens to your answers',
     wrong: { business: 'Type the name of your business.', does: 'Say in a few words what you do or sell.', email: 'Type your email address, for example name@business.com.' },
-    incomplete: 'This address is not complete. It should look like name@business.com.',
+    incomplete: 'There is a mistake in this address. It should look like name@business.com.',
     closed: 'This form is not connected yet, so it cannot send anything.',
     notSent: 'Nothing was sent, because this form is not connected yet. Your answers are still on this page.',
     failed: 'Your answers did not arrive. They are still here, so you can send them again.',

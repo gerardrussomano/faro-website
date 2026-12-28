@@ -28,6 +28,7 @@ const wave = ['M0 6C22 2 46 8 70 4S92 6 100 5', 'M0 5C18 8 40 3 62 6S88 3 100 5'
 const moment = (b: { at?: number; for?: number }) => `--at:${b.at!.toFixed(4)};--for:${b.for!.toFixed(4)}`;
 ---
 <section class="how" data-scene="how" aria-labelledby="how-title">
+  <div class="board">
   <div class="intro">
     <h2 id="how-title">{t.headline}</h2>
     <p>{t.lead}</p>
@@ -39,12 +40,12 @@ const moment = (b: { at?: number; for?: number }) => `--at:${b.at!.toFixed(4)};-
     <div class="desk" data-desk>
       <div class="sheet" data-sheet data-state="2" role="img" aria-label={label}>
         <p class="top"><b>{shop.name}</b><span>{t.label}</span></p>
-        <div class="answers">{t.answers.map((a) => <p><span>{a.ask}</span> <b>{a.say}</b></p>)}</div>
+        <div class="answers">{t.answers.map((a, i) => <p style={`--n:${i}`}><span>{a.ask}</span> <b>{a.say}</b></p>)}</div>
         <div class="draft">
           <p class="text">{bits.map((b, i) => b.kind === 'turn' ? <br /> : b.kind === 'plain' ? <>{b.text} </> : <><span class="struck" style={moment(b)}>{b.over && <em class:list={["hand", { long: b.over.text.length > 9 }]} style={moment(b.over)}>{b.over.text}</em>}{b.text}<svg class:list={{ last: b.last }} viewBox="0 0 100 10" preserveAspectRatio="none"><path d={wave[i % 3]} /></svg></span> </>)}</p>
           {notes.map((n) => <p class="note hand" style={moment(n)}>{n.text}</p>)}
         </div>
-        <div class="live">
+        <div class="live" data-page>
           <p class="name">{shop.name} <span>{t.label}</span></p>
           <p class="line">{t.site.headline.map((l) => <span>{l}</span>)}</p>
           <p class="more">{t.site.text}</p>
@@ -53,19 +54,21 @@ const moment = (b: { at?: number; for?: number }) => `--at:${b.at!.toFixed(4)};-
       </div>
     </div>
   </div>
+  </div>
 </section>
 
 <style>
   .how { position: relative; z-index: 2; background: var(--mist); color: var(--ink); --head: calc(var(--top) * 2 + var(--size-name) + 14px); padding-bottom: 12svh; }
-  .intro { padding: 0 var(--edge) 10svh; } .intro h2 { max-width: 12em; } .intro p { margin-top: 1.1em; font-size: var(--size-lead); line-height: 1.38; text-wrap: balance; }
-  .work { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr); gap: 5vw; padding: 0 var(--edge); }
-  ol { grid-area: 1 / 1; padding: 0 0 14svh; } li { min-height: 92svh; display: flex; flex-direction: column; justify-content: center; }
+  /* The sheet lies there, still empty, beside the headline. So the work begins with what is said about it. */
+  .board { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr); column-gap: 5vw; padding: 0 var(--edge); } .work { display: contents; }
+  .intro { grid-area: 1 / 1; min-height: 92svh; display: flex; flex-direction: column; justify-content: center; } .intro h2 { max-width: 12em; } .intro p { margin-top: 1.1em; font-size: var(--size-lead); line-height: 1.38; text-wrap: balance; }
+  ol { grid-area: 2 / 1; padding: 0 0 14svh; } li { min-height: 92svh; display: flex; flex-direction: column; justify-content: center; }
   h3 { font: 300 clamp(40px, 5.3vw, 110px)/1 var(--display); letter-spacing: -.022em; } li p { margin-top: .8em; max-width: 25em; font-size: var(--size-lead); line-height: 1.38; text-wrap: balance; }
-  .desk { grid-area: 1 / 2; }
+  .desk { grid-area: 1 / 2 / 3 / 3; }
   .sheet { --p: 1; position: sticky; top: var(--head); height: calc(100svh - var(--head) - var(--edge) * .6); container-type: size; overflow: hidden; background: #fbfcfa; color: var(--ink); }
   .sheet > * { --u: min(calc(100cqw / 700), calc(100cqh / 760)); position: absolute; left: calc(46 * var(--u)); right: calc(46 * var(--u)); }
   .top { top: calc(30 * var(--u)); display: flex; justify-content: space-between; font-size: max(calc(18 * var(--u)), 14px); } .top b { font-weight: 640; } .top span { color: var(--day-quiet); }
-  .answers { top: calc(86 * var(--u)); font-size: max(calc(26 * var(--u)), 15px); line-height: 1.3; } .answers p + p { margin-top: calc(13 * var(--u)); } .answers span { display: block; font-size: max(calc(17 * var(--u)), 13px); color: var(--day-quiet); } .answers b { font-weight: 520; }
+  .answers { top: calc(86 * var(--u)); font-size: max(calc(26 * var(--u)), 15px); line-height: 1.3; } .answers p + p { margin-top: calc(13 * var(--u)); } .answers span { display: block; font-size: max(calc(17 * var(--u)), 13px); color: var(--day-quiet); } .answers p { border-bottom: 1px solid rgb(13 28 34 / .24); padding-bottom: calc(3 * var(--u)); } .answers b { display: block; font-weight: 520; clip-path: inset(-10% 0 -10% 0); transition: clip-path .7s var(--heavy) calc(var(--n, 0) * .16s); } .sheet[data-state='-1'] .answers b { clip-path: inset(-10% 100% -10% 0); }
   .draft { top: calc(336 * var(--u)); padding-top: calc(8 * var(--u)); clip-path: inset(0 -10% 100% -10%); transition: clip-path .8s var(--heavy); }
   .text br { display: none; } .text { font: 380 calc(39 * var(--u))/1.86 var(--display); letter-spacing: -.008em; text-wrap: pretty; }
   .struck { position: relative; display: inline-block; line-height: 1; }
@@ -79,40 +82,40 @@ const moment = (b: { at?: number; for?: number }) => `--at:${b.at!.toFixed(4)};-
   .live { inset: 0 !important; padding: calc(30 * var(--u)) calc(46 * var(--u)); background: #b9d3a6; color: #12301f; font: 430 calc(23 * var(--u))/1.4 'Hepta Slab', Rockwell, 'Roboto Slab', serif; clip-path: inset(100% 0 0); transition: clip-path 1s var(--heavy); }
   :global(html.js:not(.shop-near)) .live { font-family: Rockwell, 'Roboto Slab', serif; }
   .name { display: flex; justify-content: space-between; align-items: baseline; font-weight: 700; } .name span { font-weight: 430; font-size: max(.8em, 13px); } .line { margin: calc(22 * var(--u)) 0 0 -.03em; font-size: calc(86 * var(--u)); white-space: nowrap; font-weight: 800; line-height: .97; letter-spacing: -.04em; } .line span { display: block; } .more { max-width: 21em; margin-top: calc(22 * var(--u)); }
-  .goods { position: absolute; left: calc(18 * var(--u)); right: 0; bottom: calc(18 * var(--u)); display: flex; } .goods picture { flex: none; width: min(262 * var(--u), (100cqw + 36 * var(--u)) / 3); margin-right: calc(-34 * var(--u)); } .goods img { width: 100%; height: auto; }
-  .sheet:not([data-state='0']) .draft { clip-path: inset(-10%); } .sheet[data-state='3'] .live { clip-path: inset(0); }
+  .goods { position: absolute; left: calc(18 * var(--u)); right: 0; bottom: calc(18 * var(--u)); display: flex; } .goods picture { flex: none; width: min(262 * var(--u), (100cqw + 36 * var(--u)) / 3); margin-right: calc(-34 * var(--u)); } .goods img { width: 100%; height: auto; } .live:global(.tight) { .goods { display: none; } .line { font-size: calc(38 * var(--u)); white-space: normal; } }
+  .sheet:not([data-state='0'], [data-state='-1']) .draft { clip-path: inset(-10%); } .sheet[data-state='3'] .live { clip-path: inset(0); }
 
   @media (max-aspect-ratio: 105/100) {
-    .intro { padding-bottom: 7svh; }
-    .work { display: block; padding: 0; } .how { --sheet: 51svh; } .desk { position: sticky; z-index: 1; top: var(--head); height: var(--sheet); } .work { display: flex; flex-direction: column; } .desk { order: -1; } .sheet { position: relative; top: 0; height: 100%; }
+    .board { display: block; padding: 0; } .intro { display: block; min-height: 0; padding: 0 var(--edge) 7svh; }
+    .how { --sheet: 51svh; } .desk { position: sticky; z-index: 1; top: var(--head); height: var(--sheet); } .work { display: flex; flex-direction: column; } .desk { order: -1; } .sheet { position: relative; top: 0; height: 100%; }
     ol { padding: 0 var(--edge) 6svh; } li { min-height: 68svh; justify-content: flex-start; padding-top: 6svh; } h3 { font-size: clamp(36px, 10vw, 80px); } li p { margin-top: .6em; }
     /* With a script the card and its caption stand still together. */
-    :global(.js) .work { height: calc(100svh - var(--head) + 235svh); } /* as long as the steps in how.ts */ :global(.js) .desk { flex: none; margin-bottom: calc(100svh - var(--sheet) - var(--head)); } /* room for the caption, so that both leave together */
+    :global(.js) .work { height: calc(100svh - var(--head) + 2.63 * max(100svh, 844px)); } /* 2.63 steps, as in how.ts */ :global(.js) .desk { flex: none; margin-bottom: calc(100svh - var(--sheet) - var(--head)); } /* room for the caption, so that both leave together */
     :global(.js) ol { position: sticky; top: calc(var(--head) + var(--sheet)); flex: none; height: calc(100svh - var(--sheet) - var(--head)); margin-top: calc((100svh - var(--sheet) - var(--head)) * -1); display: grid; padding-bottom: 0; }
     :global(.js) li { grid-area: 1 / 1; min-height: 0; padding-top: 4svh; opacity: 0; transition: opacity .14s; } :global(.js) li p { font-size: min(var(--size-lead), 3.5svh); }
-    :global(.js) .work:not([data-at]) li:first-child, .work[data-at='0'] li:nth-child(1), .work[data-at='1'] li:nth-child(2), .work[data-at='2'] li:nth-child(3), .work[data-at='3'] li:nth-child(4) { opacity: 1; transition: opacity .24s .12s; }
+    :global(.js) .work:not([data-at]) li:first-child, .work[data-at='-1'] li:nth-child(1), .work[data-at='0'] li:nth-child(1), .work[data-at='1'] li:nth-child(2), .work[data-at='2'] li:nth-child(3), .work[data-at='3'] li:nth-child(4) { opacity: 1; transition: opacity .24s .12s; }
   }
   @media (max-aspect-ratio: 50/100) { .how { --sheet: 55svh; } h3 { font-size: 12vw; } }
   /* The small sheet: the answers make room for the draft. For phones, upright or on their side. */
   @media (max-aspect-ratio: 105/100), (max-height: 560px) {
     .sheet > * { --u: min(calc(100cqw / 390), calc(100cqh / 400)); left: var(--edge); right: var(--edge); }
     .top { top: calc(14 * var(--u)); font-size: max(calc(15 * var(--u)), 13px); }
-    .answers { top: calc(64 * var(--u)); font-size: max(calc(21 * var(--u)), 14px); transition: opacity .3s; } .answers p + p { margin-top: calc(18 * var(--u)); } .answers span { font-size: max(calc(16 * var(--u)), 13px); } .sheet[data-state='0'] .draft { transition: clip-path .16s; } .sheet[data-state='0'] .answers { transition: opacity .3s .16s; } .sheet:not([data-state='0']) .answers { opacity: 0; }
+    .answers { top: calc(64 * var(--u)); font-size: max(calc(21 * var(--u)), 14px); transition: opacity .3s; } .answers p + p { margin-top: calc(18 * var(--u)); } .answers span { font-size: max(calc(16 * var(--u)), 13px); } .sheet[data-state='0'] .draft { transition: clip-path .16s; } .sheet[data-state='0'] .answers { transition: opacity .3s .16s; } .sheet:not([data-state='0'], [data-state='-1']) .answers { opacity: 0; }
     .draft { top: calc(44 * var(--u)); padding-top: calc(6 * var(--u)); } .text { font-size: calc(24.5 * var(--u)); line-height: 1.86; } .text br { display: inline; } .note { font-size: calc(17 * var(--u)); margin-top: calc(8 * var(--u)); } path { stroke-width: calc(2 * var(--u)); }
     .live { padding: calc(16 * var(--u)) var(--edge); font-size: calc(16 * var(--u)); } .line { margin-top: calc(10 * var(--u)); font-size: calc(49 * var(--u)); } .more { margin-top: calc(12 * var(--u)); }
     .struck .hand { font-size: max(.76em, 12px); }
     .goods { left: 0; bottom: calc(6 * var(--u)); } .goods picture { width: min(152 * var(--u), (100cqw + 26 * var(--u)) / 3); margin-right: calc(-20 * var(--u)); }
   }
   @media (max-height: 560px) and (min-aspect-ratio: 105/100) { /* a phone on its side, or a page zoomed in */
-    .work { grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 4vw; } h3 { font-size: 38px; } li p { font-size: 19px; }
+    .board { grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); column-gap: 4vw; } h3 { font-size: 38px; } li p { font-size: 19px; }
     .sheet > * { left: 18px; right: 18px; } .live { padding-inline: 18px; }
     .answers { font-size: max(calc(21 * var(--u)), 14px); line-height: 1.22; top: calc(52 * var(--u)); } .answers p + p { margin-top: calc(14 * var(--u)); }
     .text { font-size: max(calc(24.5 * var(--u)), 14px); line-height: 1.8; } .draft { top: 38px; } .note { font-size: max(calc(17 * var(--u)), 12px); line-height: 1.2; } .live { font-size: max(calc(16 * var(--u)), 13px); }
   }
   @media (max-height: 300px) and (min-aspect-ratio: 105/100) { .how { --head: 8px; } .draft { top: 34px; padding-top: 0; } .text { line-height: 1.72; } .name { font-size: 13px; white-space: nowrap; letter-spacing: -.02em; } .name span { font-size: 12px; } .note { margin-top: 4px; } .answers { top: 32px; } .more { display: none; } }
-  @media (prefers-reduced-motion: reduce) { .draft, .live, .answers { transition: none; } }
+  @media (prefers-reduced-motion: reduce) { .draft, .live, .answers, .answers b { transition: none; } }
   @media (max-width: 480px) and (min-aspect-ratio: 105/100) { /* a page zoomed in to 400%: the sheet takes the larger part, so that all of its text fits */
-    .work { grid-template-columns: minmax(0, 1fr) minmax(0, 1.85fr); gap: 3vw; } h3 { font-size: 25px; } li p { font-size: 15px; }
+    .board { grid-template-columns: minmax(0, 1fr) minmax(0, 1.85fr); column-gap: 3vw; } h3 { font-size: 25px; } li p { font-size: 15px; }
     .sheet { height: calc(100svh - 12px); top: 6px; } .sheet > * { left: 12px; right: 10px; } .top { top: 8px; font-size: 12px; white-space: nowrap; letter-spacing: -.01em; } .live .name { display: block; font-size: 14px; } .live .name span { display: block; font-size: 12px; } .draft { top: 36px; } .answers { top: 32px; line-height: 1.18; } .answers p + p { margin-top: 5px; }
     .text { font-size: 13.5px; line-height: 1.56; } .note { font-size: 12.5px; margin-top: 2px; } .struck .hand { font-size: 12.5px; } .live { padding: 10px 12px 8px; } .line { font-size: 26px; margin-top: 12px; }
   }

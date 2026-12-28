@@ -38,6 +38,7 @@ export class Stage {
   readonly info = {
     mode: 'still', renderer: '', frames: [] as number[],
     angle: () => this.turn.angle,
+    lamp: () => this.heat ** 3,
     hold: (angle: number) => { this.turn.hold(angle); this.dirty = true; this.wake(); },
   };
 
@@ -89,7 +90,7 @@ export class Stage {
     this.bind();
     this.draw();
     this.canvas.classList.add('on');
-    this.info.mode = 'live';
+    this.info.mode = 'live'; this.heat = 1; this.cold = 0;
     document.documentElement.dataset.lens = 'live';
     this.paint(); this.offer();
     this.lastT = performance.now();
@@ -180,6 +181,7 @@ export class Stage {
     pad.addEventListener('pointerdown', (e) => {
       if (!e.isPrimary) { turn.cancel(); return; } // a second finger: that is a pinch
       if (e.button || !this.offered) return;
+      getSelection()?.removeAllRanges(); // or the browser drags the selected words instead
       turn.grab(); this.lastX = e.clientX; this.first = e.pointerType === 'mouse' ? null : 0; pad.setPointerCapture(e.pointerId); this.wake();
     });
     pad.addEventListener('pointermove', (e) => {
@@ -216,9 +218,9 @@ export class Stage {
    */
   private paint = () => {
     const s = (a: number, b: number) => { const t = Math.min(1, Math.max(0, (this.hero - a) / (b - a))); return String(t * t * (3 - 2 * t)); };
-    const live = !!this.lens && this.info.mode === 'live', burns = this.warm(Number(live ? s(0.5, 0.62) : s(0.02, 0.27)));
-    this.glow = burns * (1 - Number(s(0.72, 0.84)));
-    this.dark.style.opacity = live ? String(Math.max(Number(s(0.86, 1)), this.cold * 0.95)) : s(0.86, 1);
+    const live = !!this.lens && this.info.mode === 'live', stays = 1 - Number(s(0.72, 0.84)), burns = this.warm(Number(live ? s(0.5, 0.62) : s(0.02, 0.27)), stays, live);
+    this.glow = burns * stays;
+    this.dark.style.opacity = s(0.86, 1);
     if (live) return;
     this.seam.style.transform = `scaleY(${Math.min(1, this.hero * 12)})`; // night is on the edge before the edge is in sight
     this.ember.style.opacity = this.hero < 0.66 ? String(Math.min(Number(s(0, 0.13)), 1 - this.cold)) : String(Math.min(1 - this.cold, 1 - Number(s(0.72, 0.84))));
@@ -231,12 +233,16 @@ export class Stage {
   private heat = 0; private cold = 0; private paintedAt = 0; private warming = 0;
   /**
    * The scroll says how brightly the lamp should burn, but a filament needs about half a second to get there.
-   * At a normal pace nobody notices. Whoever races past sees the night: the lamp only strikes once they slow down.
+   * Whoever races past sees the night: the lamp goes out while it is out of sight, and only strikes once they
+   * slow down. The live lens is lit by its own turning, so there the lamp simply burns unless someone races.
    */
-  private warm(want: number) {
-    const now = performance.now(), dt = this.cold && !racing() ? Math.min((now - this.paintedAt) / 1000, 0.1) : 0; this.paintedAt = now;
-    this.heat = calm.matches ? 1 : Math.min(Math.cbrt(want), this.heat + dt / 0.65);
-    const v = Math.min(want, this.heat ** 3); this.cold = want - v > 0.004 ? want - v : 0;
+  private warm(want: number, stays: number, live: boolean) {
+    const now = performance.now(), dt = Math.min((now - this.paintedAt) / 1000, 0.1), fast = racing(), was = this.heat; this.paintedAt = now;
+    if (calm.matches) this.heat = 1;
+    else if (fast && want * stays < 0.02) this.heat = live ? Math.max(0, this.heat - dt / 0.2) : 0;
+    else this.heat = Math.min(live ? 1 : Math.cbrt(want), this.heat + (this.cold && !fast ? dt / 0.65 : 0));
+    const v = live ? want * this.heat ** 3 : Math.min(want, this.heat ** 3), left = live ? 1 - this.heat ** 3 : want - v; this.cold = left > 0.004 ? left : 0;
+    if (live && this.heat !== was) { this.dirty = true; this.wake(); }
     if (this.cold && !this.warming) this.warming = requestAnimationFrame(() => { this.warming = 0; this.paint(); });
     return v;
   }
@@ -277,6 +283,6 @@ export class Stage {
   private draw() {
     if (!this.lens) return;
     this.dirty = false;
-    this.lens.render(heroShot(this.frame, this.hero, this.turn.angle, nightfall(this.frame, innerHeight)));
+    this.lens.render({ ...heroShot(this.frame, this.hero, this.turn.angle, nightfall(this.frame, innerHeight)), lamp: this.info.mode === 'live' ? this.heat ** 3 : 1 });
   }
 }

@@ -18,7 +18,13 @@ export function runs(p: boolean[]) {
   return out;
 }
 export const tidy = (name: string) => name.normalize('NFKC').replace(/\s+/g, ' ').trim();
+/** The flash of Faro stands on the page before anybody types. A visitor whose name would get the same one gets it the other way round, so that something changes. */
+const HOUSE = 'faro';
 export function rhythmOf(name: string): Rhythm {
+  const own = pick(name), same = tidy(name).toLowerCase() !== HOUSE && String(own.flashes) === String(pick(HOUSE).flashes);
+  return same ? { ...own, flashes: [...own.flashes].reverse() } : own;
+}
+function pick(name: string): Rhythm {
   let h = 0x811c9dc5;
   for (const c of tidy(name).toLowerCase()) { h ^= c.codePointAt(0)!; h = Math.imul(h, 0x01000193) >>> 0; }
   h ^= h >>> 15; h = Math.imul(h, 0x2c1b3c6d) >>> 0; h = (h ^ (h >>> 12)) >>> 0;

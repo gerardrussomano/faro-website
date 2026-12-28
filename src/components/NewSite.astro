@@ -12,7 +12,7 @@ const cheeses = await Promise.all(shop.cheeses.map(async (c) => {
   return { ...c, avif: avif.srcSet.attribute, webp: webp.src };
 }));
 ---
-<div class="new beam-fan" data-beam>
+<div class="new beam-fan" data-beam data-page>
   <p class="shop">{shop.name}</p>
   <h3>{t.headline.map((l, i) => <><span>{l}</span>{i < 2 && ' '}</>)}</h3>
   <div class="info">
@@ -80,6 +80,7 @@ const cheeses = await Promise.all(shop.cheeses.map(async (c) => {
     .info { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: start; } .info > * { flex: none; white-space: nowrap; } .call { margin-top: 0; }
     picture { width: calc(244 * var(--n)); margin: calc(1 * var(--n)) 0 calc(-18 * var(--n)) calc(-60 * var(--n)); }
   }
+  .new:global(.tight) { picture { display: none; } h3 { font-size: calc(36 * var(--n)); line-height: 1.1; white-space: normal; } h3 span { display: inline; } .info { display: block; } .info > * { white-space: normal; } ul { row-gap: .4em; } }
   /* Standing still on an upright screen: the old page first, then the new one whole. */
   @media (max-aspect-ratio: 105/100) and (prefers-reduced-motion: reduce) { .new { clip-path: none; } }
   @media (max-aspect-ratio: 105/100) { :global(html:not(.js)) .new { clip-path: none; } }
