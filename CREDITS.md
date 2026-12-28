@@ -29,7 +29,7 @@
 | Asset | Source | Licence |
 |---|---|---|
 | Bagel Fat One, Young Serif, Shrikhand, Bodoni Moda, Big Shoulders, Atkinson Hyperlegible Next, Anybody | Fontsource packages of the same names, latin and latin-ext subsets | SIL Open Font License 1.1 |
-| Bread, plate with cutlery, spirit level (`src/assets/sketch/`) | Made for this project with `scripts/render/props.py` | Belongs to the project |
+| Bread, plate with cutlery, spirit level, counter bell (`src/assets/sketch/`) | Made for this project with `scripts/render/props.py` | Belongs to the project |
 | Paper bag, hair | Drawn for this project in SVG and canvas | Belongs to the project |
 | Whole lens at night (`src/assets/stills/whole-*`) | Rendered from this project's own lens with `scripts/stills.mjs` | Belongs to the project |
 | Sea and lamp room windows at dawn (`src/assets/stills/dawn-*`) | Rendered for this project with `scripts/render/sea.py` in Blender. No downloaded models or textures | Belongs to the project |

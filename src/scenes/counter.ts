@@ -42,7 +42,7 @@ export function counter() {
   };
   /** Carries the order across the counter, then lets the owner's side know. */
   const send = (o: Order) => {
-    const arrive = () => { onItsWay = null; back(); news.textContent = t.arrived.replace('{n}', String(o.n)).replace('{stock}', o.lines.map(([id]) => `${name(id)} ${till.stock.get(id) ? weight(till.stock.get(id)!) : t.none.toLowerCase()}`).join(', ')).replace('{total}', euro(till.cents / 100)); };
+    const arrive = () => { onItsWay = null; back(); news.textContent = t.arrived.replace('{n}', String(o.n)).replace('{stock}', o.lines.map(([id]) => `${till.stock.get(id) ? weight(till.stock.get(id)!) : t.no} ${name(id)}`).join(', ')).replace('{total}', euro(till.cents / 100)); };
     if (calm.matches) return arrive();
     const slip = document.createElement('p'); slip.className = 'docket'; slip.textContent = `${t.order.replace('{n}', String(o.n))}: ${euro(o.cents / 100)}`; slip.setAttribute('aria-hidden', 'true'); box.append(slip);
     const at = box.getBoundingClientRect(), from = place.getBoundingClientRect(), to = orders.getBoundingClientRect();

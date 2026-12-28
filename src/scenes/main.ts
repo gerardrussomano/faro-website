@@ -10,7 +10,7 @@ import { rush } from './rush';
 import { intake } from './intake';
 
 const stage = new Stage();
-const top = document.querySelector('[data-top]')!;
+const top = document.querySelector<HTMLElement>('[data-top]')!;
 const mm = gsap.matchMedia();
 
 // Everything inside is undone by itself if the visitor asks for less motion while here.
@@ -30,7 +30,7 @@ counter();
 how(mm);
 intake();
 place();
-rush();
+rush(() => stage.glow);
 
 // The fixed name and intake link appear once the opening's own have left the screen. On an upright screen the lens fills the width, so there they wait until the lamp is out.
 const upright = matchMedia('(max-aspect-ratio: 105/100)');
@@ -43,8 +43,9 @@ ScrollTrigger.create({ trigger: '[data-scene="counter"]', start: () => `top top+
 ScrollTrigger.create({ trigger: '[data-scene="counter"]', start: () => `top top+=${high() / 2}`, end: 99999999, toggleClass: { targets: top, className: 'on-day' } });
 ScrollTrigger.create({ trigger: '.pass h2', start: () => `top top+=${high() * 1.6}`, end: 99999999, toggleClass: { targets: top, className: 'on-night' } });
 ScrollTrigger.create({ trigger: '[data-morning]', start: 'top top', end: 99999999, toggleClass: { targets: top, className: 'on-glass' } });
-// In the morning they stand on the sky itself, and take its colour once the form slides under them.
-ScrollTrigger.create({ trigger: '[data-clear]', start: () => `top top+=${high()}`, end: 99999999, toggleClass: { targets: top, className: 'in-sky' } });
+// In the morning they stand on the sky itself. On a wide screen it comes through as the grey of first light rises with scene 5, on a phone it scrolls in.
+ScrollTrigger.create({ trigger: '[data-morning]', start: () => `top top${upright.matches ? `+=${high()}` : `-=${innerHeight * 0.3}`}`, end: 99999999, toggleClass: { targets: top, className: 'in-sky' } });
+ScrollTrigger.create({ trigger: '[data-scene="how"]', start: 'bottom bottom', end: 'bottom top', onUpdate: (s) => top.style.setProperty('--risen', s.progress.toFixed(4)), onRefresh: (s) => top.style.setProperty('--risen', s.progress.toFixed(4)) });
 ScrollTrigger.create({ trigger: '[data-words]', start: () => `top top+=${high() * 0.7}`, end: 99999999, toggleClass: { targets: top, className: 'on-form' } });
 ScrollTrigger.create({ trigger: '[data-words] h2', start: () => `top top+=${high() + 8}`, end: 99999999, toggleClass: { targets: top, className: 'at-form' } });
 ScrollTrigger.create({ trigger: '[data-field]', start: () => `top top+=${high() + 2}`, end: 'bottom top', toggleClass: { targets: top, className: 'over-page' } });
@@ -55,14 +56,23 @@ const bar = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')!
 hours.forEach(([trigger, colour], i) => { const before = hours[i - 1]?.[1] ?? bar.content; ScrollTrigger.create({ trigger, start: 'top top', end: 99999999, onEnter: () => { bar.content = colour; }, onLeaveBack: () => { bar.content = before; } }); });
 // With the Tab key a field may stop half below the window. Bring it in whole.
 addEventListener('keyup', (e) => { if (e.key === 'Tab') document.activeElement?.closest('main')?.contains(document.activeElement) && document.activeElement!.scrollIntoView({ block: 'nearest' }); });
-// Links to another part of the page. Scrolling there would run every scene past, with more flashes in a second than anyone should see.
+// Links to another part of the page, and the Home and End keys. Scrolling there would run every scene past, with more flashes in a second than anyone should see.
+function jump(there: () => void, between: string) {
+  const go = () => { there(); ScrollTrigger.update(); };
+  document.documentElement.style.setProperty('--between', between);
+  if (calm.matches || !document.startViewTransition) go(); else document.startViewTransition(go);
+}
+const NIGHT = '#04080d', DAY = '#d2dde1', INDOORS = '#d7d9d5';
 addEventListener('click', (e) => {
   const a = (e.target as Element).closest?.<HTMLAnchorElement>('a[href^="#"]'), to = a && document.querySelector<HTMLElement>(a.hash);
   if (!to || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
   e.preventDefault(); if (location.hash !== a.hash) history.pushState(null, '', a.hash);
-  const go = () => { to.scrollIntoView({ block: 'start', behavior: 'instant' }); ScrollTrigger.update(); to.tabIndex = -1; to.focus({ preventScroll: true }); };
-  document.documentElement.style.setProperty('--between', to.id === 'intake' ? '#d2dde1' : '#04080d');
-  if (calm.matches || !document.startViewTransition) go(); else document.startViewTransition(go);
+  jump(() => { to.scrollIntoView({ block: 'start', behavior: 'instant' }); to.tabIndex = -1; to.focus({ preventScroll: true }); }, to.id === 'intake' ? DAY : to.id === 'shop-counter' ? INDOORS : NIGHT);
+});
+addEventListener('keydown', (e) => {
+  if ((e.key !== 'Home' && e.key !== 'End') || e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || (e.target as Element).closest?.('input, textarea, select, [role="slider"]')) return;
+  e.preventDefault(); if (e.repeat) return;
+  const end = e.key === 'End'; jump(() => scrollTo({ top: end ? document.documentElement.scrollHeight : 0, behavior: 'instant' }), end ? DAY : NIGHT);
 });
 stage.start();
 // From here on the page answers for itself; see the script in the head of the page.

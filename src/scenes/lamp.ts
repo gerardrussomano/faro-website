@@ -1,4 +1,5 @@
 import { calm } from '../motion/time';
+import { racing } from './pace';
 import { lampAt, partsOf, type Rhythm } from './rhythm';
 
 /** Plays a rhythm on the pictures of the lens, on the line under the name and on the far light of the dawn. It only runs while it can be seen. */
@@ -8,7 +9,7 @@ export class Lamp {
   private level = 0; private tail = 0; private cut = 0; // how bright it is, and what is left of the light it had when it was switched off
   constructor(private night: HTMLElement, private strip: HTMLElement, private far: HTMLElement) {
     this.ember = night.querySelector('[data-lamp="ember"]')!; this.on = night.querySelector('[data-lamp="on"]')!;
-    const inView = new Set<Element>(), eye = new IntersectionObserver((all) => { for (const e of all) inView[e.isIntersecting ? 'add' : 'delete'](e.target); this.seen = inView.size > 0; this.run(); });
+    const inView = new Set<Element>(), eye = new IntersectionObserver((all) => { for (const e of all) inView[e.isIntersecting ? 'add' : 'delete'](e.target); const before = this.seen; this.seen = inView.size > 0; if (this.seen !== before) this.rest(); this.run(); });
     eye.observe(night); eye.observe(far);
     document.addEventListener('visibilitychange', () => this.run());
     calm.addEventListener('change', () => this.run());
@@ -24,6 +25,8 @@ export class Lamp {
   /** The lamp burns without a break while its beam draws. */
   hold(steady: boolean) { if (!steady) this.cool(); this.steady = steady; if (!steady) this.start = performance.now() + 900; this.run(); }
 
+  /** Out of sight it is dark, so that it never comes into view in the middle of a flash. */
+  private rest() { if (calm.matches || this.steady || !this.rhythm) return; this.tail = 0; this.start = Math.max(this.start, performance.now() + 200); this.show(0, 0); }
   private run() {
     cancelAnimationFrame(this.frame);
     this.night.classList.toggle('playing', !calm.matches);
@@ -31,6 +34,7 @@ export class Lamp {
     if (this.seen && !document.hidden) this.frame = requestAnimationFrame(this.tick);
   }
   private tick = (now: number) => {
+    if (!this.steady && !this.paused && now > this.start && racing()) { this.cool(); this.start = now + 260; } // it begins its rhythm again when the page has slowed down
     const t = this.paused ? 0 : Math.max(0, (now - this.start) / 1000), warm = this.tail * Math.max(0, 1 - (now - this.cut) / 420) ** 1.6;
     this.show(Math.max(warm, this.steady ? 1 : this.paused || now < this.start ? 0 : lampAt(this.rhythm, t)), t);
     if (this.paused && !warm) return;

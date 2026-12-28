@@ -10,7 +10,7 @@ import onPhone from '../assets/stills/noon-on-phone.png';
 const t = en.intake, trades = Object.entries(en.yours.trades);
 const endpoint = (import.meta.env.PUBLIC_INTAKE_ENDPOINT ?? '').trim();
 if (endpoint && !/^(https:\/\/|http:\/\/(localhost|127\.0\.0\.1)[:/]|\/[^/])/.test(endpoint)) throw new Error('PUBLIC_INTAKE_ENDPOINT must start with https:// (or be a path on this site)');
-const to = endpoint ? '' : facts.intakeEmail.trim(), [before, after] = t.mail.nothing.split('{to}'), [off, offEnd] = t.mail.noScript.split('{to}');
+const to = endpoint ? '' : facts.intakeEmail.trim(), [before, after] = t.mail.nothing.split('{to}'), [off, offEnd] = t.mail.noScript.split('{to}'), [noForm, noFormEnd] = t.mail.noForm.split('{to}');
 if (endpoint && !facts.privacyUrl) console.warn('\n[faro] The form will collect names and email addresses, but facts.privacyUrl is empty: visitors are not told what happens to them. See QUESTIONS.md.\n');
 if (to && !/^[^\s@?&]+@[^\s@?&]+\.[^\s@?&]+$/.test(to)) throw new Error('facts.intakeEmail is not an email address');
 const set = async (src: ImageMetadata, widths: number[]) => (await getImage({ src, format: 'avif', widths, quality: 62 })).srcSet.attribute;
@@ -18,7 +18,6 @@ const views = await Promise.all([[offWide, offPhone], [onWide, onPhone]].map(asy
 const wrong = (id: string) => ({ 'aria-describedby': `wrong-${id}` });
 ---
 <section class="noon day" data-scene="intake" aria-labelledby="intake-title">
-  <div class="clear" data-clear></div>
   <div class="sky" data-morning role="img" aria-label={t.describe}>
     {views.map((v, i) => (
       <picture data-noon={i ? 'on' : 'off'}>
@@ -31,7 +30,8 @@ const wrong = (id: string) => ({ 'aria-describedby': `wrong-${id}` });
   <div class="page">
     <div class="words" id="intake" data-words>
       <h2 id="intake-title" tabindex="-1">{t.headline}</h2>
-      <p class="lead" data-intake-lead>{t.lead}{to && ` ${t.mail.lead}`}</p>
+      <p class:list={['lead', { 'js-only': to }]} data-intake-lead>{t.lead}{to && ` ${t.mail.lead}`}</p>
+      {to && <p class="lead no-js">{noForm}<a href={`mailto:${to}`}>{to}</a>{noFormEnd}</p>}
       <form data-intake method="post" action={endpoint || undefined} data-endpoint={endpoint} data-to={to} novalidate>
         <div class="two">
           <p><label for="in-business">{t.business}</label><input id="in-business" name="business" type="text" autocomplete="organization" maxlength="80" required {...wrong('business')} /><span class="wrong" id="wrong-business"></span></p>
@@ -64,17 +64,15 @@ const wrong = (id: string) => ({ 'aria-describedby': `wrong-${id}` });
 </section>
 
 <style>
-  .noon { position: relative; z-index: 2; background: var(--day); color: var(--ink); color-scheme: light; --text: var(--ink); --head: calc(var(--top) * 2 + var(--size-name) + 14px); }
-  /* The sky clears: from the grey of first light to the blue the picture starts with. */
-  .clear { height: 58svh; background: linear-gradient(var(--first), var(--day-sky)); }
+  .noon { position: relative; z-index: 1; margin-top: calc(var(--curtain) * -1); background: var(--day); color: var(--ink); color-scheme: light; --text: var(--ink); --head: calc(var(--top) * 2 + var(--size-name) + 14px); }
   .sky { position: sticky; top: 0; height: 100svh; overflow: hidden; background: var(--day-sky); }
   picture { position: absolute; inset: 0; } picture img { width: 100%; height: 100%; object-fit: cover; object-position: 90% 0; }
-  [data-noon='on'] { opacity: 0; } :global(.js) .sky:not(.out) [data-noon='on'] { opacity: 1; } [data-noon='on'] { transition: opacity 2.2s cubic-bezier(.2, .7, .3, 1); }
-  .page { position: relative; margin-top: -100svh; padding-bottom: var(--foot); } /* the footer stands on this sky too */
+  [data-noon='on'] { opacity: 0; } :global(.js) .sky:not(.out) [data-noon='on'] { opacity: 1; } [data-noon='on'] { transition: opacity 2.2s .9s cubic-bezier(.2, .7, .3, 1); }
+  .page { position: relative; margin-top: calc(var(--curtain) - 112svh); padding-bottom: var(--foot); } /* the footer stands on this sky too */
   .words { width: min(56vw, 920px); padding: calc(var(--head) + 6svh) 0 10svh var(--edge); }
   h2:focus { outline: none; }
   .lead { margin-top: .8em; max-width: 25em; font-size: var(--size-lead); line-height: 1.38; }
-  form { margin-top: 5svh; } form > * + * { margin-top: 30px; } form[hidden], .lead:empty, [data-for][hidden] { display: none; }
+  form { margin-top: 5svh; } form > * + * { margin-top: 30px; } .lead:empty { display: none; }
   .two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 34px; }
   .two p { display: grid; grid-template-rows: subgrid; grid-row: span 3; } .two label { align-self: end; }
   label, legend { display: block; padding: 0; font-size: var(--size-small); font-weight: 600; line-height: 1.3; } small { margin-left: .3em; font-size: .94em; font-weight: 440; color: #33484f; }
@@ -89,15 +87,16 @@ const wrong = (id: string) => ({ 'aria-describedby': `wrong-${id}` });
   fieldset input:checked + i { background: var(--ink); box-shadow: inset 0 0 0 3px var(--day); } fieldset input:focus-visible + i { outline: 3px solid var(--ink); outline-offset: 4px; }
   .send { display: flex; align-items: center; gap: 1.4em; padding-top: 6px; } .send .press { flex: none; } .send .press:is(:disabled, [aria-disabled='true']) { background: #5d7279; color: #f4f8f7; cursor: default; }
   .send p:empty { display: none; } :global(html:not(.js)) .hint { display: none; }
-  .nothing { max-width: 34em; font-size: var(--size-small); line-height: 1.38; } .nothing[hidden] { display: none; } .nothing a, .send a { overflow-wrap: anywhere; }
+  .nothing { max-width: 34em; font-size: var(--size-small); line-height: 1.38; } .nothing a, .send a { overflow-wrap: anywhere; }
   .copy { display: inline-block; min-height: 44px; margin-top: 8px; padding: 0 1.1em; border: 1.5px solid var(--ink); border-radius: 2px; background: none; color: var(--ink); font: 600 var(--size-small)/1.2 var(--body); cursor: pointer; } .copy:hover { background: #dfe8ea; } .copy + p { margin-top: 8px; font-weight: 520; }
   .send p { max-width: 24em; font-size: var(--size-small); line-height: 1.38; font-weight: 520; }
   .words p { text-wrap: balance; }
 
   @media (max-aspect-ratio: 105/100) {
-    .clear { height: 34svh; } .sky { --tall: min(56svh, 114.8vw); position: relative; height: var(--tall); background: linear-gradient(#bfd2db 0%, #cad8de 6%, #d4dee2 14%, #dee5e7 24%, #e6ebec 36%, #e4e9ea 44%, #dce3e5 46%, #d0dadc 48%, #c9d5d8 50%, #cad5d8 54%, #c9d5d7 64%, #c7d4d7 100%); }
+    .sky { --tall: min(56svh, 114.8vw); position: relative; height: var(--tall); background: linear-gradient(#bfd2db 0%, #cad8de 6%, #d4dee2 14%, #dee5e7 24%, #e6ebec 36%, #e4e9ea 44%, #dce3e5 46%, #d0dadc 48%, #c9d5d8 50%, #cad5d8 54%, #c9d5d7 64%, #c7d4d7 100%); }
     picture { inset: 0 auto 0 50%; width: calc(var(--tall) * .871); transform: translateX(-50%); } picture img { object-position: 50% 0; }
     @media (min-aspect-ratio: 48/100) { picture { mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); } }
+    [data-noon='on'] { transition: opacity .9s cubic-bezier(.3, .4, .5, 1); } /* it leaves with the scroll, so it goes out while it is there to be seen */
     .page { --day: #e1e8e9; margin-top: 0; background: var(--day); } .words { width: auto; padding: 5svh var(--edge) 6svh; scroll-margin-top: calc(var(--head) - 2svh); }
     .two { grid-template-columns: minmax(0, 1fr); } .two p + p { margin-top: 30px; } form { margin-top: 4svh; } fieldset label { display: flex; margin-right: 0; }
     .send { display: block; } .send .press { width: 100%; } .send p { margin-top: 12px; }

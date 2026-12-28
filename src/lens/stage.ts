@@ -2,6 +2,7 @@ import type { LensRenderer } from './renderer';
 import { frameFor, HERO, heroShot, nightfall, reach, type FrameName } from './shots';
 import { Turn } from './turn';
 import { calm } from '../motion/time';
+import { racing } from '../scenes/pace';
 
 /**
  * Decides what the visitor sees behind the page: the live lens, or stills of it. How it turns is in turn.ts.
@@ -213,14 +214,31 @@ export class Stage {
    * Without the live lens the first photograph scrolls away with the words. Under it is the same lens
    * at night: the lamp just struck, then burning. Both were taken from one spot, so one becomes the other.
    */
-  private paint() {
+  private paint = () => {
     const s = (a: number, b: number) => { const t = Math.min(1, Math.max(0, (this.hero - a) / (b - a))); return String(t * t * (3 - 2 * t)); };
-    this.dark.style.opacity = s(0.86, 1);
-    if (this.lens && this.info.mode === 'live') return;
+    const live = !!this.lens && this.info.mode === 'live', burns = this.warm(Number(live ? s(0.5, 0.62) : s(0.02, 0.27)));
+    this.glow = burns * (1 - Number(s(0.72, 0.84)));
+    this.dark.style.opacity = live ? String(Math.max(Number(s(0.86, 1)), this.cold * 0.95)) : s(0.86, 1);
+    if (live) return;
     this.seam.style.transform = `scaleY(${Math.min(1, this.hero * 12)})`; // night is on the edge before the edge is in sight
-    this.ember.style.opacity = this.hero < 0.66 ? s(0, 0.13) : String(1 - Number(s(0.72, 0.84)));
-    this.lit.style.opacity = s(0.02, 0.27);
+    this.ember.style.opacity = this.hero < 0.66 ? String(Math.min(Number(s(0, 0.13)), 1 - this.cold)) : String(Math.min(1 - this.cold, 1 - Number(s(0.72, 0.84))));
+    this.lit.style.opacity = burns.toFixed(3);
     this.lit.style.setProperty('--go', `${(12 + 76 * Number(s(0.72, 0.93))).toFixed(2)}%`); // the light leaves to the right, as it does live
+  };
+
+  /** How brightly the lamp of the opening burns now, 0 to 1. The guard against flicker looks at it; see scenes/rush.ts. */
+  glow = 0;
+  private heat = 0; private cold = 0; private paintedAt = 0; private warming = 0;
+  /**
+   * The scroll says how brightly the lamp should burn, but a filament needs about half a second to get there.
+   * At a normal pace nobody notices. Whoever races past sees the night: the lamp only strikes once they slow down.
+   */
+  private warm(want: number) {
+    const now = performance.now(), dt = this.cold && !racing() ? Math.min((now - this.paintedAt) / 1000, 0.1) : 0; this.paintedAt = now;
+    this.heat = calm.matches ? 1 : Math.min(Math.cbrt(want), this.heat + dt / 0.65);
+    const v = Math.min(want, this.heat ** 3); this.cold = want - v > 0.004 ? want - v : 0;
+    if (this.cold && !this.warming) this.warming = requestAnimationFrame(() => { this.warming = 0; this.paint(); });
+    return v;
   }
 
   /** The lens neither turns nor draws until it is on screen, so it starts from the pose of the photograph. */

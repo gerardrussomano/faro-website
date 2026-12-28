@@ -1,8 +1,8 @@
 """
 The things in the homepage sketches of scene 3, made from nothing and photographed in Blender's Cycles
-on a transparent ground: a baker's loaves, a laid plate and a spirit level.
+on a transparent ground: a baker's loaves, a laid plate, a spirit level and a counter bell.
 
-  python scripts/render/props.py <bread|plate|level> <out.png> [--size=1600] [--samples=160] [--grid=0.008]
+  python scripts/render/props.py <bread|plate|level|bell> <out.png> [--size=1600] [--samples=160] [--grid=0.008]
 
 Needs: pip install bpy numpy scipy scikit-image.
 """
@@ -146,7 +146,30 @@ elif name == 'level':
         for dz in (-.09, .09): l = tube('ul', .1035, .012, black, (s * 3.55, -.02, H_ / 2 + dz), .001); l.rotation_euler = (0, 0, 0)
     sky((.86, .88, .92), .5); area((-4, -4.5, 6.5), 3, 900, (1, .96, .9)); area((5, -5, 3), 4, 160, (.9, .95, 1)); area((0, 5, 5), 1.4, 420, (1, 1, 1), long=10)
     look((0, -26, 7.4), (0, 0, .40), 92); ratio = .2
+elif name == 'bell':
+    brass = material('brass', tuple(hexc('#f2bd58')), Metallic=1.0, Roughness=.09); black = material('black', (.012, .013, .014), Roughness=.22, Coat_Weight=.5, Coat_Roughness=.08)
+    def curve(pts, n=160, soft=2.2):  # a profile through these points, with its corners softened as if spun on a wheel
+        rs, zs = np.array(pts).T; way = np.concatenate([[0], np.cumsum(np.hypot(np.diff(rs), np.diff(zs)))]); at = np.linspace(0, way[-1], n)
+        return list(zip(gaussian_filter(np.interp(at, way, rs), soft, mode='nearest'), gaussian_filter(np.interp(at, way, zs), soft, mode='nearest')))
+    fl.data.materials.append(material('ground', tuple(hexc('#0d5a3c')), Roughness=.6))  # the brass mirrors the colour of the page
+    lathe('base', curve([(0, 0), (1.13, 0), (1.17, .03), (1.17, .12), (1.12, .17), (.9, .19), (0, .19)], 220, 1.2), black)
+    a = np.linspace(0, math.pi / 2, 240); rs, zs = .97 * np.cos(a) ** .86, .33 + .665 * np.sin(a) ** .93; rs = rs + .075 * np.exp(-((zs - .33) / .06))  # a dome that flares out at its rim
+    lathe('dome', [(.96, .295), (1.03, .295), (1.044, .305), (1.049, .318)] + list(zip(rs, zs)), brass)
+    lathe('nut', curve([(.12, .97), (.125, 1.02), (.105, 1.035), (0, 1.035)], 80, 1), brass); lathe('stem', [(.05, 1.0), (.05, 1.2)], brass)
+    lathe('knob', curve([(0, 1.14), (.13, 1.14), (.165, 1.16), (.17, 1.19), (.15, 1.225), (.09, 1.25), (0, 1.257)], 120, 1.5), brass)
+    # brass is what it mirrors: a dark room, one tall window, a strip of light behind and a card in the page's green below
+    def card(size, loc, rot, colour, power=0.0):
+        me = bpy.data.meshes.new('card'); a, b = size[0] / 2, size[1] / 2; me.from_pydata([(-a, -b, 0), (a, -b, 0), (a, b, 0), (-a, b, 0)], [], [(0, 1, 2, 3)])
+        o = add(me, material('card', colour, Roughness=1.0, Emission_Color=(*colour, 1), Emission_Strength=power), loc, rot); o.visible_camera = o.visible_shadow = o.visible_diffuse = False
+    n = brass.node_tree; tex = n.nodes.new('ShaderNodeTexNoise'); tex.inputs['Scale'].default_value = 3.2; tex.inputs['Detail'].default_value = 5; ramp = n.nodes.new('ShaderNodeMapRange'); ramp.inputs['To Min'].default_value = .05; ramp.inputs['To Max'].default_value = .20
+    n.links.new(tex.outputs['Fac'], ramp.inputs['Value']); n.links.new(ramp.outputs['Result'], n.nodes['Principled BSDF'].inputs['Roughness'])  # years of polishing, not one even gloss
+    sky((.70, .62, .50), .34); card((20, 3.4), (0, -8, 1.9), (math.radians(90), 0, 0), (.96, .84, .62), .62); card((14, 6), (0, -5.5, -.02), (0, 0, 0), (.02, .16, .09), .5)
+    area((-4.2, -2.6, 4.6), 1.9, 760, (1, .96, .88), long=6); area((5.2, -.6, 2.4), .5, 170, (.86, .94, 1), long=5); area((0, 5.2, 5.4), 1.6, 420, (1, .98, .94), long=9)
+    look((0, -10.5, 3.7), (0, 0, .50), 112); ratio = .78
 sc.render.film_transparent = True; sc.render.engine = 'CYCLES'; sc.cycles.device = 'CPU'; sc.cycles.samples = SAMPLES; sc.cycles.use_denoising = True; sc.cycles.max_bounces = 10
 sc.view_settings.view_transform = 'AgX'; sc.view_settings.look = 'AgX - Punchy'; sc.view_settings.exposure = .85 if name == 'plate' else .3
 sc.render.resolution_x, sc.render.resolution_y = SIZE, int(SIZE * ratio); sc.render.image_settings.file_format = 'PNG'; sc.render.image_settings.color_mode = 'RGBA'
 sc.render.filepath = out; bpy.ops.render.render(write_still=True); print('done', name)
+if name == 'bell':  # the shadow runs out before the picture ends
+    im = bpy.data.images.load(out); w, h = im.size; px = np.array(im.pixels[:], np.float32).reshape(h, w, 4); x, y = np.meshgrid(np.linspace(0, 1, w), np.linspace(0, 1, h))
+    px[..., 3] *= step(0, .11, y) * step(0, .10, x) * step(0, .10, 1 - x); im.pixels = px.ravel(); im.filepath_raw = out; im.save()

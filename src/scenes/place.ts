@@ -6,17 +6,17 @@ import { calm, ScrollTrigger } from '../motion/time';
  */
 export function place() {
   const spots = [...document.querySelectorAll<HTMLElement>('[data-scene], [data-hold], [data-night], [data-field], [data-dawn], [data-box], [data-work], [data-words]')];
-  let el: HTMLElement | null = null, at = 0, held = false, wide = innerWidth, tall = innerHeight, free = 0;
+  let el: HTMLElement | null = null, at = 0, off = 0, was = false, px = 0, near = false, held = false, wide = innerWidth, tall = innerHeight, free = 0;
   const long = (h: number) => h > innerHeight * 1.2;
   const note = () => {
     if (held) return;
     const line = innerHeight * 0.3; let best: DOMRect | null = null; el = null;
     for (const s of spots) { const r = s.getBoundingClientRect(); if (r.height && r.top <= line && r.bottom > line && (!best || r.height <= best.height)) { el = s; best = r; } }
-    if (best) at = long(best.height) ? -best.top / (best.height - innerHeight) : best.top / innerHeight;
+    if (best) { was = long(best.height); off = best.top / innerHeight; if (was) at = -best.top / (best.height - innerHeight); px = best.top; near = px >= 0 && off < 0.16; } // right under the header it stays there
   };
   const back = () => {
     if (!held) return;
-    if (el && scrollY > 0) { const r = el.getBoundingClientRect(), top = r.top + scrollY; scrollTo({ top: long(r.height) ? top + at * (r.height - innerHeight) : top - at * innerHeight, behavior: 'instant' }); ScrollTrigger.update(); }
+    if (el && scrollY > 0) { const r = el.getBoundingClientRect(), top = r.top + scrollY; scrollTo({ top: was && long(r.height) ? top + at * (r.height - innerHeight) : top - (near ? px : Math.max(was ? 0 : -1, off) * innerHeight), behavior: 'instant' }); ScrollTrigger.update(); }
     clearTimeout(free); free = window.setTimeout(() => { held = false; note(); }, 60);
   };
   const hold = () => { held = true; };

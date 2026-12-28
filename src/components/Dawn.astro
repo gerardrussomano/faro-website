@@ -54,5 +54,6 @@ const glitter = views.pop()!;
     /* The sky stays while the light changes, then the counter slides over it. */
     :global(.js) .dawn { height: 225svh; margin-bottom: -100svh; }
     :global(.js) .stage { position: sticky; top: 0; }
+    @media (max-aspect-ratio: 105/100) { :global(.js) .dawn { height: 212svh; } }
   }
 </style>

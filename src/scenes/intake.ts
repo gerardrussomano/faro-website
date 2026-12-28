@@ -1,13 +1,14 @@
 import { en } from '../content/en';
+import { ScrollTrigger } from '../motion/time';
 import { letter } from './letter';
-import { onVisitor, visitor } from './visitor';
+import { KEY, onVisitor, visitor } from './visitor';
 
 /** Scene 6. The lamp goes out, and the form sends what was typed or says plainly that it did not. */
 export function intake() {
   const t = en.intake, $ = <T extends HTMLElement>(s: string) => document.querySelector<T>(s)!;
-  // The lamp goes out a moment after the morning is in view. It does not come back.
-  const sky = $('[data-morning]');
-  new IntersectionObserver((seen, me) => { if (seen.some((e) => e.intersectionRatio > 0.55)) { me.disconnect(); setTimeout(() => sky.classList.add('out'), 900); } }, { threshold: [0.55, 0.6] }).observe(sky);
+  // The lamp goes out once the site has lifted off it, or on a phone once it has risen into view. It does not come back.
+  const sky = $('[data-morning]'), upright = () => innerWidth / innerHeight <= 1.05;
+  ScrollTrigger.create({ trigger: sky, start: () => (upright() ? 'center 78%' : `top top-=${innerHeight * 0.78}`), end: 99999999, once: true, onEnter: () => sky.classList.add('out') });
 
   const form = $<HTMLFormElement>('[data-intake]'), said = $('[data-said]'), send = $<HTMLButtonElement>('[data-send]'), endpoint = form.dataset.endpoint, to = form.dataset.to;
   const field = (n: string) => form.elements.namedItem(n) as HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement;
@@ -19,7 +20,7 @@ export function intake() {
   onVisitor(() => { if (!own.has('business')) field('business').value = visitor.name; if (!own.has('trade')) field('trade').value = visitor.trade; });
 
   // Some phones reload a page after a visit to the email program. What was typed is kept in this tab until it is sent or the tab is closed.
-  const KEY = 'faro-intake', keep = () => { try { sessionStorage.setItem(KEY, JSON.stringify({ own: [...own], all: [...new FormData(form)] })); } catch { /* a browser that keeps nothing */ } };
+  const keep = () => { try { sessionStorage.setItem(KEY, JSON.stringify({ own: [...own], all: [...new FormData(form)] })); } catch { /* a browser that keeps nothing */ } };
   try { const was = JSON.parse(sessionStorage.getItem(KEY) ?? 'null'); if (was) { for (const [n, v] of was.all) if (field(n) && !own.has(n)) field(n).value = v; for (const n of was.own) own.add(n); } } catch { /* start empty */ }
   form.addEventListener('input', keep); form.addEventListener('change', keep); onVisitor(keep);
   // A website and a tool raise different questions. What is hidden is not sent.
@@ -43,7 +44,7 @@ export function intake() {
   if (to) $('[data-copy]').addEventListener('click', async () => {
     const text = compose(to).text, done = await navigator.clipboard?.writeText(text).then(() => true, () => false) ?? false;
     $('[data-copied]').textContent = (done ? t.mail.copied : t.mail.notCopied).replace('{to}', to);
-    const all = $<HTMLTextAreaElement>('[data-all]'); all.hidden = done; all.value = text; if (!done) { all.focus(); all.select(); } // then they can take it along by hand
+    const all = $<HTMLTextAreaElement>('[data-all]'); all.hidden = done; all.value = text; if (!done) { all.rows = Math.min(16, text.split('\n').length); all.focus(); all.select(); all.scrollTop = 0; } // then they can take it along by hand
   });
 
   form.addEventListener('submit', async (e) => {

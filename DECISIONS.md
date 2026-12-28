@@ -130,7 +130,7 @@
 
 **65. A new window size keeps the visitor's place.** Every scene has another height then, and turning a phone threw people into another scene. The page remembers the scene and how far into it they were (`src/scenes/place.ts`).
 
-**66. Racing brings a plain colour over the window.** The page goes between dark and light, and someone who raced through it could see five or six flashes in a second. It was found again in every round. Slowing the light down would make the page lag behind the hand. So above about four screens a second the night (or the day, further down) covers the window until they slow down (`src/scenes/rush.ts`). A normal flick on a phone or turn of a wheel does not reach that speed. Measured in the picture itself, for racing back and forth, Page Up, Page Down, End, Home and flinging, on desktop and phone: never more than three.
+**66. Racing brings a plain colour over the window.** The page goes between dark and light, and someone who raced through it could see five or six flashes in a second. It was found again in every round. Slowing the light down would make the page lag behind the hand. The first cover (round 2) closed above a certain speed. In round 3 two auditors found that it hid the page from people who only skim, and that it closed in the wrong colour first, which was a flash of its own. So it no longer looks at speed alone. It counts the real changes between light and dark at eight places in the window, and how often the visitor turns round (`src/scenes/rush.ts`, `src/scenes/pace.ts`). It closes only when more than three flashes are coming, in the colour of the part they are in, and opens as soon as they slow down. One or two hard flicks never close it. Measured in the picture itself with the exact area of WCAG 2.3.1, twelve gestures on desktop and phone: never more than three flashes in a second.
 
 **67. The lamp cools.** Stopping the light, or its last flash, cut it off in one frame. A filament does not do that. It takes 0.4 seconds.
 
@@ -141,3 +141,23 @@
 - Nobody stands behind Faro (CU-18), and no price, time or commitment (CU-19). The brief: "A blank means unknown: leave that element off the page and list it in `QUESTIONS.md`."
 - The owner does not see the site before it goes live (CU-20). The brief: "the client answers an intake, AI drafts the site, a person reviews it, it launches". A moment of approval is not in it, and the page may not promise what Faro does not do. It is in `QUESTIONS.md`.
 - The form cannot send itself (CU-21) was not rejected but softened: it needs an endpoint. The page says so before the first question.
+
+**70. "Something else" got a real sketch: a brass counter bell.** This replaces decision 60. It was the name with broad stripes in the rhythm of its flash. The test customer, who picked it for a bicycle repair shop, found five unexplained bars and nothing to do. A bell on a counter fits any trade, and it asks for one thing: call. It is made like the other props, in Blender (`scripts/render/props.py bell`).
+
+**71. The flash is "just for fun", and the page says so.** Two rounds in a row the customer did not know whether the flash came with the website. The line is written anew from the comparison itself: on a website, your name, your colours and your pictures do the job that the flash does for a lighthouse.
+
+**72. The new shop's order button works.** It leads to the counter further down, where ordering can be tried. With the Tab key it is reached before the light has shown it, so the page then shows the new shop first.
+
+**73. On a phone the next headline rises while the lamp still burns.** Night comes up over the lens without an edge, and there is no longer a black window between the two scenes. The stretch of sky above the lens in the morning is shorter too, and so is the dawn. The dawn itself stays without words: it is the one place where the visitor only looks.
+
+**74. No lamp strikes while the page races.** The lamps on the page were flashes of their own on top of the scrolling. While someone races they cool down, and start their rhythm again a moment after the page is calm. The live lens warms up and cools like the lamps on the photographs do.
+
+**75. The Home and End keys work like a link.** The browser rides through the whole page in a fifth of a second for them, past every scene. Now it is one change of light, as with the links on the page.
+
+**76. The lens stands behind the finished site.** The join between scenes 5 and 6 was the weakest screen of round 3: a pale empty stretch just before the page asks for the intake. The sky of scene 6 now comes up behind the end of scene 5, so the cheese shop's site leaves the lens as if a cloth is pulled away, and the lamp goes out while you watch. On an upright screen the lens rises directly under the last words, and the lamp goes out as soon as the whole glass is in view.
+
+**77. What the visitor typed in scene 3 comes back too.** After a reload the form had its answers again and scene 3 was empty. Picking another trade there then wiped the name in the form.
+
+**78. A tap has no colour of the browser's own.** Phones lay a blue or grey block over a button for a moment. The buttons already answer in their own colour.
+
+**79. Rejected in round 3, for the same reason as in round 2 (decision 69).** The test customer asks again who is behind Faro and why the answers go to a Gmail address under another name (CU-31), what it costs and when they hear back (CU-32), and where they approve their own site (CU-33). They are right to ask. But the brief says: "A blank means unknown: leave that element off the page and list it in `QUESTIONS.md`" and "Never invent clients, testimonials, logos, statistics, awards, team members, prices or guarantees." The client chose the address: "studexconsulting@gmail.com for now". The process in the brief is "the client answers an intake, AI drafts the site, a person reviews it, it launches", without a moment of approval. These are questions 1 to 5 in `QUESTIONS.md`. One sentence from the client for each would settle them.

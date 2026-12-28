@@ -63,7 +63,8 @@ async function open(w, h, { query = '', reduced = false, dpr = 1 } = {}) {
   else await page.waitForTimeout(500);
   return page;
 }
-const to = async (page, y, wait = 220) => { await page.evaluate((y) => window.scrollTo({ top: y, behavior: 'instant' }), y); await page.waitForTimeout(wait); };
+// A jump looks like a race to the page: it may cover the window (src/scenes/rush.ts), and no lamp strikes until it is over. So wait until it has settled, as a visitor who stops there does.
+const to = async (page, y, wait = 1100) => { await page.evaluate((y) => window.scrollTo({ top: y, behavior: 'instant' }), y); await page.waitForTimeout(wait); await page.waitForFunction(() => !document.querySelector('.lid.down')); };
 const height = (page) => page.evaluate(() => document.documentElement.scrollHeight - innerHeight);
 
 async function points(w) {

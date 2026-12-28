@@ -1,7 +1,8 @@
 /**
  * Sets a name as large as its box allows. Tries every way to break it over at most data-fit lines and
  * keeps the largest. With data-fit-each, every line gets its own size, so all of them fill the width.
- * With data-deep, a line with a tail (g, j, p) gets that much more room, all of it below the line.
+ * With data-deep, a line with a tail (g, j, p) gets that much more room, all of it below the line. Lines of one
+ * size then all get it, so that they stay evenly spaced.
  * With data-fit-snug the box then closes around the name.
  */
 const SMALL = /^(.{1,2}|and|the|und|der|die|das|den|von|van|het|een|les|los|las|del|dal)$/iu;
@@ -14,7 +15,7 @@ export function fit(box: HTMLElement, text: string) {
   const probe = document.createElement('span'); probe.style.cssText = 'position:absolute;visibility:hidden;white-space:nowrap;font-size:100px;line-height:1';
   box.replaceChildren(probe);
   const known = new Map<string, number>();
-  const below = (lines: string[], i: number) => (deep && i < lines.length - 1 && /[gjpqyQşţç,;]/.test(lines[i]!) ? deep : 0), high = (lines: string[], i: number) => lead + below(lines, i);
+  const TAIL = /[gjpqyQşţç,;]/, below = (lines: string[], i: number) => (deep && i < lines.length - 1 && (each ? TAIL.test(lines[i]!) : lines.slice(0, -1).some((l) => TAIL.test(l))) ? deep : 0), high = (lines: string[], i: number) => lead + below(lines, i);
   const width = (line: string) => { let w = known.get(line); if (w === undefined) { probe.textContent = line; known.set(line, (w = Math.max(1, probe.getBoundingClientRect().width))); } return w; };
   let best: { lines: string[]; sizes: number[]; score: number } | null = null;
   const weigh = (lines: string[]) => {

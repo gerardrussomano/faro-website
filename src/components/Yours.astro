@@ -78,6 +78,7 @@ const states = await Promise.all((['off', 'ember', 'on'] as const).map(async (st
   .strip :global(b) { position: absolute; inset: 0; transform: translateX(var(--at, 0%)); will-change: transform; } .strip :global(b::before) { content: ''; position: absolute; left: -1px; top: -7px; bottom: -7px; width: 2px; background: #fff; }
   .told { margin-top: 12px; min-height: 2.8em; font-size: var(--size-small); line-height: 1.4; }
   .quiet { padding: 10px 0; margin: -10px 0; border: 0; background: none; color: inherit; font-weight: 560; text-decoration: underline; text-underline-offset: .2em; text-decoration-thickness: 1px; cursor: pointer; }
+  .quiet:focus-visible { outline: 2px solid transparent; outline-offset: -10px; color: var(--lamp-ink); background: linear-gradient(var(--lamp) 0 0) 50% / 100% calc(100% - 20px) no-repeat; text-decoration: none; } /* it stands in a sentence, and a ring would cross the line above */
   fieldset { min-width: 0; margin-top: min(2.4svh, 24px); }
   fieldset label { display: inline-flex; align-items: center; min-height: 44px; margin-right: 1.5em; cursor: pointer; font-size: var(--size-text); }
   fieldset input { position: absolute; opacity: 0; width: 1px; height: 1px; }
@@ -89,9 +90,8 @@ const states = await Promise.all((['off', 'ember', 'on'] as const).map(async (st
   form .press { margin-top: min(2.6svh, 26px); }
 
   .made { --foot: 104px; height: 100svh; min-height: 470px; padding: var(--head) 0 var(--foot); position: relative; }
-  .made[hidden] { display: none; }
   .field { position: relative; height: 100%; container-type: size; isolation: isolate; background: var(--night); overflow: clip; overflow-clip-margin: 0; --lx: 73cqw; --ly: -78cqh; }
-  .field :global(.sheet) { position: absolute; inset: 0; }
+  .field :global(.sheet) { position: absolute; inset: 0; isolation: isolate; } /* what lies on top within one sketch never lies on top of the next */
   .foot { position: absolute; left: var(--edge); right: var(--edge); bottom: 0; height: var(--foot); display: flex; justify-content: space-between; align-items: center; gap: 2em; }
   .foot p { max-width: 26em; font-size: var(--size-small); line-height: 1.4; }
   .foot .press { flex: 0 1 auto; max-width: min(56%, 34em); overflow-wrap: anywhere; text-align: center; text-wrap: balance; }

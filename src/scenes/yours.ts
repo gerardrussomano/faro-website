@@ -4,8 +4,8 @@ import { fit } from '../sketches/fit';
 import { hair } from '../sketches/hair';
 import { aim, spread } from './beam';
 import { Lamp } from './lamp';
-import { partsOf, rhythmOf, runs, tidy, type Rhythm } from './rhythm';
-import { tell, visitor, type Trade } from './visitor';
+import { rhythmOf, runs, tidy, type Rhythm } from './rhythm';
+import { before, tell, visitor, type Trade } from './visitor';
 
 /**
  * Scene 3. A name becomes a rhythm, the lens plays it, and its beam draws a homepage with that name.
@@ -18,12 +18,6 @@ export function inWords(r: Rhythm) {
   const w = t.rhythm, said = runs(r.flashes).map(({ long, n }, i) => `${w.counts[n]} ${long ? w.long : w.short}${i ? '' : ` ${n > 1 ? w.flashes : w.flash}`}`);
   const all = `${said.join(', ')}, ${w.dark.replace('{n}', w.counts[r.rest])}.`;
   return all;
-}
-
-/** The same rhythm as broad stripes: a mark for a business that has no picture of its own. */
-function stripes(name: string) {
-  const r = rhythmOf(name); let at = 0;
-  return `linear-gradient(90deg, ${partsOf(r).map(({ lit, s }) => { const from = at; at += (s / r.length) * 100; return `${lit ? 'currentColor' : 'transparent'} ${from.toFixed(2)}% ${at.toFixed(2)}%`; }).join(', ')})`;
 }
 
 export function yours() {
@@ -57,7 +51,6 @@ export function yours() {
   const write = (on: HTMLElement) => {
     for (const e of on.querySelectorAll<HTMLElement>('[data-name]')) fit(e, visitor.name);
     for (const e of on.querySelectorAll<HTMLCanvasElement>('[data-hair]')) hair(e, visitor.name);
-    for (const e of on.querySelectorAll<HTMLElement>('[data-flag]')) e.style.background = stripes(visitor.name);
   };
   const label = () => {
     go.textContent = visitor.name ? t.go.replace('{name}', () => visitor.name) : en.header.intake; go.classList.toggle('long', visitor.name.length > 30);
@@ -96,7 +89,9 @@ export function yours() {
     $('[data-status]').textContent = field.getAttribute('aria-label');
   });
 
-  // What was typed before this script came, or was put back by the browser, counts too.
+  // What was typed before this script came, or was put back by the browser, counts too. So does what this tab remembers from before a reload.
+  const was = before(); if (!input.value && was.business) input.value = was.business;
+  if (was.trade && !form.querySelector('[name="trade"]:checked')) { const r = form.querySelector<HTMLInputElement>(`[name="trade"][value="${CSS.escape(was.trade)}"]`); if (r) r.checked = true; }
   tell({ name: tidy(input.value), trade: (form.querySelector<HTMLInputElement>('[name="trade"]:checked')?.value ?? '') as Trade | '' }); shrink();
   speak();
 }

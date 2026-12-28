@@ -1,5 +1,5 @@
 *, *::before, *::after { box-sizing: border-box; }
-html { background: var(--night); color-scheme: dark; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+html { background: var(--night); color-scheme: dark; -webkit-tap-highlight-color: transparent; /* what is touched answers in its own colours */ -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 body { margin: 0; color: var(--text); font: 440 var(--size-text)/1.45 var(--body); font-variant-numeric: lining-nums; -webkit-font-smoothing: antialiased; overflow-x: clip; }
 h1, h2, h3, p, ul, ol, dl, dd, figure, fieldset { margin: 0; padding: 0; border: 0; }
 ul, ol { list-style: none; }
@@ -13,7 +13,7 @@ a, button, input, select, textarea { scroll-margin-block: calc(var(--top) * 2 + 
 img, canvas, svg { display: block; }
 :focus-visible { outline: 3px solid var(--lamp); outline-offset: 4px; }
 .day :focus-visible { outline-color: var(--ink); }
-html.js .no-js { display: none; }
+html.js .no-js, html:not(.js) .js-only, [hidden] { display: none !important; }
 .hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 /* A link to another part of the page. The screen goes to the light of that hour, and the place appears in it: one change of light, no scenes rushing by, no words through words. */
@@ -32,7 +32,7 @@ html.js .no-js { display: none; }
 .day .press:hover { background: #1f3c47; }
 .day .press:active { background: #000; }
 /* Contrast themes take the colours away, so what is chosen and what is a button must show in the shapes. */
-@media (forced-colors: active) { .top { background: Canvas !important; } fieldset input:checked + i { border-width: 6px !important; border-color: Highlight !important; } .press { outline: 2px solid ButtonText; outline-offset: -2px; } .bar i { forced-color-adjust: none; } }
+@media (forced-colors: active) { .top { background: Canvas !important; } fieldset input:checked + i { border-width: 6px !important; border-color: Highlight !important; } .press { outline: 2px solid ButtonText; outline-offset: -2px; } .bar i { forced-color-adjust: none; } .yours fieldset label, .yours .told { background: Canvas; } }
 /* The night, or the day, over the window while someone races through the page. See scenes/rush.ts. */
-.lid { position: fixed; inset: 0; z-index: 45; background: var(--night); opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .7s, visibility 0s .7s, background-color .4s; } .lid.light { background: var(--day); }
-.lid.down { opacity: .93; visibility: visible; transition: opacity .09s, background-color .4s; }
+.lid { position: fixed; inset: 0; z-index: 45; background: var(--night); opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .25s, visibility 0s .25s; } .lid.light { background: var(--day); }
+.lid.down { opacity: 1; visibility: visible; transition: opacity .06s, background-color .4s; }
