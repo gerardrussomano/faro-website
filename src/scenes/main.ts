@@ -4,6 +4,8 @@ import { pass } from './pass';
 import { yours } from './yours';
 import { dawn } from './dawn';
 import { counter } from './counter';
+import { how } from './how';
+import { intake } from './intake';
 
 const stage = new Stage();
 const top = document.querySelector('[data-top]')!;
@@ -23,6 +25,8 @@ pass(mm);
 yours();
 dawn(mm);
 counter();
+how(mm);
+intake();
 
 // The fixed name and intake link appear once the opening's own have left the screen.
 ScrollTrigger.create({ trigger: '.open', start: 'bottom 5%', end: 99999999, toggleClass: { targets: top, className: 'past-open' } });
@@ -32,5 +36,11 @@ ScrollTrigger.create({ trigger: '[data-hold]', start: 'bottom bottom-=1', end: '
 const high = () => top.getBoundingClientRect().height;
 ScrollTrigger.create({ trigger: '[data-scene="counter"]', start: () => `top top+=${high()}`, end: () => 'top top', toggleClass: { targets: top, className: 'between' } });
 ScrollTrigger.create({ trigger: '[data-scene="counter"]', start: () => `top top+=${high() / 2}`, end: 99999999, toggleClass: { targets: top, className: 'on-day' } });
+// In the morning they stand on the sky itself, and take its colour once the form slides under them.
+ScrollTrigger.create({ trigger: '[data-clear]', start: () => `top top+=${high()}`, end: 99999999, toggleClass: { targets: top, className: 'in-sky' } });
+ScrollTrigger.create({ trigger: '[data-words] h2', start: () => `top top+=${high() + 8}`, end: 99999999, toggleClass: { targets: top, className: 'at-form' } });
 ScrollTrigger.create({ trigger: '[data-field]', start: 'top top', end: 'bottom top', toggleClass: { targets: top, className: 'over-page' } });
+// The browser's own bar on a phone follows the hour too.
+const bar = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')!, hours: [string, string][] = [['[data-scene="pass"]', '#04080d'], ['[data-scene="counter"]', '#d7d9d5'], ['[data-morning]', '#c0d2db']];
+hours.forEach(([trigger, colour], i) => { const before = hours[i - 1]?.[1] ?? bar.content; ScrollTrigger.create({ trigger, start: 'top top', end: 99999999, onEnter: () => { bar.content = colour; }, onLeaveBack: () => { bar.content = before; } }); });
 stage.start();

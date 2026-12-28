@@ -137,14 +137,18 @@ Four steps, set as one column of large verbs with who does each. Beside it, one 
 ### 6. Daylight
 
 ```
-+--------------------------------------+
-|              ( lens, small, lamp out )|
-| Your turn.                            |
-| form, one column, six fields          |
-|                                       |
-| Faro is Spanish for lighthouse.       |
-+--------------------------------------+
++--------------------------------------+      +----------------+
+| Your turn.                           |      |    ( lens )    |
+| name        trade          ( lens  ) |      |    ( out  )    |
+| what you do                ( lamp  ) |      | Your turn.     |
+| open        next step      ( out   ) |      | the same form, |
+| what you need              (       ) |      | one column     |
+| email       website now              |      |                |
+| [Send my answers]                    |      | [Send my ans.] |
+| Faro is Spanish for lighthouse.      |      | footer         |
++--------------------------------------+      +----------------+
 ```
+The lens stays where it is while the form passes beside it. On a phone it stands above the form. Each field is a line, like the name in scene 3, in ink now.
 
 ## Checked against section 4 of the brief
 

@@ -21,6 +21,7 @@ export interface Shot {
   lamp?: number; // multiplies the lamp
   dusk?: [number, number, number]; // darkness rising from below: starts at, full at (height from the bottom), strength
   blur?: number; // how far the windows and the sky are out of focus
+  bars?: number; // 0 leaves the window bars out of the picture; the glass still bends them
   words?: [number, number, number]; // a band where text crosses the glass: bottom, top (height from the bottom), strength
 }
 
@@ -53,7 +54,7 @@ export class LensRenderer {
       uRingA: u(v4(S.ringA)), uRingB: u(v4(S.ringB)), uAngle: u(0), uCam: u(new Vector3()), uViewProj: u(new Matrix4()), uInvViewProj: u(new Matrix4()),
       uLamp: u(1), uLampColor: u(new Vector3()), uZenith: u(new Vector3()), uMid: u(new Vector3()), uHorizon: u(new Vector3()), uGlow: u(new Vector3()),
       uSea: u(new Vector3()), uRoom: u(new Vector3()), uBar: u(new Vector3()), uSun: u(0), uGlowPower: u(1), uGlowWidth: u(1), uDisc: u(0), uSunHeight: u(0),
-      uAbsorb: u(new Vector3(1.1, 0.35, 0.6)), uDisperse: u(0.026), uMetal: u(new Vector3(0.52, 0.42, 0.29)), uBackBlur: u(0.09),
+      uAbsorb: u(new Vector3(1.1, 0.35, 0.6)), uDisperse: u(0.026), uMetal: u(new Vector3(0.52, 0.42, 0.29)), uBackBlur: u(0.09), uBackBars: u(1),
     };
     const mat = (vertexShader: string, fragmentShader: string, extra = {}) =>
       new RawShaderMaterial({ glslVersion: GLSL3, vertexShader: 'precision highp float;\n' + vertexShader, fragmentShader, uniforms: this.shared as never, blending: NoBlending, ...extra });
@@ -128,7 +129,7 @@ export class LensRenderer {
     vp.multiplyMatrices(c.projectionMatrix, c.matrixWorldInverse);
     (s.uInvViewProj.value as Matrix4).copy(vp).invert();
     (s.uCam.value as Vector3).copy(c.position);
-    s.uAngle.value = shot.angle; s.uSun.value = shot.sun; s.uLamp.value = H.lamp * (shot.lamp ?? 1); s.uBackBlur.value = shot.blur ?? 0.09;
+    s.uAngle.value = shot.angle; s.uSun.value = shot.sun; s.uLamp.value = H.lamp * (shot.lamp ?? 1); s.uBackBlur.value = shot.blur ?? 0.09; s.uBackBars.value = shot.bars ?? 1;
     for (const [k, v] of [['uLampColor', H.lampColor], ['uZenith', H.zenith], ['uMid', H.mid], ['uHorizon', H.horizon], ['uGlow', H.glow], ['uSea', H.sea], ['uRoom', H.room], ['uBar', H.bar]] as const)
       (s[k].value as Vector3).set(...v);
     s.uGlowPower.value = H.glowPower; s.uGlowWidth.value = H.glowWidth; s.uDisc.value = H.disc; s.uSunHeight.value = H.sunHeight;

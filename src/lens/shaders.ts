@@ -51,6 +51,7 @@ vec3 sky(vec3 d, float blur){
   c=mix(sea,c,smoothstep(-.006-blur*.3,.006+blur*.3,h));
   return c;
 }
+float gBars=1.; // the sky behind the lens may leave out the window bars, the glass always sees them
 vec3 envi(vec3 d, float blur){
   float h=d.y;
   float az=atan(d.x,d.z);
@@ -61,7 +62,7 @@ vec3 envi(vec3 d, float blur){
   float bar=1.-smoothstep(w-e,w+e,u);
   float v=min(abs(h+.30),abs(h-.36));
   bar=max(bar,1.-smoothstep(w-e,w+e,v));
-  c=mix(c,uBar,bar*.94/(1.+blur*5.));
+  c=mix(c,uBar,gBars*bar*.94/(1.+blur*5.));
   c=mix(c,uRoom,smoothstep(.66-blur*.4,.74+blur*.4,h));
   c=mix(c,uRoom*.55,smoothstep(-.50+blur*.4,-.60-blur*.4,h));
   return c;
@@ -302,8 +303,8 @@ out vec3 vDir; uniform mat4 uInvViewProj;
 void main(){ vec4 a=uInvViewProj*vec4(position.xy,1.,1.); vec4 b=uInvViewProj*vec4(position.xy,-1.,1.);
   vDir=a.xyz/a.w-b.xyz/b.w; gl_Position=vec4(position.xy,.9999,1.); }`;
 export const backFragment = COMMON + /* glsl */ `
-in vec3 vDir; layout(location=0) out vec4 outColor; uniform float uBackBlur;
-void main(){ outColor=squeeze(envi(normalize(vDir),uBackBlur)); }`;
+in vec3 vDir; layout(location=0) out vec4 outColor; uniform float uBackBlur, uBackBars;
+void main(){ gBars=uBackBars; outColor=squeeze(envi(normalize(vDir),uBackBlur)); }`;
 
 export const quadVertex = `out vec2 vUv; void main(){ vUv=position.xy*.5+.5; gl_Position=vec4(position.xy,0.,1.); }`;
 export const downFragment = /* glsl */ `precision highp float; in vec2 vUv; layout(location=0) out vec4 o; uniform sampler2D tSrc; uniform vec2 uTexel; uniform float uKnee;

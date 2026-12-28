@@ -1,0 +1,97 @@
+---
+/** Scene 5. One sheet goes through the whole process: answers, the AI's draft, a person's pen, and the site. */
+import { getImage } from 'astro:assets';
+import { shop } from '../content/example';
+import { en } from '../content/en';
+const t = en.how;
+const files = import.meta.glob<{ default: ImageMetadata }>('../assets/shop/*.png', { eager: true });
+const cheeses = await Promise.all(['gouda', 'mountain', 'washed'].map(async (id) => {
+  const src = files[`../assets/shop/${id}.png`]!.default;
+  return { avif: (await getImage({ src, format: 'avif', widths: [200, 340, 520], quality: 62 })).srcSet.attribute, webp: (await getImage({ src, format: 'webp', width: 520, quality: 80 })).src };
+}));
+
+/** Cuts the draft into plain words, struck words and written words, and gives each stroke of the pen its moment between 0 and 1. */
+type Bit = { kind: 'plain' | 'struck'; text: string; at?: number; for?: number; last?: boolean; over?: { text: string; at: number; for: number } };
+const parts = [...t.draft.matchAll(/~([^~]+)~(?:\[([^\]]+)\])?|([^~]+)/g)];
+const strokes = parts.reduce((n, m) => n + (m[1] ? m[1].split(' ').length + (m[2] ? m[2].length * 0.3 : 0) + 1 : 0), 0) + 7, pen = 1 / strokes;
+let clock = 0;
+const bits: Bit[] = parts.flatMap((m): Bit[] => {
+  if (!m[1]) return m[3]!.trim().split(' ').map((text) => ({ kind: 'plain', text }));
+  const words = m[1].split(' ').map((text, i, all): Bit => ({ kind: 'struck', text, at: (clock + i) * pen, for: pen, last: i === all.length - 1 }));
+  clock += words.length; if (m[2]) { words[0]!.over = { text: m[2], at: clock * pen, for: m[2].length * 0.3 * pen }; clock += m[2].length * 0.3; }
+  clock += 1; return words;
+});
+const notes = t.notes.map((text, i) => ({ text, at: (clock + i * 3.2) * pen, for: 3 * pen }));
+const say = { draft: t.draft.replace(/~|\[[^\]]+\]/g, ''), final: t.draft.replace(/~[^~]+~(?:\[([^\]]+)\])?/g, '$1').replace(/ +/g, ' ').trim() };
+const label = t.describe.replace('{answers}', t.answers.map((a) => a.say).join('; ')).replace('{draft}', say.draft).replace('{final}', say.final);
+const wave = ['M0 6C22 2 46 8 70 4S92 6 100 5', 'M0 5C18 8 40 3 62 6S88 3 100 5', 'M0 4C26 6 38 7 58 5S86 7 100 4'];
+const moment = (b: { at?: number; for?: number }) => `--at:${b.at!.toFixed(4)};--for:${b.for!.toFixed(4)}`;
+---
+<section class="how" data-scene="how" aria-labelledby="how-title">
+  <div class="intro">
+    <h2 id="how-title">{t.headline}</h2>
+    <p>{t.lead}</p>
+  </div>
+  <div class="work">
+    <ol>
+      {t.steps.map((s) => <li data-step><h3>{s.who}</h3><p>{s.what}</p></li>)}
+    </ol>
+    <div class="desk">
+      <div class="sheet" data-sheet data-state="2" role="img" aria-label={label}>
+        <p class="top"><b>{shop.name}</b><span>{t.label}</span></p>
+        <div class="answers">{t.answers.map((a) => <p><span>{a.ask}</span> <b>{a.say}</b></p>)}</div>
+        <div class="draft">
+          <p class="text">{bits.map((b, i) => b.kind === 'plain' ? <>{b.text} </> : <><span class="struck" style={moment(b)}>{b.over && <em class="hand" style={moment(b.over)}>{b.over.text}</em>}{b.text}<svg class:list={{ last: b.last }} viewBox="0 0 100 10" preserveAspectRatio="none"><path d={wave[i % 3]} /></svg></span> </>)}</p>
+          {notes.map((n) => <p class="note hand" style={moment(n)}>{n.text}</p>)}
+        </div>
+        <div class="live">
+          <p class="name">{shop.name}</p>
+          <p class="line">{t.site.headline.map((l) => <span>{l}</span>)}</p>
+          <p class="more">{t.site.text}</p>
+          <div class="goods">{cheeses.map((c) => <picture><source type="image/avif" srcset={c.avif} sizes="(max-aspect-ratio: 105/100) 40vw, 18vw" /><img src={c.webp} alt="" width="1000" height="800" loading="lazy" decoding="async" /></picture>)}</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .how { position: relative; z-index: 2; background: var(--first); color: var(--ink); --head: calc(var(--top) * 2 + var(--size-name) + 14px); padding-bottom: 12svh; }
+  .intro { padding: 0 var(--edge) 10svh; } .intro h2 { max-width: 12em; } .intro p { margin-top: 1.1em; font-size: var(--size-lead); line-height: 1.38; }
+  .work { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr); gap: 5vw; padding: 0 var(--edge); }
+  ol { grid-area: 1 / 1; padding: 0 0 14svh; } li { min-height: 92svh; display: flex; flex-direction: column; justify-content: center; }
+  h3 { font: 300 clamp(40px, 5.3vw, 110px)/1 var(--display); letter-spacing: -.022em; } li p { margin-top: .8em; max-width: 25em; font-size: var(--size-lead); line-height: 1.38; text-wrap: pretty; }
+  .desk { grid-area: 1 / 2; }
+  .sheet { --p: 1; position: sticky; top: var(--head); height: calc(100svh - var(--head) - var(--edge) * .6); container-type: size; overflow: hidden; background: #fbfcfa; color: var(--ink); }
+  .sheet > * { --u: min(calc(100cqw / 700), calc(100cqh / 760)); position: absolute; left: calc(46 * var(--u)); right: calc(46 * var(--u)); }
+  .top { top: calc(30 * var(--u)); display: flex; justify-content: space-between; font-size: max(calc(18 * var(--u)), 14px); } .top b { font-weight: 640; } .top span { color: var(--day-quiet); }
+  .answers { top: calc(86 * var(--u)); font-size: calc(26 * var(--u)); line-height: 1.3; } .answers p + p { margin-top: calc(13 * var(--u)); } .answers span { display: block; font-size: max(calc(17 * var(--u)), 13px); color: var(--day-quiet); } .answers b { font-weight: 520; }
+  .draft { top: calc(336 * var(--u)); padding-top: calc(8 * var(--u)); clip-path: inset(0 -10% 100% -10%); transition: clip-path .8s var(--heavy); }
+  .text { font: 380 calc(41 * var(--u))/1.7 var(--display); letter-spacing: -.008em; text-wrap: pretty; }
+  .struck { position: relative; display: inline-block; line-height: 1; }
+  .struck, .hand { --t: clamp(0, calc((var(--p) - var(--at)) / var(--for)), 1); }
+  .struck svg { position: absolute; left: -.06em; top: .34em; width: calc(100% + .34em); height: .4em; overflow: visible; clip-path: inset(-60% calc((1 - var(--t)) * 100%) -60% 0); } .struck svg.last { width: calc(100% + .12em); }
+  path { fill: none; stroke: #b3321c; stroke-width: calc(2.6 * var(--u)); stroke-linecap: round; vector-effect: non-scaling-stroke; }
+  .hand { color: #b3321c; font-family: 'Nothing You Could Do', 'Segoe Print', 'Bradley Hand', cursive; font-style: normal; letter-spacing: 0; clip-path: inset(-60% calc((1 - var(--t)) * 110% - 10%) -60% calc(var(--t) * -10%)); }
+  :global(html.js:not(.shop-near)) .hand { font-family: cursive; }
+  .struck .hand { position: absolute; left: calc(.1em + var(--back, 0px)); bottom: 84%; white-space: nowrap; font-size: .86em; -webkit-text-stroke: .25px; line-height: 1; transform: rotate(-1.5deg); transform-origin: 0 100%; }
+  .note { width: fit-content; margin-top: calc(16 * var(--u)); font-size: calc(26 * var(--u)); -webkit-text-stroke: .2px; line-height: 1.25; transform: rotate(-1.2deg); transform-origin: 0 50%; } .note + .note { margin-top: calc(3 * var(--u)); }
+  .live { inset: 0 !important; padding: calc(30 * var(--u)) calc(46 * var(--u)); background: #b9d3a6; color: #12301f; font: 430 calc(23 * var(--u))/1.4 'Hepta Slab', Rockwell, 'Roboto Slab', serif; clip-path: inset(100% 0 0); transition: clip-path 1s var(--heavy); }
+  :global(html.js:not(.shop-near)) .live { font-family: Rockwell, 'Roboto Slab', serif; }
+  .name { font-weight: 700; } .line { margin: calc(22 * var(--u)) 0 0 -.03em; font-size: calc(86 * var(--u)); white-space: nowrap; font-weight: 800; line-height: .97; letter-spacing: -.04em; } .line span { display: block; } .more { max-width: 21em; margin-top: calc(22 * var(--u)); }
+  .goods { position: absolute; left: calc(18 * var(--u)); right: 0; bottom: calc(18 * var(--u)); display: flex; } .goods picture { flex: none; width: calc(262 * var(--u)); margin-right: calc(-34 * var(--u)); } .goods img { width: 100%; height: auto; }
+  .sheet:not([data-state='0']) .draft { clip-path: inset(-10%); } .sheet[data-state='3'] .live { clip-path: inset(0); }
+
+  @media (max-aspect-ratio: 105/100) {
+    .intro { padding-bottom: 7svh; }
+    .work { display: block; padding: 0; } .desk { position: sticky; z-index: 1; top: var(--head); height: 50svh; } .work { display: flex; flex-direction: column; } .desk { order: -1; } .sheet { position: relative; top: 0; height: 100%; }
+    ol { padding: 0 var(--edge) 6svh; } li { min-height: 68svh; justify-content: flex-start; padding-top: 6svh; } h3 { font-size: clamp(36px, 10vw, 80px); } li p { margin-top: .6em; }
+    .sheet > * { --u: min(calc(100cqw / 390), calc(100cqh / 400)); left: var(--edge); right: var(--edge); }
+    .top { top: calc(14 * var(--u)); font-size: max(calc(15 * var(--u)), 13px); }
+    .answers { top: calc(64 * var(--u)); font-size: calc(21 * var(--u)); transition: opacity .3s; } .answers p + p { margin-top: calc(18 * var(--u)); } .answers span { font-size: max(calc(16 * var(--u)), 13px); } .sheet:not([data-state='0']) .answers { opacity: 0; }
+    .draft { top: calc(44 * var(--u)); padding-top: calc(6 * var(--u)); } .text { font-size: calc(24.5 * var(--u)); line-height: 1.8; } .note { font-size: calc(17 * var(--u)); margin-top: calc(8 * var(--u)); } path { stroke-width: calc(2 * var(--u)); }
+    .live { padding: calc(16 * var(--u)) var(--edge); font-size: calc(16 * var(--u)); } .line { margin-top: calc(10 * var(--u)); font-size: calc(49 * var(--u)); } .more { margin-top: calc(12 * var(--u)); }
+    .goods { left: 0; bottom: calc(6 * var(--u)); } .goods picture { width: calc(152 * var(--u)); margin-right: calc(-20 * var(--u)); }
+  }
+  @media (prefers-reduced-motion: reduce) { .draft, .live, .answers { transition: none; } }
+</style>

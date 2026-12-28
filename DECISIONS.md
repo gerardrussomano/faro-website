@@ -71,3 +71,17 @@
 **35. The order crosses the counter as a slip of paper.** The owner's side changes when the slip lands, so the visitor sees what caused it. That is the whole explanation of an ERP, and the word itself comes only after they have used one.
 
 **36. By day the header stands on the page's own ground** and steps aside while the edge between night and day passes under it.
+
+**37. The process is shown on one sheet of paper.** An example shop's three answers, the AI's draft, a person's pen, and the finished site, all in the same place, in order. The step names say who acts: you answer, the AI drafts, a person checks, it goes live. The pen moves with the scroll and goes back with it.
+
+**38. The AI's draft is bad on purpose.** It says "curated selection" and "lovingly", and it gets the opening days wrong. That is what a draft can look like, and it shows why a person checks it better than any promise would. The corrected line is the headline the visitor already saw on the shop's site in scene 2. The empty words stand on the page only to be struck out.
+
+**39. "The AI never has the last word"** follows from the process in the brief (AI drafts, a person reviews, it launches). If a site ever goes live without that check, this line has to go.
+
+**40. The form is the intake, so it asks what scene 5 says it asks:** what you do, when you are open and what a visitor should do next. Only three fields must be filled in: name, what you do, email. The visitor's name and trade from scene 3 are already there, until they change them.
+
+**41. The form tells the truth about sending.** No endpoint: it says so before and after you press the button. An error from the server: "did not arrive". No reply: "we cannot tell". Success only when the server says so. What was typed always stays. A wrong address in the settings stops the build.
+
+**42. In the morning the lamp goes out once,** two seconds long, after the picture is in view. The lens is the same model, photographed in daylight, and the blurred window bars were left out behind it because one stood exactly behind the glass.
+
+**43. The header takes the same slice of sky as the picture behind it,** so the form can slide under it without a bar being visible.

@@ -9,6 +9,8 @@ h1 { font-size: var(--size-open); line-height: .92; letter-spacing: -.028em; }
 h2 { font-size: var(--size-scene); line-height: 1; letter-spacing: -.024em; }
 a { color: inherit; text-underline-offset: .18em; text-decoration-thickness: 1px; }
 button, input, select, textarea { font: inherit; color: inherit; letter-spacing: inherit; }
+/* Whatever gets the focus comes out from under the fixed header. */
+a, button, input, select, textarea { scroll-margin-block: calc(var(--top) * 2 + var(--size-name) + 3.4rem) 2.5rem; }
 img, canvas, svg { display: block; }
 :focus-visible { outline: 3px solid var(--lamp); outline-offset: 4px; }
 .day :focus-visible { outline-color: var(--ink); }

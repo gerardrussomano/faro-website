@@ -127,3 +127,16 @@ export function dawnShot(kind: 'wide' | 'phone', at: 'night' | 'before' | 'first
     : { ...HOURS.first, sea: [0.44, 0.51, 0.51], bar: [0.03, 0.045, 0.055], room: [0.012, 0.018, 0.024] };
   return { eye: [0, 0.1, 3], look, fov, shift: [0, 0], anchor: [0.5, 0.5], frame: size[0] / size[1], angle: 0, sun: -0.85, lamp: 0, blur: 0.012, hour };
 }
+/** Scene 6: the same lens in the morning. It is photographed with the lamp still burning and with the lamp out. */
+export const NOON: Record<'wide' | 'phone', { size: [number, number]; tall: number; shift: [number, number] }> = {
+  wide: { size: [2400, 1350], tall: 4.9, shift: [0.265, 0.03] },
+  phone: { size: [1080, 1240], tall: 4.7, shift: [0, 0.02] },
+};
+export function noonShot(kind: 'wide' | 'phone', on: boolean): Shot {
+  const { size, tall, shift } = NOON[kind], away = 15;
+  return {
+    eye: [0, 0.1, away], look: [0, -0.04, 0], fov: (Math.atan(tall / 2 / (away - 1)) * 360) / Math.PI, shift, anchor: [0.5, 0.5], frame: size[0] / size[1],
+    angle: 0, sun: 2.35, lamp: on ? 1 : 0, blur: 0.03, bars: 0,
+    hour: { ...HOURS.day, lamp: 0.55, bloom: on ? 0.6 : 0.25, zenith: [0.02, 0.12, 0.3], mid: [0.03, 0.2, 0.42], horizon: [0.66, 0.83, 0.88], sea: [0.45, 0.59, 0.63], bar: [0.05, 0.06, 0.065], room: [0.2, 0.22, 0.23], glowPower: 0.4, exposure: 0.95 },
+  };
+}
