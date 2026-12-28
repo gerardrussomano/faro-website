@@ -80,6 +80,16 @@ test('whatever was scrolled before, it answers a hand or a key at once', () => {
     run(l, 0.45, go); assert.ok((l.angle - a) * DEG > shape[3] * (by === 'hand' ? 0.24 : 0.12), `${note}: ${((l.angle - a) * DEG).toFixed(1)} in half a second`);
   }
 });
+test('while a hand turns it one way, the scroll never turns it the other way', () => {
+  for (const shape of SHAPES) for (const way of [1, -1]) for (const speed of [4, 12, 40]) for (const to of [0.35, 0.2]) for (const s of [0.6, 1.2, 3]) for (const wheel of [1, 6]) {
+    const l = lens(shape, 0.02); run(l, 0.5); l.grab(); let worst = 0; const n = Math.round(s / DT);
+    for (let i = 1; i <= n; i++) {
+      const was = l.angle; l.move(way * (speed / DEG) * DT); if (i % wheel === 0) l.scroll((to * i) / n); l.step(DT);
+      worst = Math.max(worst, -(l.angle - was) * way * DEG);
+    }
+    assert.ok(worst < 0.02, `${shape[0]}, hand ${way * speed} degrees a second, scroll to ${to} in ${s} s, wheel every ${wheel}: ${worst.toFixed(2)} back in one frame`);
+  }
+});
 test('dragging while the page scrolls never makes it jump', () => { const l = new Turn(0.02); l.grab(); const top = run(l, 1.2, (i) => { l.move(0.008); l.scroll(Math.min(0.6, i / 120)); }); assert.ok(top / 60 < 3, `${top / 60} degrees in one frame`); });
 test('turned by hand halfway, scrolling back up does not whirl it round', () => { for (const d of [0.3, -0.5]) { const l = new Turn(0.02); l.scroll(0.35); swipe(l, d, 0.2, 0.2); run(l, 1); const a = l.angle; for (let i = 35; i >= 0; i--) l.scroll(i / 100); assert.ok(Math.abs(l.angle - a) * DEG < 40, `${(l.angle - a) * DEG}`); } });
 test('the panel faces you when the light is full, whatever came before', () => { for (const d of [0, 0.65, -0.65]) for (const at of [0, 0.3]) { const l = new Turn(0.02); l.scroll(at); if (d) swipe(l, d); for (let i = 0; i <= 90; i++) { l.scroll(at + (i / 90) * (0.68 - at)); l.step(DT); } run(l, 2); const off = ((l.angle % (Math.PI / 4)) + Math.PI / 4) % (Math.PI / 4); assert.ok(Math.min(off, Math.PI / 4 - off) < 0.005, `${off}`); } });

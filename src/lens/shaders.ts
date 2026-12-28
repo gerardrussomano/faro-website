@@ -330,7 +330,7 @@ void main(){
   vec2 t=vec2(uTap.x,-uTap.y);
   vec3 c=(texture(tScene,vUv+t).rgb+texture(tScene,vUv-t).rgb+texture(tScene,vUv+uTap).rgb+texture(tScene,vUv-uTap).rgb)*.25;
   // Drawn at the screen's own size nothing averages the finest colour, so here colour is smoothed and brightness stays sharp.
-  if(uSoft>0.){ const vec3 L=vec3(.2126,.7152,.0722); c=clamp(c+dot(texture(tScene,vUv).rgb-c,L),0.,.999); }
+  if(uSoft>0.){ const vec3 L=vec3(.2126,.7152,.0722); c*=min(dot(texture(tScene,vUv).rgb,L)/max(dot(c,L),1e-4),.999/max(max(max(c.r,c.g),c.b),1e-4)); }
   c/=max(1.-max(max(c.r,c.g),c.b),1e-3); c+=texture(tBloom,vUv).rgb*uBloom;
   c=mix(c,uDuskColor,uDusk.z*smoothstep(uDusk.x,uDusk.y,vUv.y)); // dark coming up from the sea
   c=film(c*uExposure);

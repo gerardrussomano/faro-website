@@ -31,7 +31,7 @@ export class Turn {
   private way: 1 | -1 = -1;
   private still = false;
   private holding = false; private moved = false; private before = 0;
-  private asked = 0; private hand = 0; private lag = 0; // what the hand did since the last frame, its speed, and how far the glass is behind it
+  private asked = 0; private hand = 0; private lag = 0; private last = 0; // what the hand did since the last frame, its speed, how far the glass is behind it, and which way it last pushed
   private pressed = 0; private settle = 0;
   private pace = MOST.wide / 2; private used = 0; // the budget is as large as the pace at which it empties, for one second
   private byHand = 0; private since = 1; // the hand's own part of it, and the time since the last scroll
@@ -63,7 +63,7 @@ export class Turn {
    */
   private aim() {
     if (this.facing !== null) { this.base = this.angle; this.from = pull(this.t); }
-    const lead = this.holding ? this.lag : this.speed / TAUT + this.lag;
+    const lead = this.holding ? this.lag || this.last : this.speed / TAUT + this.lag; // glass that keeps up with the hand is still being pushed
     this.way = lead > (this.holding ? 0 : 0.04) ? 1 : -1;
     if (lead * this.way < 0 && !this.holding) this.speed = this.lag = 0;
     const pushed = this.holding || Math.abs(lead) > 0.04;
@@ -82,13 +82,13 @@ export class Turn {
   grab() {
     if (!this.ours) return;
     this.holding = true; this.moved = false; this.before = this.speed;
-    this.speed = this.lag = this.asked = this.hand = 0;
+    this.speed = this.lag = this.asked = this.hand = this.last = 0;
   }
   /** The hand moved the front of the glass this far. */
   move(turn: number) {
     if (!this.holding || !turn) return;
     if (this.lag * turn < 0) this.lag = 0; // it turned back, and so does the glass
-    this.lag += turn; this.asked += turn; this.moved = true;
+    this.lag += turn; this.asked += turn; this.last = turn; this.moved = true;
   }
   /** A hand still moving sends the lens off, as fast as its weight allows. A hand that had stopped leaves it there. */
   release() {
