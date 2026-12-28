@@ -112,7 +112,7 @@ export const en = {
       hint: 'Your email program opens with an email to {to}, the address Faro uses. You press send there.',
       opened: 'Your answers should now be in an open email. They only reach us when you press send there.',
       nothing: 'Nothing opened? Copy your answers and send them to {to}.',
-      copy: 'Copy my answers', copied: 'Copied. Now paste them in an email to {to}.', notCopied: 'Your browser did not allow copying. You can write to {to} yourself.',
+      copy: 'Copy my answers', copied: 'Copied. Now paste them in an email to {to}.', notCopied: 'Your browser did not allow copying. Copy the text below yourself and send it to {to}.', all: 'Your answers',
       noScript: 'This button needs JavaScript, and it is not running in your browser. You can write to {to} instead.',
       subject: 'Faro intake form: {name}',
     },

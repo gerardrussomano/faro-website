@@ -1,5 +1,5 @@
 ---
-/** Night turns to first light over an empty sea, seen from the lamp room. The visitor's own light is still flashing far away. */
+/** Night turns to first light over open water, seen from the lamp room. The visitor's own light is still flashing far away. The pictures come from scripts/render/sea.py. */
 import { getImage } from 'astro:assets';
 import nightWide from '../assets/stills/dawn-night-wide.png';
 import nightPhone from '../assets/stills/dawn-night-phone.png';
@@ -7,9 +7,12 @@ import beforeWide from '../assets/stills/dawn-before-wide.png';
 import beforePhone from '../assets/stills/dawn-before-phone.png';
 import firstWide from '../assets/stills/dawn-first-wide.png';
 import firstPhone from '../assets/stills/dawn-first-phone.png';
+import glitterWide from '../assets/stills/dawn-glitter-wide.png';
+import glitterPhone from '../assets/stills/dawn-glitter-phone.png';
 const set = async (src: ImageMetadata, widths: number[]) => (await getImage({ src, format: 'avif', widths, quality: 60 })).srcSet.attribute;
 const plain = async (src: ImageMetadata) => (await getImage({ src, format: 'webp', width: 1500, quality: 80 })).src;
-const views = await Promise.all([[nightWide, nightPhone], [beforeWide, beforePhone], [firstWide, firstPhone]].map(async ([w, p]) => ({ wide: await set(w, [1100, 1600, 2200]), phone: await set(p, [600, 1000]), webp: await plain(w) })));
+const views = await Promise.all([[nightWide, nightPhone], [beforeWide, beforePhone], [firstWide, firstPhone], [glitterWide, glitterPhone]].map(async ([w, p]) => ({ wide: await set(w, [1100, 1600, 2200]), phone: await set(p, [600, 1000]), webp: await plain(w) })));
+const glitter = views.pop()!;
 ---
 <div class="dawn" data-dawn aria-hidden="true">
   <div class="stage">
@@ -21,7 +24,16 @@ const views = await Promise.all([[nightWide, nightPhone], [beforeWide, beforePho
           <img src={v.webp} alt="" width="2200" height="1375" loading="lazy" decoding="async" />
         </picture>
       ))}
-      <div class="light" data-light><i data-far></i></div>
+      <div class="light" data-light>
+        <div data-far> <!-- the lamp and its path over the waves, photographed with every other light out -->
+          <picture>
+            <source media="(max-aspect-ratio: 105/100)" type="image/avif" srcset={glitter.phone} sizes="max(100vw, 49vh)" />
+            <source type="image/avif" srcset={glitter.wide} sizes="max(100vw, 160vh)" />
+            <img src={glitter.webp} alt="" width="2200" height="1375" loading="lazy" decoding="async" />
+          </picture>
+          <i></i>
+        </div>
+      </div>
     </div>
     <div class="roof"></div>
   </div>
@@ -29,14 +41,15 @@ const views = await Promise.all([[nightWide, nightPhone], [beforeWide, beforePho
 <style>
   .dawn { position: relative; background: var(--night); }
   .stage { position: relative; height: 100svh; overflow: hidden; }
-  /* As object-fit: cover, but as a box, so that the far light stays on the horizon in every window. */
-  .frame { --w: 1.6; --h: 1; position: absolute; bottom: 0; left: 50%; transform: translateX(-50%); width: max(100vw, 100svh * var(--w)); aspect-ratio: var(--w) / var(--h); }
+  /* As object-fit: cover, but as a box, so that the lamp stays on the horizon in every window. */
+  .frame { --tall: max(62.5vw, 100svh); --wide: 1.6; position: absolute; left: 50%; transform: translateX(-50%); height: var(--tall); width: calc(var(--tall) * var(--wide)); top: min(0px, max(100svh - var(--tall), 43svh - var(--tall) * .467)); } /* the horizon just above the middle, wherever there is picture enough */
   picture { position: absolute; inset: 0; } img { width: 100%; height: 100%; }
-  .roof { position: absolute; inset: 0; background: linear-gradient(var(--night), #0e161d 7%, rgb(14 22 29 / .82) 13%, transparent 25%); }
-  .light { position: absolute; left: 41.5%; top: 88.35%; width: 0; height: 0; }
-  .light i { position: absolute; left: -3px; top: -3px; width: 6px; height: 6px; border-radius: 50%; background: #fff3da; box-shadow: 0 0 10px 3px rgb(255 214 150 / .75), 0 0 34px 10px rgb(255 190 110 / .28); }
-  .light i::after { content: ''; position: absolute; left: 1px; top: 12px; width: 4px; height: 46px; border-radius: 2px; background: rgb(255 214 150 / .3); }
-  @media (max-aspect-ratio: 105/100) { .frame { --w: 1; --h: 2.05; width: max(100vw, 100svh / 2.05); } .light { left: 56%; top: 83.1%; } }
+  .roof { position: absolute; inset: 0 0 auto; height: 24svh; background: linear-gradient(var(--night) 20%, rgb(4 8 13 / .8) 42%, rgb(4 8 13 / .36) 68%, transparent); }
+  .light { position: absolute; inset: 0; mix-blend-mode: screen; } .light div { position: absolute; inset: 0; --x: 37%; --y: 46.6%; }
+  .light i { position: absolute; left: var(--x); top: var(--y); width: 0; height: 0; } .light i::before, .light i::after { content: ''; position: absolute; border-radius: 50%; transform: translate(-50%, -50%); }
+  .light i::before { width: 190px; height: 190px; background: radial-gradient(closest-side, rgb(255 206 138 / .5), rgb(255 190 116 / .17) 30%, rgb(255 180 100 / .05) 62%, transparent); } /* its glow in the damp air */
+  .light i::after { width: 9px; height: 9px; background: #fff6e2; box-shadow: 0 0 9px 4px rgb(255 224 170 / .8); }
+  @media (max-aspect-ratio: 105/100) { .frame { --tall: max(205vw, 100svh); --wide: calc(1 / 2.05); } .light div { --x: 40.2%; --y: 47%; } .light i::before { width: 150px; height: 150px; } }
   @media (prefers-reduced-motion: no-preference) {
     /* The sky stays while the light changes, then the counter slides over it. */
     :global(.js) .dawn { height: 225svh; margin-bottom: -100svh; }

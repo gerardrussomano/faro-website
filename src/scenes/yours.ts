@@ -79,6 +79,7 @@ export function yours() {
     const next = document.createElement('div'); next.className = 'sheet beam-fan'; next.style.visibility = 'hidden';
     next.append(document.querySelector<HTMLTemplateElement>(`template[data-kind="${trade}"]`)!.content.cloneNode(true));
     glare.before(next);
+    let moved = false; for (const own of ['wheel', 'touchmove']) addEventListener(own, () => { moved = true; }, { once: true, passive: true }); // the visitor goes elsewhere
     made.scrollIntoView({ block: 'start', behavior: calm.matches ? 'auto' : 'smooth' });
     const font = FONT[trade], late = new Promise((r) => setTimeout(r, 2500));
     await Promise.race([late, Promise.all([document.fonts.load(font.includes('1em') ? font.replace('1em', '40px') : `40px ${font}`, visitor.name + 'abc'), ...[...next.querySelectorAll('img')].map((i) => i.decode().catch(() => {}))])]);
@@ -87,6 +88,7 @@ export function yours() {
     const done = () => { sheet?.remove(); sheet = next; next.classList.remove('beam-fan'); glare.hidden = true; lamp.hold(false); };
     if (calm.matches) { next.style.visibility = ''; done(); } else {
       await arrived(made); if (mine !== job) return next.remove();
+      if (!moved && Math.abs(made.getBoundingClientRect().top) > 60) made.scrollIntoView({ block: 'start', behavior: 'instant' }); // the ride was cut short, for example by the page still starting up
       const lit = [next, ...field.querySelectorAll<HTMLElement>('[data-turns]')], [from, to] = spread(field, 12, 12), at = { a: from };
       aim(lit, from); next.style.visibility = ''; glare.hidden = false; lamp.hold(true); // the sheet is not seen before the light is there
       sweep = gsap.to(at, { a: to, duration: TURN * 1.25, ease: heavy, onUpdate: () => aim(lit, at.a), onComplete: done });

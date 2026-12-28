@@ -41,8 +41,9 @@ export function intake() {
     $('[data-hint]').hidden = true; $('[data-nothing]').hidden = false; $('[data-copied]').textContent = ''; said.textContent = t.mail.opened;
   };
   if (to) $('[data-copy]').addEventListener('click', async () => {
-    const told = await navigator.clipboard?.writeText(compose(to).text).then(() => t.mail.copied, () => t.mail.notCopied) ?? t.mail.notCopied;
-    $('[data-copied]').textContent = told.replace('{to}', to);
+    const text = compose(to).text, done = await navigator.clipboard?.writeText(text).then(() => true, () => false) ?? false;
+    $('[data-copied]').textContent = (done ? t.mail.copied : t.mail.notCopied).replace('{to}', to);
+    const all = $<HTMLTextAreaElement>('[data-all]'); all.hidden = done; all.value = text; if (!done) { all.focus(); all.select(); } // then they can take it along by hand
   });
 
   form.addEventListener('submit', async (e) => {

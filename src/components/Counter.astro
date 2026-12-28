@@ -106,10 +106,10 @@ const FULL = 6000; // grams that fill a bar
   .after { padding: 20svh var(--edge) 0; max-width: calc(24em + var(--edge)); font: 300 clamp(30px, 3.1vw, 62px)/1.16 var(--display); letter-spacing: -.015em; text-wrap: pretty; } .after span + span { display: block; margin-top: .7em; }
 
   @media (max-aspect-ratio: 105/100) {
-    .intro { display: block; padding: 11svh var(--edge) 7svh; } .intro p { margin-top: 1em; }
+    .intro { display: block; padding: 11svh var(--edge) 7svh; } .intro p { margin-top: 1em; text-wrap: balance; } .basket p { text-wrap: balance; }
     .box { --k: min(calc(100vw / 390), calc((100svh - var(--head)) / 752)); grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; min-height: calc(100svh - var(--head)); }
     .front { font-size: max(calc(13 * var(--k)), 13px); padding-top: calc(12 * var(--k)); line-height: 1.25; } .shop { font-size: max(calc(15 * var(--k)), 14px); padding-right: var(--edge); } .shop span { font-size: max(calc(13 * var(--k)), 13px); } .front h3 { font-size: calc(29 * var(--k)); margin-top: calc(4 * var(--k)); }
-    .front ul { padding-right: var(--edge); gap: calc(3 * var(--k)) calc(10 * var(--k)); padding-block: calc(4 * var(--k)) calc(6 * var(--k)); } .front li picture { width: calc(118 * var(--k)); margin: 0 calc(-6 * var(--k)) calc(-7 * var(--k)); } .front li span { white-space: nowrap; font-kerning: none; } .front li b { font-size: max(calc(13.4 * var(--k)), 13.4px); letter-spacing: -.02em; white-space: nowrap; } .front li button { padding-bottom: calc(4 * var(--k)); }
+    .front ul { padding-right: var(--edge); gap: calc(3 * var(--k)) calc(10 * var(--k)); padding-block: calc(4 * var(--k)) calc(6 * var(--k)); } .front li picture { width: calc(118 * var(--k)); margin: 0 calc(-6 * var(--k)) calc(-7 * var(--k)); } .front li span { white-space: nowrap; font-kerning: none; } .front li b { font-size: max(calc(13.4 * var(--k)), 13.4px); letter-spacing: -.02em; } .front li button { padding-bottom: calc(4 * var(--k)); }
     .basket { min-height: calc(66 * var(--k)); padding: 8px var(--edge); font-size: max(calc(14 * var(--k)), 13px); } .basket div { gap: .8em; } .order { padding-inline: min(1.15em, 3.6vw); }
     .back { padding: calc(12 * var(--k)) var(--edge) calc(10 * var(--k)); font-size: max(calc(15 * var(--k)), 13.5px); }
     .today { padding-bottom: calc(7 * var(--k)); } .today p:first-child { font-size: max(calc(17 * var(--k)), 16px); } .today span { font-size: max(calc(14 * var(--k)), 13px); } .sum { font-size: calc(46 * var(--k)); }
@@ -124,11 +124,12 @@ const FULL = 6000; // grams that fill a bar
   @media (max-height: 560px) and (min-aspect-ratio: 105/100) { /* a phone on its side, or a page zoomed in: the counter is taller than the window, and nothing shrinks to fit */
     .intro { padding: 24svh var(--edge) 12svh; gap: 5vw; } .intro h2 { font-size: 36px; } .intro p { font-size: 18px; }
     .box { --k: calc(100vw / 1000); min-height: 0; } .front, .back { font-size: 14px; padding-top: 14px; } .back { padding-left: 18px; }
-    .shop { font-size: clamp(13px, 2.4vw, 17px); white-space: nowrap; padding-right: 14px; } .shop span { font-size: clamp(12px, 2vw, 13px); letter-spacing: -.02em; } .front h3 { font-size: clamp(24px, 4.4vw, 36px); margin-top: 6px; } .front ul { grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 10px 8px; padding-block: 8px 12px; } .front li b { font-size: clamp(14px, 2.4vw, 15px); letter-spacing: -.02em; } .front li span { font-size: 13px; white-space: nowrap; letter-spacing: -.02em; }
+    .shop { font-size: clamp(13px, 2.4vw, 17px); white-space: nowrap; padding-right: 14px; } .shop span { font-size: clamp(12px, 2vw, 13px); letter-spacing: -.02em; } .front h3 { font-size: clamp(24px, 4.4vw, 36px); margin-top: 6px; } .front ul { grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 10px 12px; padding-block: 8px 12px; } .front li b { font-size: clamp(14px, 2.4vw, 15px); letter-spacing: -.02em; } .front li span { font-size: 13px; white-space: nowrap; letter-spacing: -.02em; }
     .front li picture { margin: 0 -6px -8px; } .basket { flex-wrap: wrap; gap: 6px 1em; padding-block: 10px; } .basket div { margin-left: auto; }
     .today p:first-child { font-size: 17px; } .today span { font-size: 14px; } .sum { font-size: 42px; } .room h3 { font-size: 16px; } .room { padding-top: 14px; }
     ol { min-height: 0; } ol :global(li) { grid-template-columns: minmax(0, 1fr) auto 72px; gap: 7px; min-height: 58px; } ol :global(li button) { line-height: 1.15; } .room li { min-height: 34px; column-gap: 12px; } .left { min-width: 4em; }
   }
+  @media (max-width: 480px) and (max-aspect-ratio: 105/100) { .front ul { grid-template-columns: 1fr 1.17fr .86fr; } } /* Farm Cheddar is the longest name */
   @media (max-height: 300px) and (min-aspect-ratio: 105/100) { .counter { --head: 8px; } }
   /* A tall phone has room for the order before yours. */
   @media (max-aspect-ratio: 50/100) { ol { min-height: calc(112 * var(--k)); } ol :global(li:nth-child(2)) { display: grid; } }

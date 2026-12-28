@@ -64,7 +64,7 @@
 
 **32. The header keeps the night behind it while a website slides under it,** so its light letters never land on a light page.
 
-**33. Dawn is seen from the lamp room.** Between scenes 3 and 4 the camera turns its back to the lens and looks out through the lantern windows. Three pictures (night, before dawn, first light) fade over one empty screen, so no words are ever read while the light changes. The visitor's own flash is a small light far away on the water, paling as day comes.
+**33. Dawn is seen from the lamp room.** Between scenes 3 and 4 the camera turns its back to the lens and looks out through the lantern windows. No words are read while the light changes. The visitor's own flash is a small light far away on the water, paling as day comes. (The pictures were remade in round 2, see 63.)
 
 **34. The counter is one object with two sides,** not two panels. A till with its own tests (`scripts/till.test.mjs`) decides everything and the page only draws it, so stock, orders and money always agree. You cannot order more than there is, and an empty shelf shows on both sides.
 
@@ -123,3 +123,21 @@
 **61. The name scene now says why a flash.** Two test customers in a row did not see what a lighthouse signal has to do with them. The line under the heading makes the comparison in full: a lighthouse is recognised by its flash, your website should be as easy to recognise.
 
 **62. On a phone the header waits until the lamp is out.** The lens fills the width there, and the link stood on its bright rings. Before that moment the opening's own button is the way in.
+
+**63. The sea at dawn is a real one now.** It was a flat gradient with a dot on it. The art director named it the weakest screen of round 2, and the visitor's light could hardly be seen. The sea is now a wave model rendered in Blender (`scripts/render/sea.py`) in three hours of the day, plus a fourth picture that holds only the reflection of the far light, so that it can flash on its own. The window comes into view while it is still dark, and the light is the brightest thing in it.
+
+**64. Standing still on an upright screen, scene 2 shows both sites.** With reduced motion or without scripts nothing passes over the old site, so half of each was shown and the words did not match the picture. Now the old site stands above and the new one follows, whole.
+
+**65. A new window size keeps the visitor's place.** Every scene has another height then, and turning a phone threw people into another scene. The page remembers the scene and how far into it they were (`src/scenes/place.ts`).
+
+**66. Racing brings a plain colour over the window.** The page goes between dark and light, and someone who raced through it could see five or six flashes in a second. It was found again in every round. Slowing the light down would make the page lag behind the hand. So above about four screens a second the night (or the day, further down) covers the window until they slow down (`src/scenes/rush.ts`). A normal flick on a phone or turn of a wheel does not reach that speed. Measured in the picture itself, for racing back and forth, Page Up, Page Down, End, Home and flinging, on desktop and phone: never more than three.
+
+**67. The lamp cools.** Stopping the light, or its last flash, cut it off in one frame. A filament does not do that. It takes 0.4 seconds.
+
+**68. The link to the form goes when you are at the form.** Pressing it there darkened the page and brought you back to where you were.
+
+**69. Rejected in round 2.** The test customer asks for things only the client can give. The line that decides is quoted with each:
+- The answers go to a Gmail address under another name (CU-17). The client wrote: "studexconsulting@gmail.com for now". The page does say it is Faro's.
+- Nobody stands behind Faro (CU-18), and no price, time or commitment (CU-19). The brief: "A blank means unknown: leave that element off the page and list it in `QUESTIONS.md`."
+- The owner does not see the site before it goes live (CU-20). The brief: "the client answers an intake, AI drafts the site, a person reviews it, it launches". A moment of approval is not in it, and the page may not promise what Faro does not do. It is in `QUESTIONS.md`.
+- The form cannot send itself (CU-21) was not rejected but softened: it needs an endpoint. The page says so before the first question.

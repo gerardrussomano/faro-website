@@ -113,20 +113,6 @@ export function wholeShot(kind: 'wide' | 'phone', lamp: 'off' | 'ember' | 'on'):
     hour: { ...N, lampColor: lamp === 'ember' ? [1, 0.46, 0.17] : N.lampColor, zenith: [0.002, 0.0055, 0.012], mid: [0.0045, 0.0125, 0.026], horizon: [0.013, 0.031, 0.049], room: [0.011, 0.013, 0.016], bar: [0.0045, 0.0125, 0.026], glowPower: 0 },
   };
 }
-/** Between scenes 3 and 4: from the lamp room, through its windows, the same sky at night, just before dawn and at first light. The lens is behind you. */
-export const DAWN: Record<'wide' | 'phone', { size: [number, number]; look: [number, number, number]; fov: number }> = {
-  wide: { size: [2200, 1375], look: [-2.6, 3.42, 10], fov: 60 },
-  phone: { size: [1000, 2050], look: [-1.2, 3.05, 10], fov: 64 },
-};
-export function dawnShot(kind: 'wide' | 'phone', at: 'night' | 'before' | 'first'): Shot {
-  const { size, look, fov } = DAWN[kind], N = HOURS.night;
-  const hour: Hour = at === 'night'
-    ? { ...N, zenith: [0.002, 0.0055, 0.012], mid: [0.0045, 0.0125, 0.026], horizon: [0.013, 0.031, 0.049], glowPower: 0, sea: [0.0012, 0.0024, 0.004], bar: [0.0008, 0.0012, 0.002], room: [0.0008, 0.0012, 0.002] }
-    : at === 'before'
-    ? { ...HOURS.blue, zenith: [0.012, 0.04, 0.1], mid: [0.04, 0.11, 0.21], horizon: [0.17, 0.26, 0.33], glowPower: 1.5, glowWidth: 0.5, sunHeight: -0.05, sea: [0.045, 0.085, 0.12], bar: [0.005, 0.01, 0.016], room: [0.002, 0.004, 0.007], exposure: 1 }
-    : { ...HOURS.first, sea: [0.44, 0.51, 0.51], bar: [0.03, 0.045, 0.055], room: [0.012, 0.018, 0.024] };
-  return { eye: [0, 0.1, 3], look, fov, shift: [0, 0], anchor: [0.5, 0.5], frame: size[0] / size[1], angle: 0, sun: -0.85, lamp: 0, blur: 0.012, hour };
-}
 /** Scene 6: the same lens in the morning. It is photographed with the lamp still burning and with the lamp out. */
 export const NOON: Record<'wide' | 'phone', { size: [number, number]; tall: number; shift: [number, number] }> = {
   wide: { size: [2400, 1350], tall: 4.9, shift: [0.265, 0.03] },

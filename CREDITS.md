@@ -32,6 +32,6 @@
 | Bread, plate with cutlery, spirit level (`src/assets/sketch/`) | Made for this project with `scripts/render/props.py` | Belongs to the project |
 | Paper bag, hair | Drawn for this project in SVG and canvas | Belongs to the project |
 | Whole lens at night (`src/assets/stills/whole-*`) | Rendered from this project's own lens with `scripts/stills.mjs` | Belongs to the project |
-| Lamp room windows at dawn (`src/assets/stills/dawn-*`) | Rendered from this project's own sky with `scripts/stills.mjs` | Belongs to the project |
+| Sea and lamp room windows at dawn (`src/assets/stills/dawn-*`) | Rendered for this project with `scripts/render/sea.py` in Blender. No downloaded models or textures | Belongs to the project |
 | Lens in the morning (`src/assets/stills/noon-*`) | Rendered from this project's own lens with `scripts/stills.mjs` | Belongs to the project |
 | Nothing You Could Do (the pen in scene 5) | Fontsource package, latin subset | SIL Open Font License 1.1 |

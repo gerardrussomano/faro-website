@@ -105,6 +105,7 @@ const states = await Promise.all((['off', 'ember', 'on'] as const).map(async (st
     .lead, .name { margin-top: calc(83svh - var(--head) - 1svh - min(var(--size-scene), 5.6svh) * 3); } .lead { font-size: 18px; } label[for] { margin-bottom: 14px; font-size: 18px; line-height: 1.3; }
     input[type='text'] { --f: clamp(32px, 9vw, 56px); }
     fieldset label { min-width: calc(50% - 10px); margin-right: 8px; }
+    @media (max-width: 340px) { .foot p { font-size: 14.5px !important; } }
     .made { --foot: 158px; } .foot { flex-direction: column; align-items: stretch; justify-content: center; gap: 12px; } .foot p { font-size: 16px; line-height: 1.3; } .foot .press { max-width: none; } .foot .press.long { font-size: 17px; padding-block: .5em; line-height: 1.15; }
     .field { --lx: 50cqw; --ly: -80cqh; }
   }
