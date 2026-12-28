@@ -12,7 +12,7 @@ const cheeses = await Promise.all(shop.cheeses.map(async (c) => {
   return { ...c, avif: avif.srcSet.attribute, webp: webp.src };
 }));
 ---
-<div class="new" data-beam>
+<div class="new beam-fan" data-beam>
   <p class="shop">{shop.name}</p>
   <h3>{t.headline.map((l, i) => <><span>{l}</span>{i < 2 && ' '}</>)}</h3>
   <div class="info">

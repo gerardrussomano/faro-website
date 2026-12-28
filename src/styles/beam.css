@@ -1,0 +1,17 @@
+/* The beam of the lens as it crosses a page. It stands at --lx --ly of a container with container-type: size,
+   and one angle on every [data-beam] element decides where its light falls. Scripts turn it, see src/scenes/beam.ts. */
+
+/* The direction of the beam: 0 is up, clockwise. Not inherited, so a new angle never restyles the websites under it. */
+@property --a { syntax: '<angle>'; inherits: false; initial-value: 121deg; }
+
+.beam-glare, .beam-air { position: absolute; inset: 0; pointer-events: none; }
+/* Dodge: paper burns out, ink stays ink. */
+.beam-glare { mix-blend-mode: color-dodge; background: conic-gradient(from var(--a) at var(--lx) var(--ly), rgb(134 125 107), rgb(62 58 50) 2.5deg, rgb(18 17 14) 5.5deg, #000 9deg 346deg, rgb(26 24 21) 351deg, rgb(74 69 59) 356.5deg, rgb(134 125 107)); }
+/* The same beam in the night air, above and below the page. */
+.beam-air { inset: calc(var(--head) * -1) 0 calc(var(--foot) * -1); z-index: -1; background: conic-gradient(from var(--a) at var(--lx) calc(var(--ly) + var(--head)), rgb(243 227 195 / .36), rgb(243 227 195 / .12) 4deg, transparent 10deg 346deg, rgb(243 227 195 / .12) 355deg, rgb(243 227 195 / .36)); }
+/* What stands behind the beam: a fan of straight cuts from the lamp, wide enough to cover the page. */
+.beam-fan { --s: 1deg; --far: calc(100cqw * 4 + 100cqh * 4); will-change: transform; clip-path: polygon(var(--lx) var(--ly),
+  calc(var(--lx) + sin(var(--a)) * var(--far)) calc(var(--ly) - cos(var(--a)) * var(--far)),
+  calc(var(--lx) + sin(var(--a) + 45 * var(--s)) * var(--far)) calc(var(--ly) - cos(var(--a) + 45 * var(--s)) * var(--far)),
+  calc(var(--lx) + sin(var(--a) + 90 * var(--s)) * var(--far)) calc(var(--ly) - cos(var(--a) + 90 * var(--s)) * var(--far)),
+  calc(var(--lx) + sin(var(--a) + 135 * var(--s)) * var(--far)) calc(var(--ly) - cos(var(--a) + 135 * var(--s)) * var(--far))); }

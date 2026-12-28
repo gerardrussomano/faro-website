@@ -49,3 +49,17 @@
 **24. With reduced motion, or without JavaScript, the beam stands still** at the point where most of the new site shows and enough of the old one is left to compare.
 
 **25. The six cheeses are made the way the lens was:** from formulas, rendered once in Blender (`scripts/render/cheese.py`). The old site's photos are the same models under a hard flash, on a checked cloth. Same cheese, different light.
+
+**26. The line under your name is your rhythm.** The first plan had a name field and, apart from it, a diagram. Now the field's own underline is the flash, one round of it drawn to scale, the way lighthouse lists draw them. The name picks one of 65 patterns that can be said in one breath. The page says "yours", never "only yours", because two names can share one.
+
+**27. "Sailors know a lighthouse by its flash", not "No two lighthouses flash alike".** The second is not true: patterns repeat around the world, only neighbours must differ.
+
+**28. In scene 3 the lens is three photographs, not a second live scene.** Off, just struck and burning, fading into each other as a cooling lamp does. It costs a phone nothing, and it looks the same for everyone. Flashes start at least 1.4 seconds apart, and the visitor can stop the light, because anything that keeps moving must have an off switch (WCAG 2.2.2).
+
+**29. Each sketch is built on one thing from its trade.** A row of loaves, a plate that is a clock with the dinner hours where they stand on a clock, a curtain of hair cut dead straight, a name standing on a spirit level, a paper bag with the name on it, an appointment book. "Something else" is the name alone, as large as it goes. No picture is stock: the bread, plate and level are modelled and rendered here (`scripts/render/props.py`), the hair is drawn in the browser and falls differently for every name.
+
+**30. What we do not know stays blank in a sketch:** "Your price", "Your street, your town". It never makes up a price or an address for someone's own business. The hours on the plate and in the appointment book are there to show what the page does.
+
+**31. A sketch is a picture, not a working page.** Nothing in it can be clicked, screen readers hear one sentence about it, and the line below says it is a sketch and that the real site starts with the intake. A second trade is swept over the first by the same beam.
+
+**32. The header keeps the night behind it while a website slides under it,** so its light letters never land on a light page.

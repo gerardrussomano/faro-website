@@ -10,42 +10,29 @@ const t = en.pass;
   <div class="hold" data-hold>
     <div class="show">
       <div class="site" data-site>
-        <div class="air" data-beam></div>
+        <div class="beam-air" data-beam></div>
         <OldSite />
         <div class="shade" data-beam></div>
         <NewSite />
-        <div class="glare" data-beam></div>
+        <div class="beam-glare" data-beam></div>
       </div>
       <p class="caption"><b>{t.label}</b> {t.caption}</p>
     </div>
   </div>
 </section>
 
-<style is:global>
-  /* The direction of the beam: 0 is up, clockwise. Not inherited, so a new angle never restyles the two websites. */
-  @property --a { syntax: '<angle>'; inherits: false; initial-value: 121deg; }
-</style>
 <style>
   .pass { position: relative; z-index: 1; background: var(--night); color: var(--night-text); --text: var(--night-text);
     --head: calc(var(--top) * 2 + var(--size-name) + 14px); --foot: calc(var(--size-small) * 1.4 + 38px); }
   h2 { max-width: 13.2em; padding: 34svh var(--edge) 24svh; }
   .show { position: sticky; top: 0; height: 100svh; padding: var(--head) 0 var(--foot); }
   /* The lamp stands outside the page, up and to the left, so its beam never has an upright edge. */
-  .site { position: relative; height: 100%; container-type: size; isolation: isolate; --lx: -12cqw; --ly: -45cqh; --far: calc(100cqw * 4 + 100cqh * 4); }
+  .site { position: relative; height: 100%; container-type: size; isolation: isolate; --lx: -12cqw; --ly: -45cqh; }
   .caption { position: absolute; left: var(--edge); right: var(--edge); bottom: 0; height: var(--foot); display: flex; flex-wrap: wrap; align-content: center; gap: 0 .4em; font-size: var(--size-small); font-weight: 480; line-height: 1.4; color: var(--night-text); }
   .caption b { font-weight: 640; }
 
-  .shade, .glare, .air { position: absolute; inset: 0; pointer-events: none; }
+  .shade { position: absolute; inset: 0; pointer-events: none; }
   .shade { background: conic-gradient(from var(--a) at var(--lx) var(--ly), transparent 0 180deg, var(--dark) 180deg 343deg, transparent 354deg); --dark: rgb(4 8 13 / .55); }
-  .glare { mix-blend-mode: color-dodge; background: conic-gradient(from var(--a) at var(--lx) var(--ly), rgb(134 125 107), rgb(62 58 50) 2.5deg, rgb(18 17 14) 5.5deg, #000 9deg 346deg, rgb(26 24 21) 351deg, rgb(74 69 59) 356.5deg, rgb(134 125 107)); } /* dodge: paper burns out, ink stays ink */
-  /* The same beam in the night air, above and below the page. */
-  .air { inset: calc(var(--head) * -1) 0 calc(var(--foot) * -1); z-index: -1; background: conic-gradient(from var(--a) at var(--lx) calc(var(--ly) + var(--head)), rgb(243 227 195 / .36), rgb(243 227 195 / .12) 4deg, transparent 10deg 346deg, rgb(243 227 195 / .12) 355deg, rgb(243 227 195 / .36)); }
-  /* Behind the beam the new page stands. A fan of straight cuts from the lamp, wide enough to cover the page. */
-  .site :global(.new) { --s: 1deg; will-change: transform; clip-path: polygon(var(--lx) var(--ly),
-    calc(var(--lx) + sin(var(--a)) * var(--far)) calc(var(--ly) - cos(var(--a)) * var(--far)),
-    calc(var(--lx) + sin(var(--a) + 45 * var(--s)) * var(--far)) calc(var(--ly) - cos(var(--a) + 45 * var(--s)) * var(--far)),
-    calc(var(--lx) + sin(var(--a) + 90 * var(--s)) * var(--far)) calc(var(--ly) - cos(var(--a) + 90 * var(--s)) * var(--far)),
-    calc(var(--lx) + sin(var(--a) + 135 * var(--s)) * var(--far)) calc(var(--ly) - cos(var(--a) + 135 * var(--s)) * var(--far))); }
   .site :global(.old) { will-change: transform; }
 
   @media (max-aspect-ratio: 105/100) { /* upright: the beam comes down the page, turning the other way */
@@ -54,7 +41,7 @@ const t = en.pass;
     .site { --lx: -130cqw; --ly: -12cqh; }
     .site :global(.new) { --s: -1deg; }
     .shade { background: conic-gradient(from var(--a) at var(--lx) var(--ly), transparent, var(--dark) 12deg 180deg, transparent 180deg); }
-    .shade, .glare, .air, .site :global(.new) { --a: 126deg; }
+    .site > :global([data-beam]) { --a: 126deg; }
   }
   @media (max-height: 520px) and (min-aspect-ratio: 105/100) { .pass { --head: calc(var(--top) * 2 + var(--size-name) + 6px); --foot: 30px; } .site { --ly: -60cqh; } }
   @media (prefers-reduced-motion: no-preference) { :global(.js) .hold { height: 430svh; } }

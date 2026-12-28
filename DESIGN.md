@@ -53,7 +53,7 @@ One clock, in `src/motion/time.ts`: `tap` 0.18 s for feedback, `turn` 1.8 s for 
 | 0.12 to 1.3 | Blue drains to night, sooner on short windows | The scroll starts to turn it; the visitor still can too until the headline has left (0.72). Then the next panel swings to face you and the whole glass lights | Headline leaves with the scroll at full strength, and the fixed name and intake link take over |
 | 1.4 to 2 | Night | The light slides off the glass to the right, at the pace it came | Dark |
 | 1.9 to 5.2 | Night | Off screen: you see its beam | **The pass.** Old site in the dark, beam crosses, new site stays lit |
-| 5.2 to 7.4 | Night | Whole lens, far off, plays your rhythm | **Your light.** |
+| 5.2 to 7.4 | Night | Whole lens, far off, plays your rhythm. One flash in 1.4 seconds at most | **Your light.** The beam draws the sketch in 2.25 s, once per press of the button |
 | 7.4 to 8.4 | Night to first light | Fades with the stars | Empty sky, on purpose |
 | 8.4 to 10 | First light | Gone | **Behind the counter** |
 | 10 to 12 | First light to morning | Gone | **How it works** |
@@ -101,17 +101,21 @@ The beam is a wedge that rotates about the lamp, somewhere above the top left co
 
 ```
 +--------------------------------------+      +----------------+
-| No two lighthouses                   |      | headline       |
-| flash alike.              ( lens )   |      |   ( lens )     |
-| Name [____________]       ( lens )   |      | name, trade    |
-| Trade  o Bakery o Hair ...           |      | rhythm strip   |
-| rhythm strip  ▁▇▁▇▁▁▇▇▇▁▁▁▁          |      | [Light it up]  |
-| "Two short, one long, every 9 s"     |      | sketch,        |
-| [Light it up]                        |      | full width     |
-|  sketch, swept in by the beam        |      +----------------+
-+--------------------------------------+
+| Sailors know                         |      | headline       |
+| a lighthouse                ( lens ) |      |                |
+| by its flash.               ( whole, |      |    ( lens )    |
+|~~~~~~~~~~~~~~~~~~~~~~~~~~~~ ( on the |      |~~~~~~~~~~~~~~~~|
+| Marlow & Finch              ( sea  ) |      | Marlow & Finch |
+| ▇▁▁▇▁▁▇▁▁▇▁▁▁▁▁▁▁▁▁▁                 |      | ▇▁▁▇▁▁▇▁▁▁▁▁▁▁ |
+| Four short flashes, then ...         |      | in words       |
+| o Bakery  o Restaurant  o Hair ...   |      | trades, button |
+| [Sketch my homepage]                 |      +----------------+
++--------------------------------------+      | sketch, whole  |
+|  sketch, edge to edge, drawn by the  |      | screen, button |
+|  beam of the lens above it           |      | under it       |
++--------------------------------------+      +----------------+
 ```
-The strip is how lighthouse lists really draw a characteristic: light and dark on a line of seconds. It is the only diagram on the page and it is true.
+The same sea as the opening, now at full night, with the lens far enough off to see it whole. The name is typed in Faro's own large letters, and the line under it is its rhythm: light and dark on a line of seconds, the way lighthouse lists draw it. It is the only diagram on the page and it is true. The lens plays it.
 
 ### 4. Behind the counter
 

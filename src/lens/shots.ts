@@ -100,3 +100,16 @@ export function emberShot(frame: FrameName): Shot {
   const s = heroShot(frame, LIT, nextFacing(HERO[frame].angle));
   return { ...s, lamp: 0.16, hour: { ...s.hour, lampColor: [1, 0.46, 0.17] } };
 }
+/** Scene 3: the whole lens in its frame, standing in the night. Taken three times (lamp off, just struck, burning) and the page fades between them. */
+export const WHOLE: Record<'wide' | 'phone', { size: [number, number]; tall: number; shift: [number, number] }> = {
+  wide: { size: [2400, 1350], tall: 3.7, shift: [0.235, 0.0] },
+  phone: { size: [1080, 1900], tall: 5.6, shift: [0, -0.025] },
+};
+export function wholeShot(kind: 'wide' | 'phone', lamp: 'off' | 'ember' | 'on'): Shot {
+  const { size, tall, shift } = WHOLE[kind], away = 15, N = HOURS.night;
+  return {
+    eye: [0, 0.1, away], look: [0, -0.04, 0], fov: (Math.atan(tall / 2 / (away - 1)) * 360) / Math.PI, shift, anchor: [0.5, 0.5], frame: size[0] / size[1],
+    angle: 0, sun: 2.35, lamp: { off: 0, ember: 0.12, on: 1 }[lamp],
+    hour: { ...N, lampColor: lamp === 'ember' ? [1, 0.46, 0.17] : N.lampColor, zenith: [0.002, 0.0055, 0.012], mid: [0.0045, 0.0125, 0.026], horizon: [0.013, 0.031, 0.049], room: [0.011, 0.013, 0.016], bar: [0.0045, 0.0125, 0.026], glowPower: 0 },
+  };
+}

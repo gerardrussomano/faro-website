@@ -1,0 +1,113 @@
+---
+import { getImage } from 'astro:assets';
+import { en } from '../content/en';
+import Sketches from '../sketches/Sketches.astro';
+const t = en.yours;
+const files = import.meta.glob<{ default: ImageMetadata }>('../assets/stills/whole-*.png', { eager: true });
+const states = await Promise.all((['off', 'ember', 'on'] as const).map(async (state) => {
+  const of = (frame: string) => files[`../assets/stills/whole-${state}-${frame}.png`]!.default;
+  const set = async (frame: string, widths: number[]) => (await getImage({ src: of(frame), format: 'avif', widths, quality: 58 })).srcSet.attribute;
+  return { state, wide: await set('wide', [1280, 1800, 2400]), phone: await set('phone', [620, 1080]), webp: (await getImage({ src: of('wide'), format: 'webp', width: 1600, quality: 78 })).src };
+}));
+---
+<section class="yours" data-scene="yours" aria-labelledby="yours-title">
+  <div class="ask" data-ask>
+    <div class="night" data-night role="img" aria-label={t.describe}>
+      {states.map((s) => (
+        <picture data-lamp={s.state}>
+          <source media="(max-aspect-ratio: 105/100)" type="image/avif" srcset={s.phone} sizes="57vh" />
+          <source type="image/avif" srcset={s.wide} sizes="max(100vw, 178vh)" />
+          <img src={s.webp} alt="" width="2400" height="1350" loading="lazy" decoding="async" />
+        </picture>
+      ))}
+    </div>
+    <div class="words">
+      <h2 id="yours-title">{t.headline}</h2>
+      <noscript><p class="lead">{t.noScript}</p></noscript>
+      <form class="js-only" data-yours novalidate>
+        <p class="lead">{t.lead}</p>
+        <div class="name">
+          <label for="yours-name">{t.name}</label>
+          <input id="yours-name" name="business" type="text" maxlength="60" autocomplete="organization" autocapitalize="words" spellcheck="false" enterkeyhint="done" placeholder={t.namePlaceholder} aria-describedby="yours-rhythm" data-name-field />
+          <div class="strip" data-strip aria-hidden="true"></div>
+          <p class="told"><span id="yours-rhythm" data-told aria-live="polite"></span> <button type="button" class="quiet" data-pause hidden>{t.pause}</button></p>
+        </div>
+        <fieldset data-trades>
+          <legend>{t.trade}</legend>
+          {Object.entries(t.trades).map(([id, label]) => <label><input type="radio" name="trade" value={id} /><i></i>{label}</label>)}
+        </fieldset>
+        <p class="wrong" role="alert" data-wrong></p>
+        <button class="press" type="submit">{t.sketch}</button>
+      </form>
+    </div>
+  </div>
+  <div class="made" data-made hidden>
+    <div class="field" data-field role="img">
+      <div class="beam-air" data-turns></div>
+      <div class="beam-glare" data-turns hidden></div>
+    </div>
+    <div class="foot"><p>{t.result}</p><a class="press" href="#intake" data-go></a></div>
+    <p class="hidden" role="status" data-status></p>
+  </div>
+  <Sketches />
+</section>
+
+<style>
+  .yours { position: relative; z-index: 1; background: var(--night); color: var(--night-text); --line: rgb(233 239 238 / .3); --head: calc(var(--top) * 2 + var(--size-name) + 14px); }
+  .ask { position: relative; min-height: 100svh; margin-top: 16svh; }
+  /* The sky of the pictures, continued: they may end before a very wide window does. */
+  .night { position: absolute; inset: 0 0 auto; height: 100svh; overflow: hidden; background: linear-gradient(#0e283d, #123046 20%, #14364d 36%, #133148 40%, #0b2031 47%, #071623 50%, #030c15 53%, #010509 56%, #010204 60%, #010203); }
+  .night::after { content: ''; position: absolute; inset: 0; background: linear-gradient(var(--night), rgb(4 8 13 / .5) 12%, transparent 34%, transparent 76%, var(--night)); }
+  picture { position: absolute; inset: 0 0 0 auto; width: 100%; max-width: 178svh; }
+  picture img { width: 100%; height: 100%; object-fit: cover; object-position: 78% 50%; }
+  [data-lamp='ember'], [data-lamp='on'] { will-change: opacity; }
+  :global(.js) .playing [data-lamp='ember'], :global(.js) .playing [data-lamp='on'] { opacity: 0; }
+  @media (min-aspect-ratio: 178/100) { picture { mask-image: linear-gradient(90deg, transparent, #000 25%); } }
+
+  .words { position: relative; width: calc(47vw - var(--edge)); max-width: 860px; margin-left: var(--edge); padding: calc(var(--head) + 2.5svh) 0 6svh; }
+  h2 { max-width: 9.4em; font-size: min(var(--size-scene), 9svh); }
+  .lead { margin-top: .9em; font-size: min(var(--size-lead), 2.9svh); line-height: 1.38; max-width: 24em; }
+  .js-only { display: none; } :global(.js) .js-only { display: block; }
+  .name { margin-top: min(5svh, 48px); }
+  label[for], legend { display: block; padding: 0; font-size: var(--size-small); font-weight: 560; }
+  input[type='text'] { display: block; width: 100%; height: 1.35em; padding: 0; border: 0; border-radius: 0; background: none; color: #fff; font: 300 clamp(34px, min(3.7vw, 6.4svh), 72px)/1.35 var(--display); letter-spacing: -.015em; outline-offset: 6px; }
+  input::placeholder { color: var(--quiet); opacity: 1; }
+  /* The line under the name is the rhythm: one round of it, drawn to scale. */
+  .strip { position: relative; display: flex; align-items: flex-end; height: 14px; margin-top: 10px; }
+  .strip :global(i) { height: 1.5px; background: var(--line); } .strip :global(i.lit) { height: 100%; background: var(--lamp); }
+  .strip :global(b) { position: absolute; inset: 0; transform: translateX(var(--at, 0%)); will-change: transform; } .strip :global(b::before) { content: ''; position: absolute; left: -1px; top: -7px; bottom: -7px; width: 2px; background: #fff; }
+  .told { margin-top: 12px; min-height: 2.8em; font-size: var(--size-small); line-height: 1.4; }
+  .quiet { padding: 10px 0; margin: -10px 0 -10px .4em; border: 0; background: none; color: inherit; font-weight: 560; text-decoration: underline; text-underline-offset: .2em; text-decoration-thickness: 1px; cursor: pointer; }
+  fieldset { min-width: 0; margin-top: min(2.4svh, 24px); }
+  fieldset label { display: inline-flex; align-items: center; min-height: 44px; margin-right: 1.5em; cursor: pointer; font-size: var(--size-text); }
+  fieldset input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+  fieldset i { width: 17px; height: 17px; margin-right: .5em; border: 1.5px solid currentColor; border-radius: 50%; } /* a small lamp */
+  fieldset input:checked + i { background: var(--lamp); border-color: var(--lamp); box-shadow: 0 0 0 4px rgb(243 227 195 / .25); }
+  fieldset input:focus-visible + i { outline: 3px solid var(--lamp); outline-offset: 5px; }
+  .wrong { margin-top: 10px; font-weight: 600; color: var(--lamp); } .wrong:empty { display: none; }
+  form .press { margin-top: min(2.6svh, 26px); }
+
+  .made { --foot: 104px; height: 100svh; min-height: 470px; padding: var(--head) 0 var(--foot); position: relative; }
+  .made[hidden] { display: none; }
+  .field { position: relative; height: 100%; container-type: size; isolation: isolate; background: var(--night); overflow: clip; overflow-clip-margin: 0; --lx: 73cqw; --ly: -78cqh; }
+  .field :global(.sheet) { position: absolute; inset: 0; }
+  .foot { position: absolute; left: var(--edge); right: var(--edge); bottom: 0; height: var(--foot); display: flex; justify-content: space-between; align-items: center; gap: 2em; }
+  .foot p { max-width: 26em; font-size: var(--size-small); line-height: 1.4; }
+  .foot .press { flex: 0 1 auto; max-width: min(56%, 34em); overflow-wrap: anywhere; text-align: center; text-wrap: balance; }
+
+  @media (max-aspect-ratio: 105/100) {
+    .ask { margin-top: 8svh; }
+    .night { background: linear-gradient(#081d31 0%, #0b2438 14%, #102c41 28%, #123047 36%, #14344b 41%, #133249 45%, #0f2b3f 48%, #0c2233 50%, #071724 52%, #040d16 54%, #010306 57%, #010203 62%, #010203 100%); }
+    picture { left: 50%; right: auto; width: 56.8svh; max-width: none; transform: translateX(-50%); } picture img { object-position: 50% 50%; }
+    .words { width: auto; margin: 0 var(--edge); max-width: 700px; padding: calc(var(--head) + 1svh) 0 5svh; display: flex; flex-direction: column; }
+    h2 { font-size: min(var(--size-scene), 5.6svh); max-width: 11em; }
+    .lead { display: none; }
+    .name { margin-top: calc(80svh - var(--head) - 1svh - min(var(--size-scene), 5.6svh) * 3); }
+    input[type='text'] { font-size: clamp(32px, 9vw, 56px); }
+    fieldset label { min-width: 46%; margin-right: 0; }
+    .made { --foot: 158px; } .foot { flex-direction: column; align-items: stretch; justify-content: center; gap: 12px; } .foot p { font-size: 16px; line-height: 1.3; } .foot .press { max-width: none; } .foot .press.long { font-size: 17px; padding-block: .5em; line-height: 1.15; }
+    .field { --lx: 50cqw; --ly: -80cqh; }
+  }
+  @media (min-aspect-ratio: 57/100) and (max-aspect-ratio: 105/100) { picture { mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent); } }
+  @media (max-height: 520px) and (min-aspect-ratio: 105/100) { .night { height: 100svh; } h2 { font-size: 34px; } .lead { font-size: 18px; } .made { height: auto; } .field { height: 62vw; } }
+</style>

@@ -1,5 +1,5 @@
 """
-From the renders to the site: python scripts/render/finish.py <folder with renders>
+From the renders to the site: python scripts/render/finish.py <folder with renders> [shop|sketch]
 The new photos keep only the shadow under the cheese, faded out before the picture ends.
 The old website's photos get what a cheap camera's automatic setting does to them.
 """
@@ -8,7 +8,7 @@ from pathlib import Path
 import numpy as np
 from PIL import Image, ImageEnhance
 
-src, out = Path(sys.argv[1]), Path(__file__).resolve().parents[2] / 'src/assets/shop'
+src, out = Path(sys.argv[1]), Path(__file__).resolve().parents[2] / 'src/assets' / (sys.argv[2] if len(sys.argv) > 2 else 'shop')
 smooth = lambda t: (lambda c: c * c * (3 - 2 * c))(np.clip(t, 0, 1))
 for f in sorted(src.glob('*.png')):
     m = Image.open(f)

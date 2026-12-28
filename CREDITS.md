@@ -23,3 +23,12 @@
 | Lens geometry, glass shader, sky | Written for this project. No downloaded models or textures |
 | Lens stills | Rendered from the same scene by `scripts/stills.mjs` |
 | The six cheeses, and the old website's photos of them | Written and rendered for this project by `scripts/render/cheese.py`. No downloaded models or textures |
+
+## Scene 3
+
+| Asset | Source | Licence |
+|---|---|---|
+| Bagel Fat One, Young Serif, Shrikhand, Bodoni Moda, Big Shoulders, Atkinson Hyperlegible Next, Anybody | Fontsource packages of the same names, latin and latin-ext subsets | SIL Open Font License 1.1 |
+| Bread, plate with cutlery, spirit level (`src/assets/sketch/`) | Made for this project with `scripts/render/props.py` | Belongs to the project |
+| Paper bag, hair | Drawn for this project in SVG and canvas | Belongs to the project |
+| Whole lens at night (`src/assets/stills/whole-*`) | Rendered from this project's own lens with `scripts/stills.mjs` | Belongs to the project |
