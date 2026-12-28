@@ -72,7 +72,7 @@
 
 **36. By day the header stands on the page's own ground** and steps aside while the edge between night and day passes under it.
 
-**37. The process is shown on one sheet of paper.** An example shop's three answers, a first draft, a pen, and the finished site, all in the same place, in order. The step names say who acts: you answer, we draft, we check, it goes live. The pen moves with the scroll and goes back with it.
+**37. The process is shown on one sheet of paper.** An example shop's three answers, a first draft, a pen, and the finished site, all in the same place, in order. The step names are: you answer, a first draft, we check, it goes live. (It said "we draft" until round 2; the page does not say how the draft is made, see 57.) The pen moves with the scroll and goes back with it.
 
 **38. The first draft is bad on purpose.** It says "curated selection" and "lovingly", and it gets the opening days wrong. That shows why a check is worth something better than any promise would. The corrected line is the headline the visitor already saw on the shop's site in scene 2. The empty words stand on the page only to be struck out.
 
@@ -111,3 +111,15 @@
 **55. Without its script the page falls back to the still version.** Nothing waits for a script that never comes, and what depends on it says so. If it comes late, what was typed and pressed in the meantime still counts.
 
 **56. The footer is outside the form's section,** where screen readers look for it, but stands on the same morning sky.
+
+**57. The page says what happens to the answers, not who or what writes the draft.** The client asked for every mention of AI to go. So step 2 is "A first draft." and no sentence claims that a person writes it. The check by a person stays, because that is true and it is the point.
+
+**58. The form says before the first question that it ends in an email.** Learning that only at the last button felt like a trap in round 2. The button's own hint names the address and says that Faro uses it. With an endpoint set, both sentences are gone.
+
+**59. Answers survive a reload.** Some phones throw a page away while the email program is open. What was typed stays in that tab only (`sessionStorage`) and is removed after sending.
+
+**60. A business that fits no trade gets its own flash as its mark.** The sketch for "Something else" was the name and an empty sheet. Now the stripes are one round of the flash the visitor has just seen, to scale: broad for a long flash, narrow for a short one. It ties the second half of the scene to the first.
+
+**61. The name scene now says why a flash.** Two test customers in a row did not see what a lighthouse signal has to do with them. The line under the heading makes the comparison in full: a lighthouse is recognised by its flash, your website should be as easy to recognise.
+
+**62. On a phone the header waits until the lamp is out.** The lens fills the width there, and the link stood on its bright rings. Before that moment the opening's own button is the way in.

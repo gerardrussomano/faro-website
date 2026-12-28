@@ -28,10 +28,11 @@ counter();
 how(mm);
 intake();
 
-// The fixed name and intake link appear once the opening's own have left the screen.
-ScrollTrigger.create({ trigger: '.open', start: 'bottom 5%', end: 99999999, toggleClass: { targets: top, className: 'past-open' } });
+// The fixed name and intake link appear once the opening's own have left the screen. On an upright screen the lens fills the width, so there they wait until the lamp is out.
+const upright = matchMedia('(max-aspect-ratio: 105/100)');
+ScrollTrigger.create({ trigger: '.open', start: () => (upright.matches && !calm.matches ? `bottom top-=${innerHeight * 0.5}` : 'bottom 5%'), end: 99999999, toggleClass: { targets: top, className: 'past-open' } });
 // While a website slides away under them, they keep the night behind them.
-ScrollTrigger.create({ trigger: '[data-hold]', start: 'bottom bottom-=1', end: 'bottom top', toggleClass: { targets: top, className: 'over-page' } });
+ScrollTrigger.create({ trigger: '[data-hold]', start: 'top top', end: 'bottom top', toggleClass: { targets: top, className: 'over-page' } });
 // Day begins where the counter reaches them: they step aside while its edge passes, and return in ink.
 const high = () => top.getBoundingClientRect().height;
 ScrollTrigger.create({ trigger: '[data-scene="counter"]', start: () => `top top+=${high()}`, end: () => 'top top', toggleClass: { targets: top, className: 'between' } });
@@ -42,7 +43,7 @@ ScrollTrigger.create({ trigger: '[data-morning]', start: 'top top', end: 9999999
 ScrollTrigger.create({ trigger: '[data-clear]', start: () => `top top+=${high()}`, end: 99999999, toggleClass: { targets: top, className: 'in-sky' } });
 ScrollTrigger.create({ trigger: '[data-words]', start: () => `top top+=${high() * 0.7}`, end: 99999999, toggleClass: { targets: top, className: 'on-form' } });
 ScrollTrigger.create({ trigger: '[data-words] h2', start: () => `top top+=${high() + 8}`, end: 99999999, toggleClass: { targets: top, className: 'at-form' } });
-ScrollTrigger.create({ trigger: '[data-field]', start: 'top top', end: 'bottom top', toggleClass: { targets: top, className: 'over-page' } });
+ScrollTrigger.create({ trigger: '[data-field]', start: () => `top top+=${high() + 2}`, end: 'bottom top', toggleClass: { targets: top, className: 'over-page' } });
 // The browser's own bar on a phone follows the hour too.
 const bar = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')!, hours: [string, string][] = [['[data-scene="pass"]', '#04080d'], ['[data-scene="counter"]', '#d7d9d5'], ['[data-morning]', '#c0d2db']];
 hours.forEach(([trigger, colour], i) => { const before = hours[i - 1]?.[1] ?? bar.content; ScrollTrigger.create({ trigger, start: 'top top', end: 99999999, onEnter: () => { bar.content = colour; }, onLeaveBack: () => { bar.content = before; } }); });

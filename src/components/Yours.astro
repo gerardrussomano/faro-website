@@ -64,12 +64,12 @@ const states = await Promise.all((['off', 'ember', 'on'] as const).map(async (st
   :global(.js) .playing [data-lamp='ember'], :global(.js) .playing [data-lamp='on'] { opacity: 0; }
   @media (min-aspect-ratio: 178/100) { picture { mask-image: linear-gradient(90deg, transparent, #000 25%); } }
 
-  .words { position: relative; width: calc(47vw - var(--edge)); max-width: 860px; margin-left: var(--edge); padding: calc(var(--head) + 2.5svh) 0 6svh; }
-  h2 { max-width: 9.4em; font-size: min(var(--size-scene), 9svh); }
+  .words { position: relative; width: calc(47vw - var(--edge)); max-width: 860px; margin-left: var(--edge); padding: calc(var(--head) + 1.5svh) 0 6svh; }
+  h2 { max-width: 9.4em; font-size: min(var(--size-scene), 8svh); }
   .lead { margin-top: .9em; font-size: min(var(--size-lead), 2.9svh); line-height: 1.38; max-width: 24em; }
   .js-only { display: none; } :global(.js) .js-only { display: block; }
-  .name { margin-top: min(5svh, 48px); }
-  legend { display: block; padding: 0; font-size: var(--size-small); font-weight: 560; } label[for] { display: block; margin-bottom: 14px; font-size: clamp(17px, 2.9svh, var(--size-lead)); line-height: 1.38; text-wrap: balance; }
+  .name { margin-top: min(3.6svh, 40px); }
+  legend { display: block; padding: 0; font-size: var(--size-small); font-weight: 560; } label[for] { display: block; margin-bottom: 14px; font-size: clamp(17px, 2.35svh, var(--size-lead)); line-height: 1.36; text-wrap: balance; }
   input[type='text'] { --f: clamp(34px, min(3.7vw, 6.4svh), 72px); display: block; width: 100%; height: calc(var(--f) * 1.35); padding: 0; border: 0; border-radius: 0; background: none; color: #fff; font: 300 var(--fit, var(--f))/1.35 var(--display); letter-spacing: -.015em; outline-offset: 4px; scroll-margin-top: 10rem; } /* its label comes into view with it */
   input::placeholder { color: var(--quiet); opacity: 1; }
   /* The line under the name is the rhythm: one round of it, drawn to scale. */
@@ -84,6 +84,7 @@ const states = await Promise.all((['off', 'ember', 'on'] as const).map(async (st
   fieldset i { width: 17px; height: 17px; margin-right: .5em; border: 1.5px solid currentColor; border-radius: 50%; } /* a small lamp */
   fieldset input:checked + i { background: var(--lamp); border-color: var(--lamp); box-shadow: 0 0 0 4px rgb(243 227 195 / .25); }
   fieldset input:focus-visible + i { outline: 3px solid var(--lamp); outline-offset: 5px; }
+  @media (pointer: fine) and (min-aspect-ratio: 105/100) { fieldset label { min-height: 36px; } } /* so that the button is in the first screen of a laptop */
   .wrong { margin-top: 10px; scroll-margin-block: 5rem 1.5rem; font-weight: 600; color: var(--lamp); } .wrong:empty { display: none; }
   form .press { margin-top: min(2.6svh, 26px); }
 

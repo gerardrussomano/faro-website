@@ -47,5 +47,5 @@ const t = en.pass;
   }
   @media (max-height: 520px) and (min-aspect-ratio: 105/100) { .pass { --head: calc(var(--top) * 2 + var(--size-name) + 14px); --foot: 30px; } .site { --ly: -60cqh; } }
   @media (prefers-reduced-motion: no-preference) { :global(.js) .hold { height: 430svh; } }
-  @media (max-aspect-ratio: 105/100) and (prefers-reduced-motion: no-preference) { :global(.js) .hold { height: 340svh; } }
+  @media (max-aspect-ratio: 105/100) and (prefers-reduced-motion: no-preference) { :global(.js) .hold { height: 340svh; } :global(.js) .pass { margin-top: -39svh; } } /* on a phone the next words are in sight before the lamp is out */
 </style>

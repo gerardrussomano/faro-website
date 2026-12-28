@@ -87,8 +87,8 @@ const moment = (b: { at?: number; for?: number }) => `--at:${b.at!.toFixed(4)};-
     .work { display: block; padding: 0; } .how { --sheet: 51svh; } .desk { position: sticky; z-index: 1; top: var(--head); height: var(--sheet); } .work { display: flex; flex-direction: column; } .desk { order: -1; } .sheet { position: relative; top: 0; height: 100%; }
     ol { padding: 0 var(--edge) 6svh; } li { min-height: 68svh; justify-content: flex-start; padding-top: 6svh; } h3 { font-size: clamp(36px, 10vw, 80px); } li p { margin-top: .6em; }
     /* With a script the card and its caption stand still together. */
-    :global(.js) .work { height: calc(100svh - var(--head) + 235svh); } /* as long as the steps in how.ts */ :global(.js) .desk { flex: none; }
-    :global(.js) ol { position: sticky; top: calc(var(--head) + var(--sheet)); flex: none; height: calc(100svh - var(--sheet) - var(--head)); display: grid; padding-bottom: 0; }
+    :global(.js) .work { height: calc(100svh - var(--head) + 235svh); } /* as long as the steps in how.ts */ :global(.js) .desk { flex: none; margin-bottom: calc(100svh - var(--sheet) - var(--head)); } /* room for the caption, so that both leave together */
+    :global(.js) ol { position: sticky; top: calc(var(--head) + var(--sheet)); flex: none; height: calc(100svh - var(--sheet) - var(--head)); margin-top: calc((100svh - var(--sheet) - var(--head)) * -1); display: grid; padding-bottom: 0; }
     :global(.js) li { grid-area: 1 / 1; min-height: 0; padding-top: 4svh; opacity: 0; transition: opacity .14s; } :global(.js) li p { font-size: min(var(--size-lead), 3.5svh); }
     :global(.js) .work:not([data-at]) li:first-child, .work[data-at='0'] li:nth-child(1), .work[data-at='1'] li:nth-child(2), .work[data-at='2'] li:nth-child(3), .work[data-at='3'] li:nth-child(4) { opacity: 1; transition: opacity .24s .12s; }
   }

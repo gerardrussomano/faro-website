@@ -18,6 +18,10 @@ export function intake() {
   form.addEventListener('input', (e) => { const f = e.target as HTMLInputElement; own.add(f.name); if (f.getAttribute('aria-invalid') === 'true') check(f.name); });
   onVisitor(() => { if (!own.has('business')) field('business').value = visitor.name; if (!own.has('trade')) field('trade').value = visitor.trade; });
 
+  // Some phones reload a page after a visit to the email program. What was typed is kept in this tab until it is sent or the tab is closed.
+  const KEY = 'faro-intake', keep = () => { try { sessionStorage.setItem(KEY, JSON.stringify({ own: [...own], all: [...new FormData(form)] })); } catch { /* a browser that keeps nothing */ } };
+  try { const was = JSON.parse(sessionStorage.getItem(KEY) ?? 'null'); if (was) { for (const [n, v] of was.all) if (field(n) && !own.has(n)) field(n).value = v; for (const n of was.own) own.add(n); } } catch { /* start empty */ }
+  form.addEventListener('input', keep); form.addEventListener('change', keep); onVisitor(keep);
   // A website and a tool raise different questions. What is hidden is not sent.
   const suit = () => { for (const part of form.querySelectorAll<HTMLElement>('[data-for]')) { part.hidden = !part.dataset.for!.split(' ').includes(field('need').value); for (const f of part.querySelectorAll('input')) f.disabled = part.hidden; } };
   form.addEventListener('change', suit); suit();
@@ -50,7 +54,7 @@ export function intake() {
     send.setAttribute('aria-disabled', 'true'); said.textContent = t.sending;
     try {
       const reply = await fetch(endpoint, { method: 'POST', body: new FormData(form), headers: { Accept: 'application/json' }, signal: AbortSignal.timeout(20000) });
-      if (reply.ok) { const h = $('#intake-title'); form.hidden = true; document.documentElement.classList.add('sent'); h.textContent = t.sent; $('[data-lead]').textContent = ['website', 'both'].includes(field('need').value) ? t.sentText : ''; h.focus({ preventScroll: true }); h.scrollIntoView({ block: 'center' }); return; }
+      if (reply.ok) { const h = $('#intake-title'); form.hidden = true; try { sessionStorage.removeItem(KEY); } catch { /* nothing was kept */ } document.documentElement.classList.add('sent'); h.textContent = t.sent; $('[data-intake-lead]').textContent = ['website', 'both'].includes(field('need').value) ? t.sentText : ''; h.focus({ preventScroll: true }); h.scrollIntoView({ block: 'center' }); return; }
       said.textContent = t.failed;
     } catch { said.textContent = t.unsure; }
     send.removeAttribute('aria-disabled');

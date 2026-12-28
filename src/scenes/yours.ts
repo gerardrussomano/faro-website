@@ -4,7 +4,7 @@ import { fit } from '../sketches/fit';
 import { hair } from '../sketches/hair';
 import { aim, spread } from './beam';
 import { Lamp } from './lamp';
-import { rhythmOf, runs, tidy, type Rhythm } from './rhythm';
+import { partsOf, rhythmOf, runs, tidy, type Rhythm } from './rhythm';
 import { tell, visitor, type Trade } from './visitor';
 
 /**
@@ -18,6 +18,12 @@ export function inWords(r: Rhythm) {
   const w = t.rhythm, said = runs(r.flashes).map(({ long, n }, i) => `${w.counts[n]} ${long ? w.long : w.short}${i ? '' : ` ${n > 1 ? w.flashes : w.flash}`}`);
   const all = `${said.join(', ')}, ${w.dark.replace('{n}', w.counts[r.rest])}.`;
   return all;
+}
+
+/** The same rhythm as broad stripes: a mark for a business that has no picture of its own. */
+function stripes(name: string) {
+  const r = rhythmOf(name); let at = 0;
+  return `linear-gradient(90deg, ${partsOf(r).map(({ lit, s }) => { const from = at; at += (s / r.length) * 100; return `${lit ? 'currentColor' : 'transparent'} ${from.toFixed(2)}% ${at.toFixed(2)}%`; }).join(', ')})`;
 }
 
 export function yours() {
@@ -51,6 +57,7 @@ export function yours() {
   const write = (on: HTMLElement) => {
     for (const e of on.querySelectorAll<HTMLElement>('[data-name]')) fit(e, visitor.name);
     for (const e of on.querySelectorAll<HTMLCanvasElement>('[data-hair]')) hair(e, visitor.name);
+    for (const e of on.querySelectorAll<HTMLElement>('[data-flag]')) e.style.background = stripes(visitor.name);
   };
   const label = () => {
     go.textContent = visitor.name ? t.go.replace('{name}', () => visitor.name) : en.header.intake; go.classList.toggle('long', visitor.name.length > 30);
@@ -61,7 +68,7 @@ export function yours() {
 
   form.addEventListener('change', (e) => { const r = e.target as HTMLInputElement; if (r.name === 'trade') { tell({ trade: r.value as Trade }); blame('trade', ''); } });
   form.addEventListener('submit', async (e) => {
-    e.preventDefault();
+    e.preventDefault(); clearTimeout(wait); speak(); // the words above settle first, or the page would stop in the wrong place
     blame('trade', visitor.trade ? '' : t.needTrade); if (visitor.name) blame('name', '');
     if (!visitor.name) { input.focus(); blame('name', t.needName); return; }
     if (!visitor.trade) { form.querySelector<HTMLInputElement>('[name="trade"]')!.focus({ preventScroll: true }); blame('trade', t.needTrade); return; }
@@ -81,7 +88,7 @@ export function yours() {
     if (calm.matches) { next.style.visibility = ''; done(); } else {
       await arrived(made); if (mine !== job) return next.remove();
       const lit = [next, ...field.querySelectorAll<HTMLElement>('[data-turns]')], [from, to] = spread(field, 12, 12), at = { a: from };
-      aim(lit, from); next.style.visibility = ''; glare.hidden = false; // not seen before the light is there lamp.hold(true);
+      aim(lit, from); next.style.visibility = ''; glare.hidden = false; lamp.hold(true); // the sheet is not seen before the light is there
       sweep = gsap.to(at, { a: to, duration: TURN * 1.25, ease: heavy, onUpdate: () => aim(lit, at.a), onComplete: done });
     }
     $('[data-status]').textContent = field.getAttribute('aria-label');

@@ -31,7 +31,7 @@ const wrong = (id: string) => ({ 'aria-describedby': `wrong-${id}` });
   <div class="page">
     <div class="words" id="intake" data-words>
       <h2 id="intake-title" tabindex="-1">{t.headline}</h2>
-      <p class="lead" data-lead>{t.lead}</p>
+      <p class="lead" data-intake-lead>{t.lead}{to && ` ${t.mail.lead}`}</p>
       <form data-intake method="post" action={endpoint || undefined} data-endpoint={endpoint} data-to={to} novalidate>
         <div class="two">
           <p><label for="in-business">{t.business}</label><input id="in-business" name="business" type="text" autocomplete="organization" maxlength="80" required {...wrong('business')} /><span class="wrong" id="wrong-business"></span></p>
@@ -51,7 +51,7 @@ const wrong = (id: string) => ({ 'aria-describedby': `wrong-${id}` });
         <div class="send">
           <button class="press" data-send disabled={!endpoint} aria-describedby={to ? 'in-hint' : undefined}>{to ? t.mail.send : t.send}</button>
           <div>
-            {to && <p class="hint" id="in-hint" data-hint>{t.mail.hint}</p>}
+            {to && <p class="hint" id="in-hint" data-hint>{t.mail.hint.replace('{to}', to)}</p>}
             {to && <p class="no-js">{off}<a href={`mailto:${to}`}>{to}</a>{offEnd}</p>}
             <p data-said role="status">{endpoint || to ? '' : t.closed}</p>
           </div>
@@ -103,6 +103,8 @@ const wrong = (id: string) => ({ 'aria-describedby': `wrong-${id}` });
     .send { display: block; } .send .press { width: 100%; } .send p { margin-top: 12px; }
   }
   @media (min-aspect-ratio: 105/100) and (max-aspect-ratio: 148/100) { .words { width: 53vw; } .two { column-gap: 24px; } }
+  @media (max-width: 1000px) and (min-aspect-ratio: 105/100) { .send { display: block; } .send p { margin-top: 12px; } }
+  @media (max-width: 350px) { .send .press { padding-inline: .5em; font-size: 18px; } }
   @media (prefers-reduced-motion: reduce) { [data-noon='on'] { transition: none; } :global(.js) .sky:not(.out) [data-noon='on'] { opacity: 0; } }
   @media (max-width: 480px) and (min-aspect-ratio: 105/100) { /* a page zoomed in to 400%: one column, no lens beside it */
     picture { display: none; } .words { width: auto; margin-right: var(--edge); } .two { grid-template-columns: minmax(0, 1fr); } .two p + p { margin-top: 30px; } .send { display: block; } .send p { margin-top: 12px; }

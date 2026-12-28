@@ -29,7 +29,7 @@ export function counter() {
     $('[data-count]').textContent = t.orders.replace('{n}', String(till.count)) + (open.length ? t.cutting.replace('{n}', String(open.length)) : '');
     // What still has to be cut stays in sight.
     orders.replaceChildren(...[...open, ...till.orders.filter((o) => o.state !== 'cutting')].slice(0, 3).map((o) => {
-      const li = $<HTMLTemplateElement>('[data-row]').content.firstElementChild!.cloneNode(true) as HTMLElement, state = li.querySelector('.state')!; li.dataset.n = String(o.n);
+      const li = $<HTMLTemplateElement>('[data-row]').content.firstElementChild!.cloneNode(true) as HTMLElement, state = li.querySelector('.state')!; li.dataset.n = String(o.n); li.toggleAttribute('data-open', o.state === 'cutting');
       li.querySelector('b')!.textContent = t.order.replace('{n}', String(o.n)); li.querySelector('p span')!.textContent = list(o.lines); li.querySelector('.cents')!.textContent = euro(o.cents / 100);
       if (o.state === 'cutting') { const b = document.createElement('button'); b.type = 'button'; b.dataset.ready = String(o.n); b.textContent = t.ready; b.setAttribute('aria-label', `${t.ready}: ${t.order.replace('{n}', String(o.n))}`); state.append(b); } else state.textContent = t.states[o.state];
       return li;
