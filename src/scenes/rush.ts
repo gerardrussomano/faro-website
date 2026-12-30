@@ -3,38 +3,52 @@ import { calm } from '../motion/time';
 /**
  * The page goes from dark to light and back a few times. Read or skimmed, that is slow. But whoever races through
  * it could see more than three flashes in a second, and nobody should (WCAG 2.3.1).
- * Below a certain speed that cannot happen, so there nothing happens here. Above it the light goes down in two steps:
- * first so far that all words stay readable, and in a real race further. It is always a shadow, never a pale cover:
- * a shadow takes as much from the paper as from the ink. Once the page stands still, it is gone.
- * Only for whoever shakes the page up and down it goes out, until they stop.
  *
- * Where each step lies was measured: how light the page is at every scroll position, in eleven windows, with
- * thousands of rides over it, counted as the guideline does. See decision 102.
+ * So whoever races sees the night fall. It belongs to the night part of the page and ends where the day begins:
+ * - under two screens a second nothing happens at all;
+ * - above it the night gets darker once, so far that all words stay readable, and stays so until the race is over;
+ * - only who keeps racing, and not who gives one or two flicks, sees it go nearly dark, and when nothing can be read any more also by day;
+ * - for whoever shakes the page up and down the light goes out, until they stop.
+ *
+ * The numbers were measured: how light the page is at every scroll position, in eleven windows, with thousands of
+ * rides over it, counted as the guideline does. See decision 110.
  */
-type Curve = [screens: number, dark: number][]; // so many screens in the last second, and so dark is the shadow
-const PHONE: Curve = [[2.4, 0], [2.8, 0.38], [3.1, 0.38], [3.6, 0.8]]; // a small window shows few things at once
-const WIDE: Curve = [[1.6, 0], [1.9, 0.38], [2.3, 0.38], [2.8, 0.8]];
-const CALM: Curve = [[1.1, 0], [1.3, 0.38], [1.75, 0.38], [2.15, 0.8]]; // the still version is shorter, so dark and light are closer together
-const along = (curve: Curve, x: number) => { let [a, from] = curve[0]!; for (const [b, to] of curve) { if (x < b) return from + (to - from) * Math.max(0, (x - a) / (b - a || 1)); a = b; from = to; } return from; };
+const READABLE = 0.36, DARK = 0.85;
+type Limits = { dusk: number; dark: number; day: number; held: number; pushes: number }; // screens in the last second, how many seconds the race has to last, and how many pushes make a race
+const MOVING: Limits = { dusk: 2, dark: 2.9, day: 3.2, held: 0.3, pushes: 5 };
+const STILL: Limits = { dusk: 2, dark: 2.3, day: 2.8, held: 0.2, pushes: 4 }; // the still version is shorter, so dark and light are closer together
 
 export function rush() {
   const lid = document.createElement('div'); lid.className = 'lid'; document.body.append(lid);
-  let steps: [at: number, screens: number][] = [], y = scrollY, way = 0, turned = y, turns: number[] = [], shut = false, taken = 0, closed = 0, last = 0, tab = 0, running = false;
-  const since = (now: number, ms: number) => steps.reduce((sum, [at, d]) => (at > now - ms ? sum + d : sum), 0);
-  /** Screens in the last second. At a great speed it does not wait for that second to pass. */
-  const pace = (now: number) => since(now, 1000) + Math.max(0, since(now, 200) * 5 - 4.6) * 0.3;
+  const day = document.querySelector<HTMLElement>('#shop-counter')!;
+  let steps: [at: number, screens: number][] = [], y = scrollY, way = 0, turned = y, turns: number[] = [], shut = false, night = 0, wide = 0, closed = 0, last = 0, tab = 0, running = false;
+  let goal = 0, over = false, race = 0, pushes: number[] = [], low = Infinity;
+  /** Screens a second, between so many and so many milliseconds ago. */
+  const speed = (now: number, from: number, to = 0) => steps.reduce((sum, [at, d]) => (at > now - from && at <= now - to ? sum + d : sum), 0) / ((from - to) / 1000);
+  /** Screens in the last second, just under it, or a key pressed every half second would count three times. At a great speed it does not wait for that second to pass. */
+  const pace = (now: number) => speed(now, 960) * 0.96 + Math.max(0, speed(now, 200) - 7) * 0.3;
 
-  const frame = (now: number) => {
-    const dt = Math.min(0.1, (now - last) / 1000); last = now; now = performance.now();
-    steps = steps.filter(([at]) => at > now - 1000); turns = turns.filter((at) => at > now - 1150);
-    const p = pace(now), slow = since(now, 350) / 0.35 < 1.2; let want = along(calm.matches ? CALM : Math.min(innerWidth, innerHeight) < 500 ? PHONE : WIDE, p); if (slow) want = Math.min(want, 0.3); // whoever slows down is about to read
-    const still = since(now, 200) < 0.03; // longer than the lull between two quick keys, or the shadow would flicker itself
-    if (still) { shut = false; turns = []; } else if (turns.length > 1) shut = true; else if (!turns.length && p < 1.5) shut = false;
-    taken += ((still ? 0 : want) - taken) * (1 - Math.exp(-dt / (still ? 0.09 : want > taken ? 0.03 : slow ? 0.12 : 0.8)));
+  const frame = (at: number) => {
+    const dt = Math.min(0.1, (at - last) / 1000), now = performance.now(), limits = calm.matches ? STILL : MOVING; last = at;
+    steps = steps.filter(([t]) => t > now - 1000); turns = turns.filter((t) => t > now - 1150); pushes = pushes.filter((t) => t > now - 1100);
+    const p = pace(now), v = speed(now, 100), before = speed(now, 300, 100), quick = speed(now, 300);
+    if (turns.length > 1) shut = true; else if (!turns.length && p < 1.5) shut = false;
+    // A key that is hammered pushes the page again and again. A flick pushes it once and then dies out.
+    low = Math.min(low, v); if (v > low + 1.2 && v > 1.6 * low) { pushes.push(now); low = v; }
+    if (speed(now, 500) < 1 || speed(now, 320) < 0.4) { // longer than the rest between two quick keys, or the night would flicker itself
+      race = 0; goal = 0; over = false; }
+    else if (v > 12 || pushes.length >= limits.pushes) race = Infinity;
+    else race = v > before * 0.85 ? race + dt : Math.max(0, race - 2 * dt);
+    if (!goal && p > limits.dusk && quick >= 1.2) goal = READABLE;
+    if (p > limits.dark && race >= limits.held && (goal || quick >= 1.2)) goal = DARK;
+    if (goal === DARK && p > limits.day) over = true;
+    const ease = (from: number, to: number, down: number) => from + (to - from) * (1 - Math.exp(-dt / (to > from ? down : 0.14)));
+    night = ease(night, goal, 0.03); wide = ease(wide, over ? 1 : 0, 0.05);
     closed = Math.min(1, Math.max(0, closed + (shut ? dt / 0.05 : -dt / 0.25)));
-    const all = 1 - (1 - taken) * (1 - closed); running = all > 0.004 || p > 0;
-    lid.style.visibility = all > 0.004 ? 'visible' : 'hidden'; lid.style.opacity = all.toFixed(3);
-    if (running) requestAnimationFrame(frame); else taken = 0;
+    const all = (x: number) => 1 - (1 - x) * (1 - closed), seen = all(night) > 0.004; running = seen || p > 0;
+    lid.style.visibility = seen ? 'visible' : 'hidden';
+    if (seen) for (const [name, value] of [['--night', all(night).toFixed(3)], ['--all', all(night * wide).toFixed(3)], ['--dawn', `${Math.round(day.getBoundingClientRect().top)}px`]] as const) lid.style.setProperty(name, value);
+    if (running) requestAnimationFrame(frame); else night = wide = 0;
   };
   addEventListener('focusin', () => { tab = performance.now(); });
   addEventListener('scroll', () => {

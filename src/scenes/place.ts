@@ -1,4 +1,4 @@
-import { calm, ScrollTrigger } from '../motion/time';
+import { calm, onCalm, ScrollTrigger } from '../motion/time';
 import { stops } from './how';
 
 /**
@@ -17,8 +17,9 @@ export function place() {
   const step = () => { const p = points(), i = Math.max(0, p.findLastIndex((y) => y <= scrollY)), next = p[i + 1]; return next ? i + (scrollY - p[i]!) / (next - p[i]!) : i + (scrollY - p[i]!) / innerHeight; };
   const stepAt = (n: number) => { const p = points(), i = Math.max(0, Math.min(p.length - 1, Math.floor(n))), next = p[i + 1]; return p[i]! + (n - i) * (next ? next - p[i]! : innerHeight); };
   const long = (h: number) => h > innerHeight * 1.2;
+  let mode = calm.matches;
   const note = () => {
-    if (held) return;
+    if (held || calm.matches !== mode) return; // the page has already changed shape, and is about to be put back
     field = document.activeElement?.matches('input:not([type=radio]), select, textarea') ? document.activeElement : null; if (field) { fieldAt = field.getBoundingClientRect().top; if (fieldAt < 0 || fieldAt > innerHeight) field = null; } // whoever is typing keeps that line in view
     const line = innerHeight * 0.3; let best: DOMRect | null = null; el = null;
     for (const s of spots) { const r = s.getBoundingClientRect(); if (r.height && r.top <= line && r.bottom > line && (!best || r.height <= best.height)) { el = s; best = r; } }
@@ -36,7 +37,7 @@ export function place() {
   // On a phone the browser's own bars come and go while scrolling. The scenes keep their height then (svh), so that is no new shape. A full screen or another bar on a computer is.
   addEventListener('resize', () => { if (innerWidth === wide && night.offsetHeight === tall) return; wide = innerWidth; tall = night.offsetHeight; hold(); clearTimeout(late); late = window.setTimeout(() => { if (held) ScrollTrigger.refresh(); }, 450); });
   addEventListener('focusin', note);
-  calm.addEventListener('change', () => { hold(); requestAnimationFrame(() => ScrollTrigger.refresh()); });
+  onCalm(() => { mode = calm.matches; hold(); requestAnimationFrame(() => ScrollTrigger.refresh()); });
   ScrollTrigger.addEventListener('refresh', back);
   const size = () => [document.documentElement.scrollHeight, innerWidth, innerHeight];
   addEventListener('pagehide', () => { try { sessionStorage.setItem(KEY, JSON.stringify({ size: size(), spot: el ? spots.indexOf(el) : -1, at, off, was, px, near })); } catch { /* then the browser's own memory has to do */ } });

@@ -1,4 +1,4 @@
-import { calm } from '../motion/time';
+import { calm, onCalm } from '../motion/time';
 import { racing } from './pace';
 import { lampAt, partsOf, type Rhythm } from './rhythm';
 
@@ -12,7 +12,7 @@ export class Lamp {
     const inView = new Set<Element>(), eye = new IntersectionObserver((all) => { for (const e of all) inView[e.isIntersecting ? 'add' : 'delete'](e.target); const before = this.seen; this.seen = inView.size > 0; if (this.seen !== before) this.rest(); this.run(); });
     eye.observe(night); eye.observe(far);
     document.addEventListener('visibilitychange', () => this.run());
-    calm.addEventListener('change', () => this.run());
+    onCalm(() => this.run());
   }
   play(rhythm: Rhythm) {
     this.cool(); this.rhythm = rhythm; this.start = performance.now() + 500; // a breath of dark, then the first flash

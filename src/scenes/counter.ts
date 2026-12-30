@@ -8,7 +8,13 @@ export function counter() {
   const t = en.counter, box = document.querySelector<HTMLElement>('[data-box]')!, $ = <T extends HTMLElement>(s: string) => box.querySelector<T>(s)!;
   const till = new Till([...shop.cheeses], new Map(Object.entries(day.stock)), day.orders.map((o) => ({ ...o, lines: o.lines.map(([id, g]) => [id, g] as [string, number]) })), day.count, day.cents);
   const name = (id: string) => shop.cheeses.find((c) => c.id === id)!.name, list = (o: [string, number][]) => o.map(([id, g]) => `${weight(g)} ${name(id)}`.replace(/ /g, '\u00a0')).join(', ');
-  const owner = $('.back'); new ResizeObserver(() => box.style.setProperty('--own', `${owner.offsetHeight}px`)).observe(owner);
+  const owner = $('.back'), room = $('.room'), above = () => box.style.setProperty('--above', `${room.offsetTop}px`); new ResizeObserver(above).observe(owner);
+  // On a phone the owner's side is held by its foot. Whoever tabs back into it from below would find the button under the header.
+  owner.addEventListener('focusin', (e) => requestAnimationFrame(() => {
+    const b = e.target as HTMLElement; if (!b.matches(':focus-visible')) return;
+    const head = document.querySelector('[data-top]')!.getBoundingClientRect().bottom + 10, r = b.getBoundingClientRect(), side = owner.getBoundingClientRect(), rests = box.querySelector('.front')!.getBoundingClientRect().bottom;
+    if (r.top < head) scrollBy({ top: (getComputedStyle(box).display === 'block' ? rests - side.top : 0) + r.top - head, behavior: 'instant' });
+  }));
   const says = $('[data-says]'), place = $<HTMLButtonElement>('[data-place]'), empty = $<HTMLButtonElement>('[data-empty]'), orders = $('[data-orders]'), news = document.querySelector<HTMLElement>('[data-news]')!;
   let mine: Order | null = null, onItsWay: gsap.core.Tween | null = null; // the visitor's last order, and the slip that is still crossing
 
@@ -31,7 +37,8 @@ export function counter() {
     // What still has to be cut stays in sight.
     orders.replaceChildren(...[...open, ...till.orders.filter((o) => o.state !== 'cutting')].slice(0, 3).map((o) => {
       const li = $<HTMLTemplateElement>('[data-row]').content.firstElementChild!.cloneNode(true) as HTMLElement, state = li.querySelector('.state')!; li.dataset.n = String(o.n); li.toggleAttribute('data-open', o.state === 'cutting');
-      li.querySelector('b')!.textContent = t.order.replace('{n}', String(o.n)); li.querySelector('p span')!.textContent = list(o.lines); li.querySelector('.cents')!.textContent = euro(o.cents / 100);
+      li.querySelector('b')!.textContent = t.order.replace('{n}', String(o.n)); const what = li.querySelector('p span')!, all = document.createElement('span'); all.textContent = list(o.lines); if (o.lines.length > 2) { const short = all.cloneNode() as HTMLElement; short.textContent = t.many.replace('{n}', String(o.lines.length)).replace('{w}', weight(o.lines.reduce((a, [, g]) => a + g, 0))); short.dataset.short = all.dataset.all = ''; what.append(all, short); } else what.append(all); // no room for five names on a phone
+      li.querySelector('.cents')!.textContent = euro(o.cents / 100);
       if (o.state === 'cutting') { const b = document.createElement('button'); b.type = 'button'; b.dataset.ready = String(o.n); b.textContent = t.ready; b.setAttribute('aria-label', `${t.ready}: ${t.order.replace('{n}', String(o.n))}`); state.append(b); } else state.textContent = t.states[o.state];
       return li;
     }));

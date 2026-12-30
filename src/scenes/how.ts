@@ -7,7 +7,7 @@ export const stops = () => marks.map((m) => m.start);
 /** Scene 5. The questions wait for their answers (-1). Each step puts the sheet in its next state. While the person checks, the scroll moves the pen. */
 export function how(mm: gsap.MatchMedia) {
   const sheet = document.querySelector<HTMLElement>('[data-sheet]')!, steps = [...document.querySelectorAll<HTMLElement>('[data-step]')];
-  const work = document.querySelector<HTMLElement>('[data-work]')!, upright = () => innerWidth / innerHeight <= 1.05, small = matchMedia('(max-aspect-ratio: 105/100), (max-height: 560px)'); // the small sheet has no room for both
+  const work = document.querySelector<HTMLElement>('[data-work]')!, upright = () => innerWidth / innerHeight <= 1.05, small = matchMedia('(max-aspect-ratio: 105/100) and (max-width: 599.98px), (max-aspect-ratio: 105/100) and (max-height: 799.98px), (max-height: 560px)'); // the small sheet has no room for both
   // On a phone the card and its caption stand still together. Checking gets the longest stretch of scroll, because there the pen has to be followed.
   // On a short phone a step is not shorter, or one swipe of the thumb would skip it.
   const begins = [0, 0.62, 1.24, 2.1], screen = () => (upright() ? Math.max(innerHeight, 844) : innerHeight), head = () => parseFloat(getComputedStyle(work.querySelector('[data-desk]')!).top) || 0;
@@ -23,8 +23,9 @@ export function how(mm: gsap.MatchMedia) {
       const there = `translate(${a.x - b.x}px, ${a.y - b.y}px) scale(${size})`;
       if (!p.matches('i + i')) { p.animate({ transform: [there, 'none'] }, { ...heavy, delay: 120, fill: 'backwards' }); return; }
       // The second half of an answer stands under the first in one place and beside it in the other. On the way they would cross. So it is taken away here and written again there, never half transparent.
+      // It stays away for a moment before and after the jump: the browser may show the new place one picture before it shows the new edge.
       const all = 'inset(-10% -2% -10% 0)', none = 'inset(-10% 100% -10% 0)';
-      p.animate([{ transform: there, clipPath: all, offset: 0 }, { transform: there, clipPath: none, offset: 0.13 }, { transform: 'none', clipPath: none, offset: 0.131 }, { transform: 'none', clipPath: none, offset: 0.76 }, { transform: 'none', clipPath: all, offset: 1 }], 1000);
+      p.animate([{ transform: there, clipPath: all, offset: 0 }, { transform: there, clipPath: none, offset: 0.13 }, { transform: there, clipPath: none, offset: 0.2 }, { transform: 'none', clipPath: none, offset: 0.201 }, { transform: 'none', clipPath: none, offset: 0.76 }, { transform: 'none', clipPath: all, offset: 1 }], 1000);
     });
   };
   const goods = [...work.querySelectorAll('img')];

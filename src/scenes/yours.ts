@@ -1,4 +1,4 @@
-import { calm, gsap, heavy, ScrollTrigger, TURN } from '../motion/time';
+import { calm, gsap, heavy, onCalm, ScrollTrigger, TURN } from '../motion/time';
 import { en } from '../content/en';
 import { fit } from '../sketches/fit';
 import { hair } from '../sketches/hair';
@@ -45,7 +45,7 @@ export function yours() {
   input.addEventListener('input', shrink); new ResizeObserver(shrink).observe(form);
   let still = false;
   pause.addEventListener('click', () => { still = !still; lamp.pause(still); pause.textContent = still ? t.play : t.pause; });
-  const pausable = () => { pause.hidden = calm.matches; }; calm.addEventListener('change', pausable); pausable();
+  const pausable = () => { pause.hidden = calm.matches; }; onCalm(pausable); pausable();
 
   // ---- the sketch
   const write = (on: HTMLElement) => {
@@ -59,7 +59,8 @@ export function yours() {
   // Whoever taps a button in the sketch is told that it is a sketch.
   const result = $('[data-result]');
   field.addEventListener('click', () => { if (!sheet) return; result.textContent = t.only; result.classList.remove('again'); void result.offsetWidth; result.classList.add('again'); });
-  const rewrite = () => { if (!sheet) return; if (visitor.name) write(sheet); label(); };
+  const announce = () => { const said = $('[data-status]'), now = field.getAttribute('aria-label') ?? ''; if (said.textContent !== now) said.textContent = now; };
+  const rewrite = () => { if (!sheet) return; if (visitor.name) write(sheet); label(); announce(); };
   new ResizeObserver(() => { if (sheet) write(sheet); }).observe(field);
 
   const blank = (trade: Trade) => { const next = document.createElement('div'); next.className = 'sheet'; next.append(document.querySelector<HTMLTemplateElement>(`template[data-kind="${trade}"]`)!.content.cloneNode(true)); return next; };
@@ -68,7 +69,7 @@ export function yours() {
   const redraw = async (trade: Trade) => {
     const mine = ++job, next = blank(trade); sweep?.progress(1); next.style.visibility = 'hidden'; glare.before(next);
     await ready(next, trade); if (mine !== job) return next.remove();
-    write(next); next.style.visibility = ''; sheet?.remove(); sheet = next; drawn = trade; label();
+    write(next); next.style.visibility = ''; sheet?.remove(); sheet = next; drawn = trade; label(); announce();
   };
   form.addEventListener('change', (e) => { const r = e.target as HTMLInputElement; if (r.name === 'trade') { tell({ trade: r.value as Trade }); blame('trade', ''); if (sheet && visitor.name) void redraw(visitor.trade as Trade); } });
   form.addEventListener('submit', async (e) => {
@@ -76,6 +77,8 @@ export function yours() {
     blame('trade', visitor.trade ? '' : t.needTrade); if (visitor.name) blame('name', '');
     if (!visitor.name) { input.focus(); blame('name', t.needName); return; }
     if (!visitor.trade) { form.querySelector<HTMLInputElement>('[name="trade"]')!.focus({ preventScroll: true }); blame('trade', t.needTrade); return; }
+    // The sketch followed the name and the trade already: it is shown, and no beam pretends to draw it again.
+    if (sheet && drawn === visitor.trade && !sweep?.isActive()) { rewrite(); made.scrollIntoView({ block: 'start', behavior: calm.matches ? 'auto' : 'smooth' }); return; }
     const mine = ++job, trade = visitor.trade, first = made.hidden;
     sweep?.progress(1);
     made.hidden = false; if (first) ScrollTrigger.refresh();
@@ -95,7 +98,7 @@ export function yours() {
       aim(lit, from); next.style.visibility = ''; glare.hidden = false; lamp.hold(true); // the sheet is not seen before the light is there
       sweep = gsap.to(at, { a: to, duration: TURN * 1.25, ease: heavy, onUpdate: () => aim(lit, at.a), onComplete: done });
     }
-    $('[data-status]').textContent = field.getAttribute('aria-label');
+    announce();
   });
 
   // What was typed before this script came, or was put back by the browser, counts too. So does what this tab remembers from before a reload.

@@ -17,4 +17,7 @@ export const heavy = (t: number) => {
   return 3 * n * m * m + m ** 3;
 };
 export const calm = matchMedia('(prefers-reduced-motion: reduce)');
+/** Chromium does not announce a change on an object whose `matches` was read just before. So listening is done on one that nobody reads. */
+const ear = matchMedia('(prefers-reduced-motion: reduce)');
+export const onCalm = (then: () => void) => ear.addEventListener('change', then);
 export { gsap, ScrollTrigger };

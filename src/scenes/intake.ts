@@ -53,7 +53,7 @@ export function intake() {
     if (mistake()) { said.textContent = ''; return; }
     const text = compose(to).text, done = await navigator.clipboard?.writeText(text).then(() => true, () => false) ?? false;
     $('[data-copied]').textContent = (done ? t.mail.copied : t.mail.notCopied).replace('{to}', to);
-    const all = $<HTMLTextAreaElement>('[data-all]'); all.hidden = done; all.value = text; if (!done) { all.rows = Math.min(16, text.split('\n').length); all.focus({ preventScroll: true }); all.select(); all.scrollTop = 0; $('[data-copied]').scrollIntoView({ block: 'start', behavior: 'instant' }); } else show(); // then they can take it along by hand
+    const all = $<HTMLTextAreaElement>('[data-all]'); all.hidden = done; all.value = text; if (!done) { all.style.height = ''; all.style.height = `${Math.min(all.scrollHeight + all.offsetHeight - all.clientHeight + 2, innerHeight * 0.7)}px`; all.focus({ preventScroll: true }); all.select(); all.scrollTop = 0; $('[data-copied]').scrollIntoView({ block: 'start', behavior: 'instant' }); } else show(); // then they can take it along by hand
   });
 
   form.addEventListener('submit', async (e) => {

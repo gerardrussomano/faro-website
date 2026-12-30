@@ -76,7 +76,7 @@ const moment = (b: { at?: number; for?: number }) => `--at:${b.at!.toFixed(4)};-
   .answers s { position: absolute; left: 0; bottom: 0; width: 100%; height: 1px; background: rgb(13 28 34 / .24); } .answers [data-piece] { transform-origin: 0 0; }
   .answers:global(.tight) { font-size: calc(26 * var(--u)); } /* for whoever sets wider letters, see room.ts */
   /* When the draft comes, they shrink to the top (how.ts moves the words): this is what it is made of. The small sheet has no room for both. */
-  @media (min-aspect-ratio: 105.01/100) and (min-height: 560.01px) { .sheet:not([data-state='0'], [data-state='-1']) {
+  @media (min-aspect-ratio: 105.01/100) and (min-height: 560.01px), (min-width: 600px) and (min-height: 800px) { .sheet:not([data-state='0'], [data-state='-1']) {
     .answers { bottom: auto; display: block; font-size: max(calc(26 * var(--u)), 15px); line-height: 1.3; letter-spacing: 0; } .answers p { padding-bottom: calc(3 * var(--u)); } .answers p + p { margin-top: calc(13 * var(--u)); } .answers span { margin-bottom: 0; font-size: max(calc(17 * var(--u)), 13px); } .answers i { display: inline-block; } .answers i + i { margin-left: .25em; }
   } }
   .draft { top: calc(336 * var(--u)); padding-top: calc(8 * var(--u)); clip-path: inset(0 -10% 100% -10%); transition: clip-path .2s; }
@@ -97,7 +97,7 @@ const moment = (b: { at?: number; for?: number }) => `--at:${b.at!.toFixed(4)};-
 
   @media (max-aspect-ratio: 105/100) {
     .board { display: block; padding: 0; } .intro { display: block; min-height: 0; padding: 0 var(--edge) 7svh; }
-    .how { --sheet: 51svh; } .desk { position: sticky; z-index: 1; top: var(--head); height: var(--sheet); } .work { display: flex; flex-direction: column; } .desk { order: -1; } .sheet { position: relative; top: 0; height: 100%; }
+    .how { --sheet: 51svh; padding-bottom: var(--head); /* the last caption has left before the name above stands on the sky */ } .desk { position: sticky; z-index: 1; top: var(--head); height: var(--sheet); } .work { display: flex; flex-direction: column; } .desk { order: -1; } .sheet { position: relative; top: 0; height: 100%; }
     ol { padding: 0 var(--edge) 6svh; } li { min-height: 68svh; justify-content: flex-start; padding-top: 6svh; } h3 { font-size: clamp(36px, 10vw, 80px); } li p { margin-top: .6em; }
     /* With a script the card and its caption stand still together. */
     :global(.js) .work { height: calc(100svh - var(--head) + 2.63 * max(100svh, 844px)); } /* 2.63 steps, as in how.ts */ :global(.js) .desk { flex: none; margin-bottom: calc(100svh - var(--sheet) - var(--head)); } /* room for the caption, so that both leave together */
@@ -105,9 +105,10 @@ const moment = (b: { at?: number; for?: number }) => `--at:${b.at!.toFixed(4)};-
     :global(.js) li { grid-area: 1 / 1; min-height: 0; padding-top: 4svh; opacity: 0; transition: opacity .14s; } :global(.js) li p { font-size: min(var(--size-lead), 3.5svh); }
     :global(.js) .work:not([data-at]) li:first-child, .work[data-at='-1'] li:nth-child(1), .work[data-at='0'] li:nth-child(1), .work[data-at='1'] li:nth-child(2), .work[data-at='2'] li:nth-child(3), .work[data-at='3'] li:nth-child(4) { opacity: 1; transition: opacity .24s .12s; }
   }
+  @media (min-width: 600px) and (min-height: 800px) and (max-aspect-ratio: 105/100) { .how { --sheet: min(64svh, 100svh - var(--head) - 316px); } /* the caption needs those 316 */ h3 { font-size: clamp(48px, 8vw, 80px); } :global(.js) li { padding-top: 3.4svh; } .sheet > * { left: var(--edge); right: var(--edge); } }
   @media (max-aspect-ratio: 50/100) { .how { --sheet: 55svh; } h3 { font-size: 12vw; } }
-  /* The small sheet: the answers make room for the draft. For phones, upright or on their side. */
-  @media (max-aspect-ratio: 105/100), (max-height: 560px) {
+  /* The small sheet: the answers make room for the draft. For phones, upright or on their side. A tablet has room for both, see .how below. */
+  @media (max-aspect-ratio: 105/100) and (max-width: 599.98px), (max-aspect-ratio: 105/100) and (max-height: 799.98px), (max-height: 560px) {
     .sheet > * { --u: min(calc(100cqw / 390), calc(100cqh / 400)); left: var(--edge); right: var(--edge); }
     .top { top: calc(14 * var(--u)); font-size: max(calc(15 * var(--u)), 13px); }
     .answers { top: calc(64 * var(--u)); bottom: calc(22 * var(--u)); font-size: calc(33 * var(--u)); transition: opacity .3s; } .answers:global(.tight) { font-size: max(calc(15 * var(--u)), 14px); } .answers p { padding-bottom: calc(8 * var(--u)); } .answers span { margin-bottom: calc(3 * var(--u)); font-size: max(calc(16 * var(--u)), 13px); }

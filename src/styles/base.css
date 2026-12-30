@@ -34,4 +34,4 @@ html.js .no-js, html:not(.js) .js-only, [hidden] { display: none !important; }
 /* Contrast themes take the colours away, so what is chosen and what is a button must show in the shapes. */
 @media (forced-colors: active) { .top { background: Canvas !important; } fieldset input:checked + i { border-width: 6px !important; border-color: Highlight !important; } .press { outline: 2px solid ButtonText; outline-offset: -2px; } .bar i { forced-color-adjust: none; } .yours fieldset label, .yours .told { background: Canvas; } }
 /* A shadow over the window while someone races through the page. See scenes/rush.ts. */
-.lid { position: fixed; inset: 0; z-index: 45; background: #000; opacity: 0; visibility: hidden; pointer-events: none; }
+.lid { position: fixed; inset: 0; z-index: 45; background: linear-gradient(rgb(0 0 0 / var(--night)) calc(var(--dawn) - 9rem), rgb(0 0 0 / var(--all)) var(--dawn)); opacity: 1; visibility: hidden; pointer-events: none; }
