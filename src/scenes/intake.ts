@@ -37,21 +37,30 @@ export function intake() {
     ...(['does', 'hours', 'next', 'track'] as const).filter((n) => !field(n).disabled).map((n): [string, string] => [t[n], shown(n)]),
     [t.email, shown('email')], [t.website, shown('website')],
   ]);
+  // With a mistake in the form nothing opens and nothing is copied. Then the way round is gone too, and only the mistake is left to look at.
+  const mistake = () => {
+    const bad = Object.keys(t.wrong).filter((n) => !check(n)); if (!bad[0]) return false;
+    if (to) { $('[data-hint]').hidden = false; $('[data-nothing]').hidden = $('[data-all]').hidden = true; }
+    field(bad[0]).focus(); return true;
+  };
+  const show = () => $('[data-nothing]').scrollIntoView({ block: 'nearest', behavior: calm.matches ? 'auto' : 'smooth' });
   const write = (to: string) => {
     const link = $<HTMLAnchorElement>('[data-letter]'); link.href = compose(to).href; link.click();
     $('[data-hint]').hidden = true; $('[data-nothing]').hidden = false; $('[data-copied]').textContent = ''; said.textContent = t.mail.opened;
-    $('[data-nothing]').scrollIntoView({ block: 'nearest', behavior: calm.matches ? 'auto' : 'smooth' }); // the way out for whoever has no email program
+    show(); // the way out for whoever has no email program
   };
   if (to) $('[data-copy]').addEventListener('click', async () => {
+    if (mistake()) { said.textContent = ''; return; }
     const text = compose(to).text, done = await navigator.clipboard?.writeText(text).then(() => true, () => false) ?? false;
     $('[data-copied]').textContent = (done ? t.mail.copied : t.mail.notCopied).replace('{to}', to);
+    show();
     const all = $<HTMLTextAreaElement>('[data-all]'); all.hidden = done; all.value = text; if (!done) { all.rows = Math.min(16, text.split('\n').length); all.focus(); all.select(); all.scrollTop = 0; } // then they can take it along by hand
   });
 
   form.addEventListener('submit', async (e) => {
     e.preventDefault(); if (send.getAttribute('aria-disabled') === 'true') return;
     said.textContent = endpoint || to ? '' : t.closed;
-    const bad = Object.keys(t.wrong).filter((n) => !check(n)); if (bad[0]) { field(bad[0]).focus(); return; }
+    if (mistake()) return;
     if (to) return write(to);
     if (!endpoint) { said.textContent = t.notSent; return; }
     send.setAttribute('aria-disabled', 'true'); said.textContent = t.sending;

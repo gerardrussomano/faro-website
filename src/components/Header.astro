@@ -16,7 +16,7 @@ import { en as t } from '../content/en';
   .top::before { content: ''; position: absolute; z-index: -1; inset: 0 0 -20%; background: linear-gradient(var(--ground, var(--night)) 76%, transparent); opacity: 0; }
   .top.on-night:not(.on-day, .over-page)::before, .top.on-glass:not(.at-form)::before { opacity: 1; }
   .top.on-day { color: var(--ink); background: var(--first); }
-  .top.in-sky { background: linear-gradient(var(--first) calc(87svh - var(--risen, 0) * 100svh), transparent calc(99svh - var(--risen, 0) * 100svh)) 0 0 / 100% 100svh no-repeat, linear-gradient(#c0d2db 0%, #c7d6dd 4%, #cddadf 8%, #d2dde1 12%, #d8e1e4 18%, #dee5e7 26%, #e6ebec 36%) 0 0 / 100% max(100svh, 56.25vw) no-repeat; } /* the same slice of sky as the picture behind it, under the same grey of first light, which leaves with scene 5 */
+  .top.in-sky { background: linear-gradient(var(--first) calc(86svh - var(--risen, 0) * 100svh), transparent calc(100svh - var(--risen, 0) * 100svh)) 0 0 / 100% 100svh no-repeat, var(--noon); } /* the same slice of sky as the picture behind it, under the same grey of first light, which leaves with scene 5 */
   .top.arrived .go, :global(.sent) .go { visibility: hidden; } /* you are there, or done */
   @media (max-aspect-ratio: 105/100) { .top.in-sky { background: none; } .top.in-sky.at-form { background: #e1e8e9; } .top.on-glass { --ground: #d1dce0; } .top.on-form { --ground: #e1e8e9; } }
   @media not all and (max-aspect-ratio: 105/100) { .top.on-glass::before { display: none; } }

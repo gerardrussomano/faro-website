@@ -38,5 +38,7 @@
 @media (max-aspect-ratio: 105/100) { :root { --size-open: min(14.4vw, 9.4svh); --size-scene: clamp(41px, 10.6vw, 84px); --edge: clamp(20px, 5.6vw, 56px); --size-text: 20px; --size-lead: clamp(20px, min(5.7vw, 3svh), 28px); --size-small: 17.5px; } }
 
 /* How far the morning of scene 6 already stands behind the end of scene 5. On a wide screen the lens waits, whole, behind the finished site and is there when that lifts off. On a phone it rises under its last words. */
-:root { --curtain: 130svh; --mist: linear-gradient(var(--first) calc(100% - 13svh), transparent calc(100% - 1svh)); }
+/* Sky and sea of the last scene, as in the photograph of the lens. Drawn, because a compressed picture of something this smooth shows patches. */
+:root { --noon: linear-gradient(#bdd0da 0%, #cbd8de 7.6%, #d6dfe3 16%, #e1e7e8 28.1%, #e9eded 40.3%, #e8eced 41.7%, #e3e8e9 43.7%, #cdd8da 47.5%, #cad6d8 48.5%, #c8d4d7 100%) 0 0 / 100% max(100svh, 56.25vw) no-repeat; }
+:root { --curtain: 118svh; --mist: linear-gradient(var(--first) calc(100% - 14svh), transparent 100%); }
 @media (max-aspect-ratio: 105/100) { :root { --curtain: 14svh; --mist: linear-gradient(var(--first) calc(100% - 14svh), transparent); } }

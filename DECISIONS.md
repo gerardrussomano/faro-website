@@ -185,3 +185,23 @@
 **90. The guard against flashing measures instead of guesses.** It knew three kinds of light, and it looked once per frame. Now it has the lightness of each thing as measured in pictures of the page, counts a change the way the guideline does (a tenth of full light), and also counts what passed between two frames. It covers the window after the third flash, before there can be a fourth. The eight ordinary skims I test with are still never covered.
 
 **91. After a reload you are back in the same scene.** The sketch does not survive a reload, so the page is shorter and the browser's own memory put people too low. The page remembers the scene and how far into it they were, as it already did when the window changes shape.
+
+**92. The owner's answers fill the sheet, and shrink when the draft arrives.** The art director found the start of scene 5 the weakest screen in round 5: a short text beside a sheet that was two thirds blank. Now the answers are written on it in large letters. When the first draft comes they travel to the top of the sheet, small, so the visitor sees what the draft is made of. On a phone the sheet has no room for both, so there they make way.
+
+**93. The sheet runs to the foot of the window.** In round 4 I hid the lens of the last scene behind a soft edge, and it looked see-through there. Now nothing can be seen under the sheet until it lifts, and from then on the lens is solid.
+
+**94. The sky and sea behind the form are drawn, and only the lens is a photograph.** A compressed picture of something this smooth shows square patches, and a higher quality did not take them away. A gradient has none, and weighs nothing.
+
+**95. Photographs give way step by step.** Decision 88 took the cheeses off the shop's site as soon as one line did not fit. That also happened to ordinary visitors with an almost square window. Now the photographs first get smaller, down to about half, and only then leave. With ordinary letters they never leave, at any of 670 window shapes. This replaces decision 88.
+
+**96. The sketches are tested in shapes, not in devices.** The "Shop" sketch was cut off on a tablet whose browser bars were showing, because I had only looked at the whole screen. All seven sketches are now measured in 1,150 combinations of sketch and window: every word whole, no letter under 12 pixels, nothing on top of anything else. In one of them, a square window of 480 pixels, the name on the paper bag is smaller than that.
+
+**97. Whoever turns their phone keeps their step.** In scene 5 the steps lie elsewhere on a phone than on a wide screen. So the page now remembers the step and how far into it the visitor was, not the distance.
+
+**98. Rejected in round 5, for the same reason as in rounds 2 to 4 (decisions 69, 79 and 86).** The test customer would fill in the form now, and still asks what it costs and what they commit to (CU-51), who is behind Faro (CU-52), where they approve their own site (CU-53) and why the form does not send itself (CU-55). The brief says: "A blank means unknown: leave that element off the page and list it in `QUESTIONS.md`" and "Never invent clients, testimonials, logos, statistics, awards, team members, prices or guarantees." These are questions 1 to 5 in `QUESTIONS.md`.
+
+**99. Whoever races through the page sees it dimmer, not covered.** Three rounds long I tried to count flashes and cover the window just in time. That came too late with quick keys, and it blanked the page for people who were only skimming. So I started again. The faster the page goes by, the lower its light, down to a fifth. The page stays visible and small changes disappear before they add up. Reading, one swipe and one Page Down change nothing. Only someone who shakes the page up and down gets a plain cover until they stop. How much is needed was measured: the lightness of eleven windows at every scroll position, and some 7,250 simulated rides over it. 63 of them (0.9%) still give four flashes somewhere, one of them five. This replaces decisions 66, 74, 75 and 90.
+
+**100. A window that only changes height keeps its place too.** Full screen or another toolbar on a computer changes every scene's height. On a phone the browser's bars do not, and that is how the page now tells them apart. Whoever is typing keeps that line in view.
+
+**101. After Back and Forward the header is right from the first frame.** The browser moves the page after it has announced the scrolling of that frame, so the page now looks for itself during the first moments.

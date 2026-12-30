@@ -74,10 +74,11 @@ export const en = {
       { who: 'It goes live.', what: 'Your site goes online after that check, and not before.' },
     ],
     label: 'Example business',
+    // | is where an answer may turn to a second line while it stands in large letters
     answers: [
-      { ask: 'What do you do or sell?', say: 'six cheeses, we cut them while you wait' },
+      { ask: 'What do you do or sell?', say: 'six cheeses, we cut| them while you wait' },
       { ask: 'When are you open?', say: 'tuesday to saturday' },
-      { ask: 'What should a visitor do next?', say: 'order online, collect in the shop' },
+      { ask: 'What should a visitor do next?', say: 'order online,| collect in the shop' },
     ],
     // ~struck words~ and [what is written above them]
     draft: '~Discover our curated selection of six artisan~[Six] cheeses, ~lovingly~ cut while you wait. |Open ~six days a week.~[Tuesday to Saturday.] Order online and collect in\u00a0the\u00a0shop.',

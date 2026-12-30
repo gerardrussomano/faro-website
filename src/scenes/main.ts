@@ -32,7 +32,7 @@ how(mm);
 room();
 intake();
 place();
-rush(() => stage.glow);
+rush();
 
 // The fixed name and intake link appear once the opening's own have left the screen. On an upright screen the lens fills the width, so there they wait until the lamp is out.
 const upright = matchMedia('(max-aspect-ratio: 105/100)');
@@ -48,7 +48,7 @@ ScrollTrigger.create({ trigger: '[data-morning]', start: 'top top', end: 9999999
 // In the morning they stand on the sky itself. On a wide screen it comes through as the grey of first light rises with scene 5, on a phone it scrolls in.
 ScrollTrigger.create({ trigger: '[data-morning]', start: () => `top top${upright.matches ? `+=${high()}` : `-=${innerHeight * 0.3}`}`, end: 99999999, toggleClass: { targets: top, className: 'in-sky' } });
 ScrollTrigger.create({ trigger: '[data-scene="how"]', start: 'bottom bottom', end: 'bottom top', onUpdate: (s) => top.style.setProperty('--risen', s.progress.toFixed(4)), onRefresh: (s) => top.style.setProperty('--risen', s.progress.toFixed(4)) });
-ScrollTrigger.create({ trigger: '[data-words]', start: () => `top top+=${high() * 0.7}`, end: 99999999, toggleClass: { targets: top, className: 'on-form' } });
+ScrollTrigger.create({ trigger: '[data-words]', start: () => `top top+=${high() * 0.9}`, end: 99999999, toggleClass: { targets: top, className: 'on-form' } });
 ScrollTrigger.create({ trigger: '[data-words] h2', start: () => `top top+=${high() + 8}`, end: 99999999, toggleClass: { targets: top, className: 'at-form' } });
 ScrollTrigger.create({ trigger: '[data-field]', start: () => `top top+=${high() + 2}`, end: 'bottom top', toggleClass: { targets: top, className: 'over-page' } });
 // At the form the way to the form is done.
@@ -78,6 +78,8 @@ addEventListener('keydown', (e) => {
   e.preventDefault(); if (e.repeat) return;
   const end = e.key === 'End'; jump(() => scrollTo({ top: end ? document.documentElement.scrollHeight : 0, behavior: 'instant' }), end ? DAY : NIGHT);
 });
+// After Back and Forward the browser puts the page elsewhere, and says so only one frame later. Until then the header would wear the day over the night.
+addEventListener('popstate', () => { let left = 20, at = scrollY; const look = () => { if (scrollY !== at) { at = scrollY; ScrollTrigger.update(); } if (left--) requestAnimationFrame(look); }; requestAnimationFrame(look); });
 stage.start();
 // From here on the page answers for itself; see the script in the head of the page.
 const root = document.documentElement as HTMLElement & { started?: boolean; early?: HTMLFormElement };
