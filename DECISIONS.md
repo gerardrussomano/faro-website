@@ -205,3 +205,19 @@
 **100. A window that only changes height keeps its place too.** Full screen or another toolbar on a computer changes every scene's height. On a phone the browser's bars do not, and that is how the page now tells them apart. Whoever is typing keeps that line in view.
 
 **101. After Back and Forward the header is right from the first frame.** The browser moves the page after it has announced the scrolling of that frame, so the page now looks for itself during the first moments.
+
+**102. The light goes down in two steps, and is back when the page stands still.** Decision 99 was wrong in one respect, and the art director and the motion director both called it a blocker in round 6. The dimmer reacted to one hard flick or two quick Page Downs, and it was slow to clear, so people stood still in front of words they could not read. I had only tested long races and calm reading. Now the first step is a black shadow that leaves every word readable (white text goes from about 12:1 to 5.4:1). Only in a real race does it get darker. Whoever slows down gets the readable step back at once, and within about a fifth of a second of stopping the shadow is gone. Moving through the form with the Tab key does not count as racing. The price is known: in 6,872 simulated rides 113 (1.6%) still give more than three flashes somewhere, against 0.9% before. I chose readable words for everybody who skims over the last percent for those who race. This replaces decision 99.
+
+**103. On a phone the owner's sheet stays in view.** The art director found the words about the ERP the weakest screen in round 6: they stood alone on an empty ground, after the thing they were about had gone. Now the lower half of the owner's sheet stays under the header while the words are read, and they slide away under it.
+
+**104. The header stays readable where night meets day.** It used to disappear on that edge and leave an empty black strip for anyone who stopped there. It now keeps its night ground until the day has passed under it.
+
+**105. The sea is shorter on a phone.** From 212 to 180% of the window height. The test customer got bored there (CU-60). It is not taken out: the storyboard asks for the dawn.
+
+**106. Another trade redraws the sketch.** It used to leave the previous trade's homepage under the new choice. The page does not scroll when that happens.
+
+**107. The answers in scene 5 do not cross each other.** Their second half stands under the first in the large version and beside it in the small one. It is now wiped away in the old place and written again in the new one. It is never half transparent, because then its contrast fails.
+
+**108. The lens in the last scene is cut out.** `scripts/cutout.mjs` removes the backdrop from the two wide photographs. Before, a soft mask left some of it, with thin vertical stripes beside the lens. The drawn sky (decision 94) now runs right up to the glass.
+
+**109. Rejected in round 6, for the same reason as in rounds 2 to 5 (decision 98).** The test customer asks who is behind Faro and calls the Gmail address a blocker this time (CU-56), what it costs and what they commit to (CU-57), and where they approve their own site and who answers when (CU-58). The brief says: "A blank means unknown: leave that element off the page and list it in `QUESTIONS.md`" and "Never invent clients, testimonials, logos, statistics, awards, team members, prices or guarantees." The client chose the address: "studexconsulting@gmail.com for now". The customer is right that this costs trust, so these stay at the top of `QUESTIONS.md`. No design can answer them.

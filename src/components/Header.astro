@@ -21,8 +21,7 @@ import { en as t } from '../content/en';
   @media (max-aspect-ratio: 105/100) { .top.in-sky { background: none; } .top.in-sky.at-form { background: #e1e8e9; } .top.on-glass { --ground: #d1dce0; } .top.on-form { --ground: #e1e8e9; } }
   @media not all and (max-aspect-ratio: 105/100) { .top.on-glass::before { display: none; } }
   @media (max-height: 300px) and (min-aspect-ratio: 105/100) { .top.on-day:not(.in-sky) { opacity: 0; visibility: hidden; } } /* no room for it beside the counter and the sheet */
-  .top.between { opacity: 0; visibility: hidden; }
-  .top.over-page:not(.on-day) { background: var(--night); } /* a website is sliding under it */
+  .top.between:not(.on-day), .top.over-page:not(.on-day) { background: var(--night); } /* a website, or the edge of the day, is sliding under it */
   .top a { pointer-events: auto; text-decoration: none; }
   .name { font: 400 var(--size-name)/1 var(--display); letter-spacing: -.01em; padding: 8px 0; }
   .go { font-size: var(--size-small); font-weight: 520; padding: 10px 0; }

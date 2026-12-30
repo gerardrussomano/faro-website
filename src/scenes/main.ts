@@ -39,10 +39,10 @@ const upright = matchMedia('(max-aspect-ratio: 105/100)');
 ScrollTrigger.create({ trigger: '.open', start: () => (upright.matches && !calm.matches ? `bottom top-=${innerHeight * 0.5}` : 'bottom 5%'), end: 99999999, toggleClass: { targets: top, className: 'past-open' } });
 // While a website slides away under them, they keep the night behind them.
 ScrollTrigger.create({ trigger: '[data-hold]', start: 'top top', end: 'bottom top', toggleClass: { targets: top, className: 'over-page' } });
-// Day begins where the counter reaches them: they step aside while its edge passes, and return in ink.
+// Day begins where the counter reaches them. While its edge passes under them they stay on the last of the night, so they can be read at every point.
 const high = () => top.getBoundingClientRect().height;
 ScrollTrigger.create({ trigger: '[data-scene="counter"]', start: () => `top top+=${high()}`, end: () => 'top top', toggleClass: { targets: top, className: 'between' } });
-ScrollTrigger.create({ trigger: '[data-scene="counter"]', start: () => `top top+=${high() / 2}`, end: 99999999, toggleClass: { targets: top, className: 'on-day' } });
+ScrollTrigger.create({ trigger: '[data-scene="counter"]', start: 'top top', end: 99999999, toggleClass: { targets: top, className: 'on-day' } });
 ScrollTrigger.create({ trigger: '.pass h2', start: () => `top top+=${high() * 1.6}`, end: 99999999, toggleClass: { targets: top, className: 'on-night' } });
 ScrollTrigger.create({ trigger: '[data-morning]', start: 'top top', end: 99999999, toggleClass: { targets: top, className: 'on-glass' } });
 // In the morning they stand on the sky itself. On a wide screen it comes through as the grey of first light rises with scene 5, on a phone it scrolls in.

@@ -22,6 +22,7 @@ export function place() {
     field = document.activeElement?.matches('input:not([type=radio]), select, textarea') ? document.activeElement : null; if (field) { fieldAt = field.getBoundingClientRect().top; if (fieldAt < 0 || fieldAt > innerHeight) field = null; } // whoever is typing keeps that line in view
     const line = innerHeight * 0.3; let best: DOMRect | null = null; el = null;
     for (const s of spots) { const r = s.getBoundingClientRect(); if (r.height && r.top <= line && r.bottom > line && (!best || r.height <= best.height)) { el = s; best = r; } }
+    if (el?.dataset.scene === 'intake') { const r = steps.getBoundingClientRect(); if (r.bottom > line) { el = steps; best = r; } } // the form already lies under the end of scene 5
     if (best) { was = long(best.height); off = best.top / innerHeight; if (was) at = -best.top / (best.height - innerHeight); px = best.top; near = px >= 0 && off < 0.16; if (el === steps) at = step(); } // right under the header it stays there
   };
   const back = () => {

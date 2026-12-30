@@ -93,7 +93,7 @@ const moment = (b: { at?: number; for?: number }) => `--at:${b.at!.toFixed(4)};-
   :global(html.js:not(.shop-near)) .live { font-family: Rockwell, 'Roboto Slab', serif; }
   .name { display: flex; justify-content: space-between; align-items: baseline; font-weight: 700; } .name span { font-weight: 430; font-size: max(.8em, 13px); } .line { margin: calc(22 * var(--u)) 0 0 -.03em; font-size: calc(86 * var(--u)); white-space: nowrap; font-weight: 800; line-height: .97; letter-spacing: -.04em; } .line span { display: block; } .more { max-width: 21em; margin-top: calc(22 * var(--u)); }
   .goods { position: absolute; left: calc(18 * var(--u)); right: 0; bottom: calc(18 * var(--u)); display: flex; } .goods picture { flex: none; width: calc(var(--k, 1) * min(262 * var(--u), (100cqw + 36 * var(--u)) / 3)); margin-right: calc(-34 * var(--u)); } .goods img { width: 100%; height: auto; } .live:global(.tight) { .goods { display: none; } .line { font-size: calc(38 * var(--u)); white-space: normal; } }
-  .sheet:not([data-state='0'], [data-state='-1']) .draft { clip-path: inset(-10%); transition: clip-path .8s var(--heavy) .3s; } .sheet[data-state='3'] .live { clip-path: inset(0); }
+  .sheet:not([data-state='0'], [data-state='-1']) .draft { clip-path: inset(-10%); transition: clip-path .8s var(--heavy) .6s; } .sheet[data-state='3'] .live { clip-path: inset(0); }
 
   @media (max-aspect-ratio: 105/100) {
     .board { display: block; padding: 0; } .intro { display: block; min-height: 0; padding: 0 var(--edge) 7svh; }

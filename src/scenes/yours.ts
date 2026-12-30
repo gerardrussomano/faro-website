@@ -62,7 +62,15 @@ export function yours() {
   const rewrite = () => { if (!sheet) return; if (visitor.name) write(sheet); label(); };
   new ResizeObserver(() => { if (sheet) write(sheet); }).observe(field);
 
-  form.addEventListener('change', (e) => { const r = e.target as HTMLInputElement; if (r.name === 'trade') { tell({ trade: r.value as Trade }); blame('trade', ''); } });
+  const blank = (trade: Trade) => { const next = document.createElement('div'); next.className = 'sheet'; next.append(document.querySelector<HTMLTemplateElement>(`template[data-kind="${trade}"]`)!.content.cloneNode(true)); return next; };
+  const ready = (next: HTMLElement, trade: Trade) => { const font = FONT[trade]; return Promise.race([new Promise((r) => setTimeout(r, 2500)), Promise.all([document.fonts.load(font.includes('1em') ? font.replace('1em', '40px') : `40px ${font}`, visitor.name + 'abc'), ...[...next.querySelectorAll('img')].map((i) => i.decode().catch(() => {}))])]); };
+  // Another trade after the sketch is made: the sketch below follows at once, as it does with another name.
+  const redraw = async (trade: Trade) => {
+    const mine = ++job, next = blank(trade); sweep?.progress(1); next.style.visibility = 'hidden'; glare.before(next);
+    await ready(next, trade); if (mine !== job) return next.remove();
+    write(next); next.style.visibility = ''; sheet?.remove(); sheet = next; drawn = trade; label();
+  };
+  form.addEventListener('change', (e) => { const r = e.target as HTMLInputElement; if (r.name === 'trade') { tell({ trade: r.value as Trade }); blame('trade', ''); if (sheet && visitor.name) void redraw(visitor.trade as Trade); } });
   form.addEventListener('submit', async (e) => {
     e.preventDefault(); clearTimeout(wait); speak(); // the words above settle first, or the page would stop in the wrong place
     blame('trade', visitor.trade ? '' : t.needTrade); if (visitor.name) blame('name', '');
@@ -72,13 +80,11 @@ export function yours() {
     sweep?.progress(1);
     made.hidden = false; if (first) ScrollTrigger.refresh();
     drawn = trade; label();
-    const next = document.createElement('div'); next.className = 'sheet beam-fan'; next.style.visibility = 'hidden';
-    next.append(document.querySelector<HTMLTemplateElement>(`template[data-kind="${trade}"]`)!.content.cloneNode(true));
+    const next = blank(trade); next.classList.add('beam-fan'); next.style.visibility = 'hidden';
     glare.before(next);
     let moved = false; for (const own of ['wheel', 'touchmove']) addEventListener(own, () => { moved = true; }, { once: true, passive: true }); // the visitor goes elsewhere
     made.scrollIntoView({ block: 'start', behavior: calm.matches ? 'auto' : 'smooth' });
-    const font = FONT[trade], late = new Promise((r) => setTimeout(r, 2500));
-    await Promise.race([late, Promise.all([document.fonts.load(font.includes('1em') ? font.replace('1em', '40px') : `40px ${font}`, visitor.name + 'abc'), ...[...next.querySelectorAll('img')].map((i) => i.decode().catch(() => {}))])]);
+    await ready(next, trade);
     if (mine !== job) return next.remove();
     write(next);
     const done = () => { sheet?.remove(); sheet = next; next.classList.remove('beam-fan'); glare.hidden = true; lamp.hold(false); };

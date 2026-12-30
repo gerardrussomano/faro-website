@@ -8,6 +8,7 @@ export function counter() {
   const t = en.counter, box = document.querySelector<HTMLElement>('[data-box]')!, $ = <T extends HTMLElement>(s: string) => box.querySelector<T>(s)!;
   const till = new Till([...shop.cheeses], new Map(Object.entries(day.stock)), day.orders.map((o) => ({ ...o, lines: o.lines.map(([id, g]) => [id, g] as [string, number]) })), day.count, day.cents);
   const name = (id: string) => shop.cheeses.find((c) => c.id === id)!.name, list = (o: [string, number][]) => o.map(([id, g]) => `${weight(g)} ${name(id)}`.replace(/ /g, '\u00a0')).join(', ');
+  const owner = $('.back'); new ResizeObserver(() => box.style.setProperty('--own', `${owner.offsetHeight}px`)).observe(owner);
   const says = $('[data-says]'), place = $<HTMLButtonElement>('[data-place]'), empty = $<HTMLButtonElement>('[data-empty]'), orders = $('[data-orders]'), news = document.querySelector<HTMLElement>('[data-news]')!;
   let mine: Order | null = null, onItsWay: gsap.core.Tween | null = null; // the visitor's last order, and the slip that is still crossing
 

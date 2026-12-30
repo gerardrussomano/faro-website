@@ -25,7 +25,7 @@ export const en = {
     headline: 'Sailors know a lighthouse by its flash.',
     noScript: 'With JavaScript running, you can type your business name here and see its own flash, and a sketch of a homepage that carries it.',
     describe: 'The whole lens at night, eight panels of cut glass in a steel frame, with the lamp lit.',
-    name: 'Customers know a business by its name, its colours and its pictures. Type your business name to see its flash, just for fun, and to get a sketch of a homepage.', namePlaceholder: 'Your business name',
+    name: 'Customers know a business by its name, its colours and its pictures. Type your business name to get a sketch of a homepage, and to see its flash, just for fun.', namePlaceholder: 'Your business name',
     trade: 'Your trade',
     trades: { bakery: 'Bakery or café', table: 'Restaurant', hair: 'Hair or beauty', build: 'Building or home repairs', shop: 'Shop', practice: 'Practice or clinic', other: 'Something else' },
     sketch: 'Sketch my homepage',

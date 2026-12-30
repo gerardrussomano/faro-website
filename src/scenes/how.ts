@@ -17,17 +17,19 @@ export function how(mm: gsap.MatchMedia) {
   const travel = (change: () => void) => {
     const old = boxes(); for (const p of pieces) for (const a of p.getAnimations()) a.cancel();
     change(); const now = boxes();
-    const heavy = { duration: 750, easing: 'cubic-bezier(.33, 0, .12, 1)' }, late = { duration: 800, easing: 'cubic-bezier(.6, 0, .2, 1)' }, early = { ...heavy, duration: 500 }, shrinks = now[1]!.size < old[1]!.size;
-    const up = (i: number) => old[i]!.y - now[i]!.y;
+    const heavy: KeyframeAnimationOptions = { duration: 750, easing: 'cubic-bezier(.33, 0, .12, 1)' };
     pieces.forEach((p, i) => {
-      const a = old[i]!, b = now[i]!, size = p.tagName === 'S' ? 1 : a.size / b.size, second = p.matches('i + i'), lead = second ? i - 1 : i;
-      p.animate({ translate: [`0 ${up(lead)}px`, '0 0'] }, heavy);
-      // The second half of an answer goes round the first: aside before it goes up, and down before it goes back.
-      if (second) p.animate({ translate: [`0 ${up(i) - up(lead)}px`, '0 0'] }, { ...(shrinks ? late : early), composite: 'add' });
-      p.animate({ transform: [`translateX(${a.x - b.x}px) scale(${size})`, 'none'] }, second ? (shrinks ? early : late) : heavy);
+      const a = old[i]!, b = now[i]!, size = p.tagName === 'S' ? 1 : a.size / b.size;
+      const there = `translate(${a.x - b.x}px, ${a.y - b.y}px) scale(${size})`;
+      if (!p.matches('i + i')) { p.animate({ transform: [there, 'none'] }, { ...heavy, delay: 120, fill: 'backwards' }); return; }
+      // The second half of an answer stands under the first in one place and beside it in the other. On the way they would cross. So it is taken away here and written again there, never half transparent.
+      const all = 'inset(-10% -2% -10% 0)', none = 'inset(-10% 100% -10% 0)';
+      p.animate([{ transform: there, clipPath: all, offset: 0 }, { transform: there, clipPath: none, offset: 0.13 }, { transform: 'none', clipPath: none, offset: 0.131 }, { transform: 'none', clipPath: none, offset: 0.76 }, { transform: 'none', clipPath: all, offset: 1 }], 1000);
     });
   };
+  const goods = [...work.querySelectorAll('img')];
   const set = (n: number) => {
+    if (n >= 0) for (const i of goods.splice(0)) i.loading = 'eager'; // the photographs of the finished site are there before it rises
     const was = Number(sheet.dataset.state), change = () => { sheet.dataset.state = work.dataset.at = String(n); };
     if (calm.matches || small.matches || was < 1 === n < 1) change(); else travel(change);
     if (calm.matches) sheet.style.setProperty('--p', n >= 2 ? '1' : '0');
@@ -38,7 +40,11 @@ export function how(mm: gsap.MatchMedia) {
   mm.add({ upright: '(max-aspect-ratio: 105/100)', wide: 'not all and (max-aspect-ratio: 105/100)', moving: '(prefers-reduced-motion: no-preference)' }, (now) => {
     set(-1); marks = steps.map((_, i) => ScrollTrigger.create({ ...from(i), end: 99999999, onEnter: () => set(i), onLeaveBack: () => set(i - 1) }));
     if (!now.conditions!.moving) return;
+    // The pen follows the scroll a little late. When the window changes shape it is at once where it belongs.
     const pen = { p: 0 }, draw = () => sheet.style.setProperty('--p', pen.p.toFixed(4)); draw();
-    gsap.to(pen, { p: 1, ease: 'none', onUpdate: draw, scrollTrigger: { ...from(2), end: () => `+=${screen() * (upright() ? 0.58 : 0.62)}`, scrub: 0.4, invalidateOnRefresh: true } });
+    ScrollTrigger.create({ ...from(2), end: () => `+=${screen() * (upright() ? 0.58 : 0.62)}`,
+      onUpdate: (s) => { gsap.to(pen, { p: s.progress, duration: 0.4, ease: 'power3', overwrite: true, onUpdate: draw }); },
+      onRefresh: (s) => { gsap.killTweensOf(pen); pen.p = s.progress; draw(); } });
+    return () => gsap.killTweensOf(pen);
   });
 }

@@ -109,11 +109,12 @@ const FULL = 6000; // grams that fill a bar
 
   @media (max-aspect-ratio: 105/100) {
     .intro { display: block; padding: 11svh var(--edge) 7svh; } .intro p { margin-top: 1em; } .basket p { text-wrap: balance; }
-    .box { --k: min(calc(100vw / 390), calc((100svh - var(--head)) / 752)); grid-template-columns: minmax(0, 1fr); grid-template-rows: none; }
+    .box { --k: min(calc(100vw / 390), calc((100svh - var(--head)) / 752)); display: block; }
     .front { font-size: max(calc(13 * var(--k)), 13px); padding-top: calc(12 * var(--k)); line-height: 1.25; } .shop { font-size: max(calc(15 * var(--k)), 14px); padding-right: var(--edge); } .shop span { font-size: max(calc(13 * var(--k)), 13px); } .front h3 { font-size: calc(29 * var(--k)); margin-top: calc(4 * var(--k)); }
     .front ul { padding-right: var(--edge); gap: calc(3 * var(--k)) calc(10 * var(--k)); padding-block: calc(4 * var(--k)) calc(6 * var(--k)); } .front li picture { width: calc(118 * var(--k)); margin: 0 calc(-6 * var(--k)) calc(-7 * var(--k)); } .front li span { font-kerning: none; } .front li b { font-size: max(calc(13.4 * var(--k)), 13.4px); letter-spacing: -.02em; } .front li button { padding-bottom: calc(4 * var(--k)); }
     .basket { min-height: calc(66 * var(--k)); padding: 8px var(--edge); font-size: max(calc(14 * var(--k)), 13px); } .basket div { gap: .8em; } .order { padding-inline: min(1.15em, 3.6vw); }
-    .back { grid-area: auto; position: static; min-height: 0; padding: calc(12 * var(--k)) var(--edge) calc(14 * var(--k)); font-size: max(calc(15 * var(--k)), 13.5px); }
+    /* Its foot, with the cheese room, stays in the window while the words about it are read. --own is its height, see counter.ts. */
+    .back { position: sticky; z-index: 1; top: calc(var(--head) + 34svh - var(--own, 100svh)); min-height: 0; padding: calc(12 * var(--k)) var(--edge) calc(14 * var(--k)); font-size: max(calc(15 * var(--k)), 13.5px); }
     .today { padding-bottom: calc(7 * var(--k)); } .today p:first-child { font-size: max(calc(17 * var(--k)), 16px); } .today span { font-size: max(calc(14 * var(--k)), 13px); } .sum { font-size: calc(46 * var(--k)); }
     ol { min-height: calc(56 * var(--k)); } ol :global(li) { min-height: calc(56 * var(--k)); gap: calc(10 * var(--k)); grid-template-columns: 1fr auto max(calc(112 * var(--k)), min(7.5em, 30vw)); } ol :global(li button) { margin-block: 6px; } ol :global(li:nth-child(n + 2):not([data-open])) { display: none; } ol :global(li p) { padding: calc(5 * var(--k)) 0 calc(7 * var(--k)); }
     .room { padding-top: calc(8 * var(--k)); } .room h3 { font-size: max(calc(15 * var(--k)), 15px); margin-bottom: 0; }
@@ -122,7 +123,7 @@ const FULL = 6000; // grams that fill a bar
     .room li:global(.low) { min-height: 66px; }
     .box :global(.docket) { max-width: 70%; }
     .room b { white-space: nowrap; }
-    .after { grid-area: auto; min-height: 0; padding: 4.5svh var(--edge) 15svh; font-size: clamp(22px, 5.9vw, 44px); }
+    .after { grid-area: auto; min-height: 0; padding: 5svh var(--edge) 9svh; font-size: clamp(22px, 5.9vw, 44px); }
   }
   @media (max-height: 560px) and (min-aspect-ratio: 105/100) { /* a phone on its side, or a page zoomed in: the counter is taller than the window, and nothing shrinks to fit */
     .intro { padding: 24svh var(--edge) 12svh; gap: 5vw; } .intro h2 { font-size: 36px; } .intro p { font-size: 18px; }
