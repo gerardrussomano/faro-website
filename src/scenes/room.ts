@@ -6,7 +6,7 @@
  */
 /** How much air there is above each of the six cheeses in its own photograph, as a part of its height. */
 const AIR = [0.2, 0.03, 0.3, 0.19, 0.35, 0.2];
-const SIZES = [1, 0.93, 0.86, 0.79, 0.72, 0.65, 0.58];
+const SIZES = [1, 0.93, 0.86, 0.79, 0.72, 0.65, 0.58, 0.5, 0.42];
 export function room() {
   for (const page of document.querySelectorAll<HTMLElement>('[data-page]')) {
     const words = [...page.querySelectorAll<HTMLElement>('p, h3, a')], goods = page.querySelector<HTMLElement>('.goods');

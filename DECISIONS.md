@@ -235,3 +235,13 @@
 **115. Rejected in round 7, for the same reason as before (decisions 98 and 109).** CU-63 (who is behind Faro, and the Gmail address), CU-64 (price, time, commitment) and CU-65 (the owner's approval). The brief says "A blank means unknown: leave that element off the page and list it in `QUESTIONS.md`". The client chose the address: "studexconsulting@gmail.com for now".
 
 **116. "Intake form" stays (CU-68).** The test customer found it a bit of jargon. It is the word of the brief, and the page says next to it what it asks for.
+
+**117. The guard against flashing, after round 8 (replaces a part of decision 110).** Two auditors again saw the page go black after a hard flick, the art director and the motion director. The cause was one rule: hammered keys were told from the speed of the page, and the small irregular steps at the end of a flick looked like hammered keys. Now real key presses and touches are counted. Without them a race has to go on for 0.45 seconds without slowing down, and a flick always slows down sooner. As soon as the race slows, the words are readable again. Both auditors also asked for no shadow by day, and the motion director found nothing that it prevented there. So the day stays clear at any speed, except for whoever shakes the page up and down. The price is in question 9 of `QUESTIONS.md`.
+
+**118. The draft on a phone is set larger (the weakest screen of round 8).** The art director offered two ways: keep the answers in small lines above it, or let the draft fill the sheet. It is the second, because the sheet on a phone is too small for both. On an upright tablet the draft now breaks after its first sentence, so that the red correction stands at the words it replaces.
+
+**119. An order on a phone names its cheeses (CE-37).** "3 cheeses, 750 g in all" did not say what to cut. Now it reads "Farm Cheddar, Washed rind, Fresh goat: 750 g". The stock list got a little tighter, so that it stays in view.
+
+**120. Rejected in round 8, for the same reason as before (decisions 98, 109 and 115).** CU-69 (nobody behind Faro, and the Gmail address) and CU-70 (price, time, commitment). The brief says "A blank means unknown: leave that element off the page and list it in `QUESTIONS.md`".
+
+**121. Left as it is in round 8.** CU-71: the buttons in a sketch look real because they show what a homepage could be, and a tap on one says that it is only a sketch. CU-72: the dark stretch before the old website is the night from which the beam takes the visitor to the shop. CU-73: the line about the flash says "just for fun", and the meaning of the name belongs to the last scene, where the lamp is.

@@ -3,11 +3,12 @@
  * keeps the largest. With data-fit-each, every line gets its own size, so all of them fill the width.
  * With data-deep, a line with a tail (g, j, p) gets that much more room, all of it below the line. Lines of one
  * size then all get it, so that they stay evenly spaced.
+ * With data-foot the last line does too, for a name that stands on something.
  * With data-fit-snug the box then closes around the name.
  */
 const SMALL = /^(.{1,2}|and|the|und|der|die|das|den|von|van|het|een|les|los|las|del|dal)$/iu;
 export function fit(box: HTMLElement, text: string) {
-  box.style.height = ''; const W = box.clientWidth, H = box.clientHeight, most = Number(box.dataset.fit) || 1, lead = Number(box.dataset.lead) || 1, each = 'fitEach' in box.dataset, deep = Number(box.dataset.deep) || 0;
+  box.style.height = ''; const W = box.clientWidth, H = box.clientHeight, most = Number(box.dataset.fit) || 1, lead = Number(box.dataset.lead) || 1, each = 'fitEach' in box.dataset, deep = Number(box.dataset.deep) || 0, foot = 'foot' in box.dataset;
   if (!W || !H) return;
   const words = text.split(' ').reduce<string[]>((all, w) => { // "&", "de" and "the" stay with the word after them
     const last = all.at(-1); if (last !== undefined && SMALL.test(last.split(' ').at(-1)!)) all[all.length - 1] = `${last} ${w}`; else all.push(w); return all;
@@ -15,7 +16,7 @@ export function fit(box: HTMLElement, text: string) {
   const probe = document.createElement('span'); probe.style.cssText = 'position:absolute;visibility:hidden;white-space:nowrap;font-size:100px;line-height:1';
   box.replaceChildren(probe);
   const known = new Map<string, number>();
-  const TAIL = /[gjpqyQşţç,;]/, below = (lines: string[], i: number) => (deep && i < lines.length - 1 && (each ? TAIL.test(lines[i]!) : lines.slice(0, -1).some((l) => TAIL.test(l))) ? deep : 0), high = (lines: string[], i: number) => lead + below(lines, i);
+  const TAIL = /[gjpqyQşţç,;]/, below = (lines: string[], i: number) => (deep && (i < lines.length - 1 || foot) && (each ? TAIL.test(lines[i]!) : (i < lines.length - 1 ? lines.slice(0, -1) : [lines[i]!]).some((l) => TAIL.test(l))) ? deep : 0), high = (lines: string[], i: number) => lead + below(lines, i);
   const width = (line: string) => { let w = known.get(line); if (w === undefined) { probe.textContent = line; known.set(line, (w = Math.max(1, probe.getBoundingClientRect().width))); } return w; };
   let best: { lines: string[]; sizes: number[]; score: number } | null = null;
   const weigh = (lines: string[]) => {

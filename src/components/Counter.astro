@@ -86,11 +86,11 @@ const FULL = 6000; // grams that fill a bar
   .today p:first-child { font-size: max(calc(24 * var(--k)), 17px); font-weight: 640; line-height: 1.2; } .today span { display: block; font-size: max(calc(18 * var(--k)), 15px); font-weight: 460; }
   .sum { font: 300 calc(84 * var(--k))/.8 var(--display); letter-spacing: -.03em; font-variant-numeric: lining-nums tabular-nums; }
   ol { min-height: calc(261 * var(--k)); } ol :global([data-short]) { display: none; }
-  ol :global(li) { display: grid; grid-template-columns: 1fr auto calc(142 * var(--k)); gap: calc(18 * var(--k)); align-items: center; min-height: calc(87 * var(--k)); border-bottom: 1px solid rgb(13 28 34 / .22); }
+  ol :global(li) { display: grid; grid-template-columns: 1fr auto max(calc(142 * var(--k)), 7.9em); gap: calc(18 * var(--k)); align-items: center; min-height: calc(87 * var(--k)); border-bottom: 1px solid rgb(13 28 34 / .22); }
   ol :global(li:nth-child(n + 4)) { display: none; }
   ol :global(b) { display: block; font-weight: 640; } ol :global(li p) { padding: calc(8 * var(--k)) 0 calc(11 * var(--k)); line-height: 1.25; }
   .cents, ol :global(.cents) { font-variant-numeric: tabular-nums; }
-  ol :global(.state) { text-align: right; } ol :global(li button) { width: 100%; min-height: 44px; padding: .3em .5em; border: 0; border-radius: 2px; background: var(--ink); color: #f4f8f7; font-weight: 600; cursor: pointer; } ol :global(li button:hover) { background: #1f3c47; }
+  ol :global(.state) { text-align: right; } ol :global(li button) { width: 100%; min-height: 44px; padding: .3em .4em; border: 0; border-radius: 2px; background: var(--ink); color: #f4f8f7; font-weight: 600; cursor: pointer; } ol :global(li button:hover) { background: #1f3c47; }
   .sum { transition: font-weight .3s; } .sum:global(.moved) { font-weight: 640; }
   .room { margin-top: auto; padding-top: calc(16 * var(--k)); } .room h3 { font: 640 max(calc(24 * var(--k)), 17px)/1.2 var(--body); margin-bottom: calc(6 * var(--k)); }
   .room li { --name: max(calc(136 * var(--k)), 6.4em); position: relative; display: grid; grid-template-columns: var(--name) 1fr auto; column-gap: calc(18 * var(--k)); align-items: center; min-height: max(calc(42 * var(--k)), 1.7em); }
@@ -118,7 +118,7 @@ const FULL = 6000; // grams that fill a bar
     .today { padding-bottom: calc(7 * var(--k)); } .today p:first-child { font-size: max(calc(17 * var(--k)), 16px); } .today span { font-size: max(calc(14 * var(--k)), 13px); } .sum { font-size: calc(46 * var(--k)); }
     ol { min-height: calc(56 * var(--k)); } ol :global(li) { min-height: calc(56 * var(--k)); gap: calc(10 * var(--k)); grid-template-columns: 1fr auto max(calc(112 * var(--k)), min(7.5em, 30vw)); } ol :global(li button) { margin-block: 6px; } ol :global(li:nth-child(n + 2)) { display: none; } ol :global([data-all]) { display: none; } ol :global([data-short]) { display: inline; } ol :global(li p) { padding: calc(5 * var(--k)) 0 calc(7 * var(--k)); }
     .room { padding-top: calc(8 * var(--k)); } .room h3 { font-size: max(calc(15 * var(--k)), 15px); margin-bottom: 0; }
-    .room ul { display: grid; grid-template-columns: 1fr 1fr; column-gap: calc(20 * var(--k)); } .room li { grid-template-columns: 1fr auto; min-height: max(calc(54 * var(--k)), 52px); align-content: start; row-gap: calc(3 * var(--k)); column-gap: 6px; padding-top: calc(3 * var(--k)); } .left { order: 0; min-width: 0; } .bar { grid-column: 1 / -1; height: calc(6 * var(--k)); }
+    .room ul { display: grid; grid-template-columns: 1fr 1fr; column-gap: calc(20 * var(--k)); } .room li { grid-template-columns: 1fr auto; min-height: max(calc(45 * var(--k)), 45px); align-content: start; row-gap: calc(3 * var(--k)); column-gap: 6px; padding-top: calc(3 * var(--k)); } .left { order: 0; min-width: 0; } .bar { grid-column: 1 / -1; height: calc(6 * var(--k)); }
     .room button { left: 0; right: 0; top: auto; bottom: 0; transform: none; min-height: 32px; line-height: 1; font-size: max(calc(12.5 * var(--k)), 13px); padding: 0; } .room button::after { inset: -14px 0 -12px; }
     .room li:global(.low) { min-height: 66px; }
     .box :global(.docket) { max-width: 70%; }
@@ -134,6 +134,7 @@ const FULL = 6000; // grams that fill a bar
     ol { min-height: 0; } ol :global(li) { grid-template-columns: minmax(0, 1fr) auto 72px; gap: 7px; min-height: 58px; } ol :global(li button) { line-height: 1.15; } .room li { min-height: 34px; column-gap: 12px; } .left { min-width: 4em; }
   }
   @media (max-width: 480px) and (max-aspect-ratio: 105/100) { .front ul { grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr) minmax(0, .95fr); } } /* Farm Cheddar is the longest name */
+  @media (max-width: 345px) { .front li span[data-price] { letter-spacing: -.045em; margin-right: -4px; } }
   @media (max-height: 300px) and (min-aspect-ratio: 105/100) { .counter { --head: 8px; } }
   /* A tall phone has room for the order before yours. */
   @media (max-aspect-ratio: 50/100) { ol { min-height: calc(112 * var(--k)); } ol :global(li:nth-child(2)) { display: grid; } }

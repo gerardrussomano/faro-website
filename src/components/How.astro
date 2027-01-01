@@ -105,15 +105,15 @@ const moment = (b: { at?: number; for?: number }) => `--at:${b.at!.toFixed(4)};-
     :global(.js) li { grid-area: 1 / 1; min-height: 0; padding-top: 4svh; opacity: 0; transition: opacity .14s; } :global(.js) li p { font-size: min(var(--size-lead), 3.5svh); }
     :global(.js) .work:not([data-at]) li:first-child, .work[data-at='-1'] li:nth-child(1), .work[data-at='0'] li:nth-child(1), .work[data-at='1'] li:nth-child(2), .work[data-at='2'] li:nth-child(3), .work[data-at='3'] li:nth-child(4) { opacity: 1; transition: opacity .24s .12s; }
   }
-  @media (min-width: 600px) and (min-height: 800px) and (max-aspect-ratio: 105/100) { .how { --sheet: min(64svh, 100svh - var(--head) - 316px); } /* the caption needs those 316 */ h3 { font-size: clamp(48px, 8vw, 80px); } :global(.js) li { padding-top: 3.4svh; } .sheet > * { left: var(--edge); right: var(--edge); } }
+  @media (min-width: 600px) and (min-height: 800px) and (max-aspect-ratio: 105/100) { .how { --sheet: min(64svh, 100svh - var(--head) - 316px); } /* the caption needs those 316 */ h3 { font-size: clamp(48px, 8vw, 80px); } :global(.js) li { padding-top: 3.4svh; } .sheet > * { left: var(--edge); right: var(--edge); } .text br { display: inline; } }
   @media (max-aspect-ratio: 50/100) { .how { --sheet: 55svh; } h3 { font-size: 12vw; } }
   /* The small sheet: the answers make room for the draft. For phones, upright or on their side. A tablet has room for both, see .how below. */
   @media (max-aspect-ratio: 105/100) and (max-width: 599.98px), (max-aspect-ratio: 105/100) and (max-height: 799.98px), (max-height: 560px) {
-    .sheet > * { --u: min(calc(100cqw / 390), calc(100cqh / 400)); left: var(--edge); right: var(--edge); }
+    .sheet > * { --u: min(calc(100cqw / 390), calc(100cqh / 400)); --big: min(27.5 * var(--u), 100cqh / 14.2); left: var(--edge); right: var(--edge); }
     .top { top: calc(14 * var(--u)); font-size: max(calc(15 * var(--u)), 13px); }
     .answers { top: calc(64 * var(--u)); bottom: calc(22 * var(--u)); font-size: calc(33 * var(--u)); transition: opacity .3s; } .answers:global(.tight) { font-size: max(calc(15 * var(--u)), 14px); } .answers p { padding-bottom: calc(8 * var(--u)); } .answers span { margin-bottom: calc(3 * var(--u)); font-size: max(calc(16 * var(--u)), 13px); }
     .sheet:not([data-state='0'], [data-state='-1']) .draft { transition-delay: .12s; } .sheet[data-state='0'] .draft { transition: clip-path .16s; } .sheet[data-state='0'] .answers { transition: opacity .3s .16s; } .sheet:not([data-state='0'], [data-state='-1']) .answers { opacity: 0; }
-    .draft { top: calc(44 * var(--u)); padding-top: calc(6 * var(--u)); } .text { font-size: calc(24.5 * var(--u)); line-height: 1.86; } .text br { display: inline; } .note { font-size: calc(17 * var(--u)); margin-top: calc(8 * var(--u)); } path { stroke-width: calc(2 * var(--u)); }
+    .draft { top: calc(44 * var(--u)); padding-top: calc(6 * var(--u)); } .text { font-size: var(--big); line-height: 1.64; } .text br { display: inline; } .note { font-size: calc(17 * var(--u)); margin-top: calc(8 * var(--u)); } path { stroke-width: calc(2 * var(--u)); }
     .live { padding: calc(16 * var(--u)) var(--edge); font-size: calc(16 * var(--u)); } .line { margin-top: calc(10 * var(--u)); font-size: calc(49 * var(--u)); } .more { margin-top: calc(12 * var(--u)); }
     .struck .hand { font-size: max(.76em, 12px); }
     .goods { left: 0; bottom: calc(6 * var(--u)); } .goods picture { width: calc(var(--k, 1) * min(152 * var(--u), (100cqw + 26 * var(--u)) / 3)); margin-right: calc(-20 * var(--u)); }

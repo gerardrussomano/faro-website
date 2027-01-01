@@ -57,7 +57,7 @@ export const en = {
     add: 'add 250 g to the order', added: '{w} added', inBasket: 'Your order: {w}, {sum}', soldOut: 'Sold out today', last: 'That was the last of it',
     place: 'Place the order', empty: 'Clear', emptyAll: 'Clear the order',
     placed: 'Order {n} is in. We are cutting it now.', isReady: 'Order {n} is ready to collect.',
-    today: 'Today', orders: '{n} orders', cutting: ', {n} being cut', order: 'Order {n}', many: '{n} cheeses, {w} in all', ready: 'Mark as ready', states: { cutting: 'Being cut', ready: 'Ready', collected: 'Collected' },
+    today: 'Today', orders: '{n} orders', cutting: ', {n} being cut', order: 'Order {n}', many: '{names}: {w}', ready: 'Mark as ready', states: { cutting: 'Being cut', ready: 'Ready', collected: 'Collected' },
     stock: 'In the cheese room', none: 'None left', no: 'no', needsJs: 'Ordering here needs JavaScript, and it is not running in your browser.', fetch: 'Fetch more', fetched: '{cheese}: now {w} in the cheese room.',
     label: 'Example business',
     arrived: 'Order {n} has arrived at the owner’s side. Left in the cheese room: {stock}. Today’s total is now {total}.',

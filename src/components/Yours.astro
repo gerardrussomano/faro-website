@@ -76,7 +76,7 @@ const states = await Promise.all((['off', 'ember', 'on'] as const).map(async (st
   .strip { position: relative; display: flex; align-items: flex-end; height: 14px; margin-top: 26px; overflow-x: clip; }
   .strip :global(i) { height: 1.5px; background: var(--line); } .strip :global(i.lit) { height: 100%; background: var(--lamp); }
   .strip :global(b) { position: absolute; inset: 0; transform: translateX(var(--at, 0%)); will-change: transform; } .strip :global(b::before) { content: ''; position: absolute; left: -1px; top: -7px; bottom: -7px; width: 2px; background: #fff; }
-  .told { margin-top: min(2.4svh, 22px); max-width: 31em; min-height: 2.8em; font-size: var(--size-small); line-height: 1.4; }
+  .told { margin-top: min(2.4svh, 22px); max-width: 31em; min-height: 2.8em; font-size: var(--size-small); line-height: 1.4; } .told span { display: block; text-wrap: balance; }
   .quiet { padding: 10px 0; margin: -10px 0; border: 0; background: none; color: inherit; font-weight: 560; text-decoration: underline; text-underline-offset: .2em; text-decoration-thickness: 1px; cursor: pointer; }
   .quiet:focus-visible { outline: 2px solid transparent; outline-offset: -10px; color: var(--lamp-ink); background: linear-gradient(var(--lamp) 0 0) 50% / 100% calc(100% - 20px) no-repeat; text-decoration: none; } /* it stands in a sentence, and a ring would cross the line above */
   fieldset { min-width: 0; margin-top: min(2.4svh, 24px); }

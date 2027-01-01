@@ -43,7 +43,7 @@ const free = [[1, 0, 0, 1, 0, 0], [0, 1, 0, 0, 1, 1], [1, 1, 0, 1, 0, 0], [0, 0,
 
 <template data-kind="build">
   <div class="k build">
-    <p class="nm" data-name data-fit="4" data-lead=".92" data-deep=".17"></p>
+    <p class="nm" data-name data-fit="4" data-lead=".92" data-deep=".17" data-foot></p>
     <picture><source type="image/avif" srcset={levels.avif} sizes="(max-aspect-ratio: 105/100) 200vw, 104vw" /><img src={levels.webp} width={levels.w} height={levels.h} alt="" /></picture>
     <p class="ask">{k.build.ask}</p>
     <ul>{k.build.list.map((l) => <li>{l}</li>)}</ul>
@@ -124,7 +124,7 @@ const free = [[1, 0, 0, 1, 0, 0], [0, 1, 0, 0, 1, 1], [1, 1, 0, 1, 0, 0], [0, 0,
   .build picture { position: absolute; left: -2cqw; width: 104cqw; top: calc(50cqh - 104cqw * .045); }
   .build .ask { position: absolute; left: var(--m); bottom: calc(150 * var(--u)); font-size: max(calc(30 * var(--u)), 12.5px); }
   .build ul { position: absolute; left: var(--m); bottom: calc(36 * var(--u)); display: flex; gap: calc(34 * var(--u)); font-size: calc(73 * var(--u)); font-weight: 800; line-height: 1.1; }
-  .build li { border-bottom: calc(6 * var(--u)) solid; }
+  .build li { padding-bottom: .07em; border-bottom: calc(6 * var(--u)) solid; }
   .build .say { position: absolute; right: var(--m); bottom: calc(40 * var(--u)); text-align: right; }
   .build .do { padding: .42em .8em .5em; background: #17140a; color: #ffc61a; font-size: max(calc(40 * var(--u)), 13px); font-weight: 800; margin-left: auto; }
   .build .at { margin-top: calc(12 * var(--u)); font-size: max(calc(30 * var(--u)), 12.5px); }

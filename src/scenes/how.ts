@@ -28,10 +28,14 @@ export function how(mm: gsap.MatchMedia) {
       p.animate([{ transform: there, clipPath: all, offset: 0 }, { transform: there, clipPath: none, offset: 0.13 }, { transform: there, clipPath: none, offset: 0.2 }, { transform: 'none', clipPath: none, offset: 0.201 }, { transform: 'none', clipPath: none, offset: 0.76 }, { transform: 'none', clipPath: all, offset: 1 }], 1000);
     });
   };
-  const goods = [...work.querySelectorAll('img')];
+  const goods = [...work.querySelectorAll('img')], answers = sheet.querySelector<HTMLElement>('.answers')!;
   const set = (n: number) => {
     if (n >= 0) for (const i of goods.splice(0)) i.loading = 'eager'; // the photographs of the finished site are there before it rises
-    const was = Number(sheet.dataset.state), change = () => { sheet.dataset.state = work.dataset.at = String(n); };
+    const was = Number(sheet.dataset.state), change = () => {
+      // Drawn anew at the new place: the words travel there by themselves (travel), and a browser should not count that as a page that jumps.
+      const fresh = !small.matches && was < 1 !== n < 1; if (fresh) { answers.style.display = 'none'; void answers.offsetHeight; }
+      sheet.dataset.state = work.dataset.at = String(n); if (fresh) answers.style.display = '';
+    };
     if (calm.matches || small.matches || was < 1 === n < 1) change(); else travel(change);
     if (calm.matches) sheet.style.setProperty('--p', n >= 2 ? '1' : '0');
   };
