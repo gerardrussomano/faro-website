@@ -245,3 +245,5 @@
 **120. Rejected in round 8, for the same reason as before (decisions 98, 109 and 115).** CU-69 (nobody behind Faro, and the Gmail address) and CU-70 (price, time, commitment). The brief says "A blank means unknown: leave that element off the page and list it in `QUESTIONS.md`".
 
 **121. Left as it is in round 8.** CU-71: the buttons in a sketch look real because they show what a homepage could be, and a tap on one says that it is only a sketch. CU-72: the dark stretch before the old website is the night from which the beam takes the visitor to the shop. CU-73: the line about the flash says "just for fun", and the meaning of the name belongs to the last scene, where the lamp is.
+
+**122. The contact address stands in the footer.** The client asked for it after round 8: studexconsulting@gmail.com, the same address as the intake.
