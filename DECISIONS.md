@@ -247,3 +247,5 @@
 **121. Left as it is in round 8.** CU-71: the buttons in a sketch look real because they show what a homepage could be, and a tap on one says that it is only a sketch. CU-72: the dark stretch before the old website is the night from which the beam takes the visitor to the shop. CU-73: the line about the flash says "just for fun", and the meaning of the name belongs to the last scene, where the lamp is.
 
 **122. The contact address stands in the footer.** The client asked for it after round 8: studexconsulting@gmail.com, the same address as the intake.
+
+**123. The site is published on GitHub Pages.** The client asked for it: "i want it on github pages". That replaces the line "Do not deploy" of the brief. A workflow builds it after every push, because GitHub's own builder (Jekyll) cannot build an Astro site.
